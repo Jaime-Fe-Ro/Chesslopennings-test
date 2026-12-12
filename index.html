@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+<!-- Pieces: cburnett by Colin M.L. Burnett, CC BY-SA 3.0. Rules: chess.js (BSD-2). Opening names: lichess-org/chess-openings (CC0). -->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,6 +89,7 @@ table{width:100%;border-collapse:collapse}
 .row{display:flex;gap:8px}
 .row input{flex:1}
 #msg{font-size:13px;color:var(--mut);margin-top:4px}#msg:empty{display:none}
+.fine{font-size:11px;color:#6d6b68;margin-top:10px}
 #lines{list-style:none;margin:10px 0 0;padding:0}
 #lines li{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 #lines .ln{flex:1;text-align:left;background:transparent;padding:4px 2px;min-height:44px;display:block}
@@ -153,6 +155,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <button id="bBack" aria-label="Back one move" title="Back (←)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button id="bFwd" aria-label="Forward one move" title="Forward (→)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button id="bEnd" aria-label="Go to last move" title="End (End)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button>
+      <button id="bFlip" aria-label="Flip board" title="Flip board (F)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg></button>
       <span class="sp"></span>
       <button id="bReset" title="Clear the board and start over">New</button>
     </div>
@@ -186,8 +189,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
       <ul id="lines"></ul>
       <div class="drillall" id="drillAll"></div>
-      <div class="src" id="store"></div>
-      <div class="src">Rules by chess.js. Pieces: cburnett set by Colin M.L. Burnett (CC BY-SA 3.0), as used on Lichess. Opening names from the Lichess openings list. <kbd>←</kbd> <kbd>→</kbd> step through moves, <kbd>F</kbd> flips the board.</div>
+      
     </section>
   </div>
 </div>
@@ -3703,6 +3705,7 @@ $('#bEnd').onclick=()=>go(line.length);
 $('#bReset').onclick=()=>{stopDrill(false);line=[];ply=0;sel=null;msg('');render();};
 function setOrient(o){if(drill&&!drill.done)return;orient=o;sel=null;render();}
 $('#asW').onclick=()=>setOrient('w');
+$('#bFlip').onclick=()=>setOrient(orient==='w'?'b':'w');
 $('#asB').onclick=()=>setOrient('b');
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea'))return;
@@ -3819,7 +3822,6 @@ function renderLines(){
   ul.innerHTML=lines.map(l=>`<li data-id="${esc(l.id)}"><button class="ln" data-a="load" title="Load this line"><b><span class="side ${l.side}"></span>${esc(l.name)}</b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`).join('');
   const nw=lines.filter(l=>l.side==='w').length,nb=lines.filter(l=>l.side==='b').length;
   $('#drillAll').innerHTML=(nw>1?`<button data-side="w">Drill all White lines (${nw})</button>`:'')+(nb>1?`<button data-side="b">Drill all Black lines (${nb})</button>`:'');
-  $('#store').textContent=lines.length?(store?'Saved to your Claude account, so they follow you to other devices.':'Saved in this browser.'):'';
 }
 $('#lines').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -3901,7 +3903,7 @@ function render(){
   renderBoard();renderMoves();renderOpening();renderExplorer();renderDrill();
   const locked=drill&&!drill.done;
   $('#asW').setAttribute('aria-pressed',orient==='w');$('#asB').setAttribute('aria-pressed',orient==='b');
-  $('#asW').disabled=$('#asB').disabled=!!locked;
+  $('#asW').disabled=$('#asB').disabled=$('#bFlip').disabled=!!locked;
   $('#bStart').disabled=$('#bBack').disabled=locked||ply===0;
   $('#bFwd').disabled=$('#bEnd').disabled=locked||ply===line.length;
   $('#bSave').disabled=!ply;
