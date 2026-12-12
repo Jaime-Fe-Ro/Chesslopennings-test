@@ -150,7 +150,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
 <div class="wrap">
   <div>
     <div id="opening"><span class="nm">Starting position</span></div>
-    <div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><defs><marker id="ah0" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="2.4" markerHeight="2.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(255,170,0,.85)"/></marker><marker id="ah1" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="2.4" markerHeight="2.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(255,170,0,.6)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="4" refY="5" markerWidth="2.4" markerHeight="2.4" orient="auto"><path d="M0 0L10 5L0 10z" fill="rgba(255,170,0,.42)"/></marker></defs><g></g></svg></div><div class="files" id="files"></div></div>
+    <div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg></div><div class="files" id="files"></div></div>
     <div class="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
       <button id="bBack" aria-label="Back one move" title="Back (←)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -3752,11 +3752,14 @@ function drawArrows(rows){
   const g=$('#arrows g');if(!g)return;
   if(!arrOn||drill||ply===0||!rows||!rows.length){g.innerHTML='';return;}
   const pos=cur(),xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
-  const cols=['rgba(255,170,0,.85)','rgba(255,170,0,.6)','rgba(255,170,0,.42)'],wd=[.2,.16,.13];
+  const op=[.82,.62,.48],wd=[.26,.21,.17];
   let h='';
   rows.slice(0,3).forEach((r,i)=>{let m;try{m=new Chess(pos.fen()).move(r[0]);}catch(e){return;}
-    const [x1,y1]=xy(m.from),[x2,y2]=xy(m.to),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),k=(L-.42)/L;
-    h=`<line x1="${x1}" y1="${y1}" x2="${x1+dx*k}" y2="${y1+dy*k}" stroke="${cols[i]}" stroke-width="${wd[i]}" stroke-linecap="round" marker-end="url(#ah${i})"/>`+h;});
+    const [x1,y1]=xy(m.from),[x2,y2]=xy(m.to),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
+    const w=wd[i]/2,hw=w*2.2,hl=Math.min(.42,L*.5),tip=L-.12,base=tip-hl;
+    const P=(a,b)=>`${(x1+ux*a+nx*b).toFixed(3)},${(y1+uy*a+ny*b).toFixed(3)}`;
+    const pts=[P(.08,w),P(base,w),P(base,hw),P(tip,0),P(base,-hw),P(base,-w),P(.08,-w)].join(' ');
+    h=`<polygon points="${pts}" fill="#15781b" fill-opacity="${op[i]}" stroke-linejoin="round"/>`+h;});
   g.innerHTML=h;
 }
 function drawRows(rows,note){
