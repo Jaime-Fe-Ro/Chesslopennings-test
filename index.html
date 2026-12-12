@@ -43,7 +43,7 @@ h1 svg{flex:none}
 .left{grid-column:1;grid-row:1/4}
 #nav{grid-column:2;grid-row:2;margin:0;align-self:start}
 .side-col{grid-column:2;grid-row:1;align-self:start;min-height:0;max-height:calc(100dvh - 24px - 12px - 56px);overflow:auto}
-@media(max-width:900px) and (orientation:portrait),(max-width:560px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;padding-top:8px}.wrap{height:auto}.left,#nav,.side-col{grid-column:1;grid-row:auto}.side-col{max-height:none;overflow:visible}#nav{margin-left:0}.side-col{margin-top:6px}}
+@media(max-width:900px) and (orientation:portrait),(max-width:560px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;padding:8px max(11px,env(safe-area-inset-right)) 12px max(11px,env(safe-area-inset-left))}.wrap{height:auto}.left,#nav,.side-col{grid-column:1;grid-row:auto}.side-col{max-height:none;overflow:visible}#nav{margin-left:0}.side-col{margin-top:6px}}
 .top{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 #opening{font-weight:700;min-height:24px;display:flex;gap:8px;align-items:baseline;flex:1;overflow:hidden;white-space:nowrap}
 #opening .nm{overflow:hidden;text-overflow:ellipsis}
@@ -78,6 +78,7 @@ h1 svg{flex:none}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
 .nav .sp{flex:0 0 8px;min-width:0}
+#nav button{min-width:0}
 .nav button[hidden]{display:none}
 @media(max-width:480px){.nav button{min-width:0;padding:0 4px}.nav .sp{flex-basis:2px}#bReset{flex:1.3}}
 .side-col{background:var(--panel);border-radius:8px;padding:16px}
@@ -85,6 +86,7 @@ section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 section:first-child,#drill+section{border-top:0;padding-top:0;margin-top:0}
 body.drilling #drill+section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
+#moves[hidden]{display:none!important}
 #moves{display:flex;flex-wrap:wrap;gap:2px 4px;min-height:28px;font-size:15px}
 #moves .n{color:var(--mut);padding:3px 0 3px 4px}
 #moves button{min-height:30px;padding:0 6px;background:transparent;border-radius:4px;font-weight:700}
@@ -107,6 +109,14 @@ table{width:100%;border-collapse:collapse}
 #msg{font-size:13px;color:var(--mut);margin-top:4px}#msg:empty{display:none}
 .fine{font-size:11px;color:#6d6b68;margin-top:10px}
 .menu{position:relative;margin-left:auto}
+#gearW{position:fixed;top:max(2px,env(safe-area-inset-top));right:max(2px,env(safe-area-inset-right));z-index:40}
+#gear{width:30px;height:30px;min-height:0;padding:0;display:grid;place-items:center;background:transparent;color:var(--mut);opacity:.7;border-radius:6px}
+#gear:hover,#gear[aria-expanded=true]{opacity:1;color:var(--ink);background:#3c3a37}
+#gearMenu{position:absolute;right:0;top:100%;margin-top:4px;background:#3c3a37;border-radius:8px;padding:4px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:170px}
+#gearMenu label.chk{display:flex;min-height:40px;color:var(--ink);font-size:14px;gap:10px}
+#gearMenu[hidden]{display:none}
+.top,.op2{padding-right:30px}
+body.nocoord .co,body.nocoord .ranks,body.nocoord .files{display:none!important}
 #moreMenu{position:absolute;right:0;top:100%;z-index:30;background:#3c3a37;border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:160px}
 #moreMenu button{display:block;width:100%;text-align:left;background:transparent;font-weight:600}
 #moreMenu button:hover{background:#4a4845}
@@ -167,7 +177,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
 @media(max-height:500px) and (orientation:landscape){
 .wrap{grid-template-rows:minmax(0,1fr) auto}.left{grid-row:1/3}.side-col{align-self:stretch;max-height:none}#nav{align-self:end}
 html,body{overflow:hidden;height:100%}
-.wrap{--m:clamp(6px,2.4dvh,10px);height:100dvh;max-width:none;padding:var(--m) max(var(--m),env(safe-area-inset-right)) var(--m) max(var(--m),env(safe-area-inset-left));grid-template-columns:minmax(0,calc(100dvh - 2 * var(--m))) minmax(0,1fr);column-gap:var(--m);row-gap:var(--m)}
+.wrap{--m:clamp(4px,1.6dvh,7px);height:100dvh;max-width:none;padding:var(--m) max(var(--m),env(safe-area-inset-right)) var(--m) max(var(--m),env(safe-area-inset-left));grid-template-columns:minmax(0,calc(100dvh - 2 * var(--m))) minmax(0,1fr);column-gap:var(--m);row-gap:var(--m)}
 .board{border-radius:4px}
 .side-col{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:clamp(6px,2dvh,10px) clamp(8px,1.6vw,12px);margin-top:0;font-size:clamp(12px,3.6dvh,14px)}
 .side-col section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
@@ -234,6 +244,7 @@ body.drilling #eng{visibility:hidden}
 </style>
 </head>
 <body>
+<div id="gearW"><button id="gear" aria-label="Settings" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="gearMenu" hidden><label class="chk"><input type="checkbox" id="sndOn"> Sound</label><label class="chk"><input type="checkbox" id="legalOn"> Legal moves</label><label class="chk"><input type="checkbox" id="arrOn"> Arrows</label><label class="chk"><input type="checkbox" id="coordOn"> Coordinates</label></div></div>
 
 <div id="iosHint" hidden><span>For full screen: tap <b>Share</b> <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v9M3.5 4.5 7 1l3.5 3.5M2 7v7.5h10V7"/></svg> then <b>Add to Home Screen</b></span><button id="iosX" aria-label="Dismiss">✕</button></div>
 <div class="wrap">
@@ -267,17 +278,17 @@ body.drilling #eng{visibility:hidden}
       </div>
     </section>
     <section id="movesSec">
-      <div class="hd"><h2>Moves</h2><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div></div>
+      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
     <section id="exSec">
-      <div class="hd"><button id="exTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2 id="exHead">Popular moves</h2></button><label class="chk"><input type="checkbox" id="arrOn" checked> Arrows</label></div>
+      <div class="hd"><button id="exTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2 id="exHead">Popular moves</h2></button></div>
       <table id="ex"><tbody></tbody></table>
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section id="linesSec">
-      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><button role="menuitem" id="bSound"></button><button role="menuitem" id="bCredits">Credits</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button></div><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
+      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><button role="menuitem" id="bCredits">Credits</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button></div><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
@@ -3666,6 +3677,8 @@ const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(
 const CACHE='ot.lines.v1';
 
 let book=null,names={};
+let legalOn=(()=>{try{return localStorage.getItem('ot.legal')!=='0'}catch(e){return true}})(),coordOn=(()=>{try{return localStorage.getItem('ot.coords')!=='0'}catch(e){return true}})();
+document.body.classList.toggle('nocoord',!coordOn);
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null;
 let memo={k:null,games:null};
 
@@ -3703,7 +3716,7 @@ function renderBoard(){
     if(hint.includes(s))cls.push('hint');
     if(drill&&drill.pieceSq&&drill.pieceSq.includes(s))cls.push('phint');
     if(drill&&drill.badSq&&drill.badSq.includes(s))cls.push('bad');
-    if(targets.has(s))cls.push(p||targets.get(s).flags.includes('e')?'cap':'dot');
+    if(targets.has(s)&&legalOn)cls.push(p||targets.get(s).flags.includes('e')?'cap':'dot');
     h+=`<div class="${cls.join(' ')}" data-s="${s}">`;
     if(c===0)h+=`<span class="co r">${8-br}</span>`;
     if(r===7)h+=`<span class="co f">${'abcdefgh'[bc]}</span>`;
@@ -3915,6 +3928,9 @@ let openGroups=new Set();try{openGroups=new Set(JSON.parse(localStorage.getItem(
 let linesOpen=(()=>{try{return localStorage.getItem('ot.linesOpen')==='1'}catch(e){return false}})();
 function setLinesOpen(v){linesOpen=v;$('#linesSec').classList.toggle('open',!!v);$('#linesBody').hidden=!v;$('#linesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.linesOpen',v?'1':'0')}catch(e){}}
 $('#linesTog').onclick=()=>setLinesOpen(!linesOpen);
+let movesOpen=(()=>{try{return localStorage.getItem('ot.movesOpen')!=='0'}catch(e){return true}})();
+function setMovesOpen(v){movesOpen=v;$('#moves').hidden=!v;$('#movesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.movesOpen',v?'1':'0')}catch(e){}}
+$('#movesTog').onclick=()=>setMovesOpen(!movesOpen);setMovesOpen(movesOpen);
 setLinesOpen(linesOpen);
 function saveGroups(){try{localStorage.setItem('ot.groups',JSON.stringify([...openGroups]));}catch(e){}}
 function groupsOf(){
@@ -4000,8 +4016,6 @@ $('#bExport').onclick=()=>{
 };
 $('#info').onclick=e=>{e.stopPropagation();const on=menu.classList.toggle('info');e.currentTarget.setAttribute('aria-expanded',on);};
 $('#bCredits').onclick=()=>{menu.hidden=true;window.open('https://github.com/towapoman/Chesslopennings/blob/main/CREDITS.md','_blank','noopener');};
-function sndLbl(){$('#bSound').textContent=SND.on?'Sound: on':'Sound: off';}
-$('#bSound').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('ot.sound',SND.on?'1':'0')}catch(e){};sndLbl();if(SND.on)sfx('move');};
 $('#bImport').onclick=()=>{menu.hidden=true;$('#impFile').value='';$('#impFile').click();};
 $('#impFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -4249,7 +4263,16 @@ placeBlocks();
 lines=loadCache();
 try{const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');if(p&&Array.isArray(p.line)){const g=new Chess();for(const m of p.line)g.move(m);line=p.line.slice();ply=Math.max(0,Math.min(line.length,p.ply|0));if(p.orient==='b')orient='b';}}catch(e){line=[];ply=0;}
 render();renderLines();
-engInit();sndLbl();
+engInit();
+{const gm=$('#gearMenu'),gb=$('#gear'),put=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+ const close=()=>{gm.hidden=true;gb.setAttribute('aria-expanded','false');};
+ gb.onclick=e=>{e.stopPropagation();gm.hidden=!gm.hidden;gb.setAttribute('aria-expanded',!gm.hidden);};
+ document.addEventListener('click',e=>{if(!gm.hidden&&!e.target.closest('#gearW'))close();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!gm.hidden)close();});
+ $('#sndOn').checked=SND.on;$('#legalOn').checked=legalOn;$('#coordOn').checked=coordOn;
+ $('#sndOn').onchange=e=>{SND.on=e.target.checked;put('ot.sound',SND.on);if(SND.on)sfx('move');};
+ $('#legalOn').onchange=e=>{legalOn=e.target.checked;put('ot.legal',legalOn);render();};
+ $('#coordOn').onchange=e=>{coordOn=e.target.checked;put('ot.coords',coordOn);document.body.classList.toggle('nocoord',!coordOn);};}
 {const ua=navigator.userAgent,ios=/iPhone|iPod/.test(ua)||(/iPad|Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
  const inApp=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches;
  if(ios&&!inApp&&ls.get('ot.iosHint')!=='1'){const h=$('#iosHint');h.hidden=false;const bye=()=>{h.hidden=true;ls.set('ot.iosHint','1');};$('#iosX').onclick=bye;setTimeout(bye,9000);}}
