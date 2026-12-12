@@ -30,9 +30,12 @@ h1 svg{flex:none}
 .seg{display:flex;background:#1f1e1c;border-radius:8px;padding:3px;gap:3px}
 .seg button{background:transparent;min-height:34px}
 .seg button[aria-pressed=true]{background:#4a4845}
-.wrap{max-width:1180px;margin:0 auto;padding:16px 16px 40px;display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:10px}}
-#opening{font-weight:700;min-height:24px;margin:0 0 8px 26px;display:flex;gap:8px;align-items:baseline}
+.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:8px}}
+.top{display:flex;align-items:center;gap:10px;margin:0 0 8px 26px}
+#opening{font-weight:700;min-height:24px;display:flex;gap:8px;align-items:baseline;flex:1;overflow:hidden;white-space:nowrap}
+#opening .nm{overflow:hidden;text-overflow:ellipsis}
+.top .seg{padding:2px;gap:2px;flex:none}.top .seg button{min-height:30px;padding:0 10px;font-size:13px}
 #opening .eco{color:var(--mut);font-weight:600;font-size:13px}
 .bw{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto 22px;column-gap:6px}
 .ranks{display:grid;grid-template-rows:repeat(8,1fr);color:var(--mut);font-weight:700;font-size:13px;text-align:center}
@@ -55,9 +58,10 @@ h1 svg{flex:none}
 #promo{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20}
 #promo div{display:flex;gap:8px;background:var(--panel);padding:10px;border-radius:10px}
 #promo button{width:72px;height:72px;padding:0;background-color:var(--lt);background-size:84%;background-repeat:no-repeat;background-position:center}
-.nav{display:flex;gap:6px;margin:10px 0 0 26px;flex-wrap:wrap}
+.nav{display:flex;gap:6px;margin:10px 0 0 26px;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
 .nav .sp{flex:0 0 8px;min-width:0}
+@media(max-width:480px){.nav button{min-width:0;padding:0 4px}.nav .sp{flex-basis:2px}#bReset{flex:1.3}}
 .side-col{background:var(--panel);border-radius:8px;padding:16px}
 section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 section:first-child,#drill+section{border-top:0;padding-top:0;margin-top:0}
@@ -140,16 +144,13 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
 </style>
 </head>
 <body>
-<header><div class="in">
-  <h1><svg width="26" height="26" viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="8" rx="1" fill="#ebecd0"/><path d="M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z" fill="#739552"/></svg>Opening trainer</h1>
-  <span class="pl">Play as</span><div class="seg" role="group" aria-label="Play as">
-    <button id="asW" aria-pressed="true">White</button>
-    <button id="asB" aria-pressed="false">Black</button>
-  </div>
-</div></header>
+
 <div class="wrap">
   <div>
-    <div id="opening"><span class="nm">Starting position</span></div>
+    <div class="top"><div id="opening"><span class="nm">Starting position</span></div><div class="seg" role="group" aria-label="Play as">
+    <button id="asW" aria-pressed="true">White</button>
+    <button id="asB" aria-pressed="false">Black</button>
+  </div></div>
     <div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg></div><div class="files" id="files"></div></div>
     <div class="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
@@ -3752,14 +3753,14 @@ function drawArrows(rows){
   const g=$('#arrows g');if(!g)return;
   if(!arrOn||drill||ply===0||!rows||!rows.length){g.innerHTML='';return;}
   const pos=cur(),xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
-  const op=[.82,.62,.48],wd=[.18,.15,.12];
+  const op=[.95,.75,.6],wd=[.085,.075,.065];
   let h='';
   rows.slice(0,3).forEach((r,i)=>{let m;try{m=new Chess(pos.fen()).move(r[0]);}catch(e){return;}
     const [x1,y1]=xy(m.from),[x2,y2]=xy(m.to),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
-    const w=wd[i]/2,hw=w*2.2,hl=Math.min(.34,L*.5),tip=L-.12,base=tip-hl;
+    const w=wd[i]/2,hw=w*3,hl=Math.min(.24,L*.5),tip=L-.12,base=tip-hl;
     const P=(a,b)=>`${(x1+ux*a+nx*b).toFixed(3)},${(y1+uy*a+ny*b).toFixed(3)}`;
     const pts=[P(.08,w),P(base,w),P(base,hw),P(tip,0),P(base,-hw),P(base,-w),P(.08,-w)].join(' ');
-    h=`<polygon points="${pts}" fill="#15781b" fill-opacity="${op[i]}" stroke-linejoin="round"/>`+h;});
+    h=`<polygon points="${pts}" fill="#f2a93b" fill-opacity="${op[i]}" stroke-linejoin="round"/>`+h;});
   g.innerHTML=h;
 }
 function drawRows(rows,note){
