@@ -39,10 +39,10 @@ h1 svg{flex:none}
 .seg{display:flex;background:#1f1e1c;border-radius:8px;padding:3px;gap:3px}
 .seg button{background:transparent;min-height:34px}
 .seg button[aria-pressed=true]{background:#4a4845}
-.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 58px),calc(100dvh - 58px))) minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100vh;height:100dvh;column-gap:24px;row-gap:12px;align-items:start}
-.left{grid-column:1;grid-row:1/3}
-#nav{grid-column:2;grid-row:2;margin:0;align-self:end}
-.side-col{grid-column:2;grid-row:1;align-self:stretch;min-height:0;overflow:auto}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 58px),calc(100dvh - 58px))) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;column-gap:24px;row-gap:12px;align-items:start}
+.left{grid-column:1;grid-row:1/4}
+#nav{grid-column:2;grid-row:2;margin:0;align-self:start}
+.side-col{grid-column:2;grid-row:1;align-self:start;min-height:0;max-height:calc(100dvh - 24px - 12px - 56px);overflow:auto}
 @media(max-width:900px) and (orientation:portrait),(max-width:560px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;padding-top:8px}.wrap{height:auto}.left,#nav,.side-col{grid-column:1;grid-row:auto}.side-col{max-height:none;overflow:visible}#nav{margin-left:0}.side-col{margin-top:6px}}
 .top{display:flex;align-items:center;gap:10px;margin:0 0 8px}
 #opening{font-weight:700;min-height:24px;display:flex;gap:8px;align-items:baseline;flex:1;overflow:hidden;white-space:nowrap}
@@ -164,6 +164,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
 
 /* phone landscape: page and board static, only the right column scrolls */
 @media(max-height:500px) and (orientation:landscape){
+.wrap{grid-template-rows:minmax(0,1fr) auto}.left{grid-row:1/3}.side-col{align-self:stretch;max-height:none}#nav{align-self:end}
 html,body{overflow:hidden;height:100%}
 .wrap{--m:clamp(6px,2.4dvh,10px);height:100dvh;max-width:none;padding:var(--m) max(var(--m),env(safe-area-inset-right)) var(--m) max(var(--m),env(safe-area-inset-left));grid-template-columns:minmax(0,calc(100dvh - 2 * var(--m))) minmax(0,1fr);column-gap:var(--m);row-gap:var(--m)}
 .board{border-radius:4px}
@@ -3940,11 +3941,11 @@ $('#lines').addEventListener('click',e=>{
   const gli=b.closest('li.grp');
   if(gli){const g=gli.dataset.g;
     if(b.dataset.a==='gtog'){openGroups.has(g)?openGroups.delete(g):openGroups.add(g);saveGroups();renderLines();}
-    else if(b.dataset.a==='gdrill'){const side=g[0];startBag(side,groupsOf().get(g).map(l=>l.id));}
+    else if(b.dataset.a==='gdrill'){startRound(groupsOf().get(g).map(l=>l.id),'all');}
     return;}
   const id=b.closest('li').dataset.id,l=lines.find(x=>x.id===id);if(!l)return;
   if(b.dataset.a==='load'){stopDrill(false);line=l.moves.slice();ply=line.length;orient=l.side;sel=null;msg('');render();}
-  else if(b.dataset.a==='drill'){startDrill([l],l.side,l.name);}
+  else if(b.dataset.a==='drill'){startDrill([l]);}
   else if(b.dataset.a==='del'){
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕';}},3000);return;}
     lines=lines.filter(x=>x.id!==id);saveCache();renderLines();
@@ -3977,8 +3978,8 @@ function updDrillBtn(){const n=lines.length,m=lines.filter(isMissed).length;$('#
 function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','false');}
 $('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);};
 document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.dm'))closePop();});
-$('#dAll').onclick=()=>{closePop();startBag(null,null,'all');};
-$('#dMiss').onclick=()=>{closePop();startBag(null,null,'missed');};
+$('#dAll').onclick=()=>{closePop();startRound(null,'all');};
+$('#dMiss').onclick=()=>{closePop();startRound(null,'missed');};
 function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
 const menu=$('#moreMenu');
 $('#more').onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',!menu.hidden);};
@@ -4012,72 +4013,86 @@ $('#impFile').onchange=async e=>{
 };
 
 /* ---------- drill ---------- */
+/* A round drills every line in the set once, in random order. Each run starts from the
+   start position; at your turn any move that continues a not-yet-done saved line is
+   correct, so you pick the branch. The opponent picks at random among the remaining lines. */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-let bag=null;
-function startBag(side,ids,mode){bag={side,ids:ids||null,mode:mode||'all',queue:[],last:null,n:0,k:0};nextFromBag();}
-function nextFromBag(){
-  if(!bag)return;
-  const pool=lines.filter(l=>(!bag.side||l.side===bag.side)&&(!bag.ids||bag.ids.includes(l.id))&&(bag.mode!=='missed'||isMissed(l)));
-  if(!pool.length){const mm=bag.mode==='missed';stopDrill();bag=null;if(mm)msg('No missed lines left. Nice.');return;}
-  bag.queue=bag.queue.filter(id=>pool.some(l=>l.id===id));
-  if(!bag.queue.length){
-    const q=shuffle(pool.map(l=>l.id));
-    if(q.length>1&&q[0]===bag.last){const j=1+Math.floor(Math.random()*(q.length-1));[q[0],q[j]]=[q[j],q[0]];}
-    bag.queue=q;bag.n=q.length;bag.k=0;
-  }
-  const id=bag.queue.shift(),l=pool.find(x=>x.id===id);bag.last=id;bag.k++;
-  startDrill([l],l.side,`${l.name} (${bag.k}/${bag.n})`,true);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+let round=null;
+function startRound(ids,mode){
+  const pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l)));
+  if(!pool.length){stopDrill();if(mode==='missed')msg('No missed lines. Nice.');return;}
+  round={ids:pool.map(l=>l.id),mode,done:new Set(),clean:0,total:pool.length};
+  nextRun();
 }
-function startDrill(set,side,title,fromBag){
-  if(!fromBag)bag=null;
-  drill={set,side,title,mistakes:0,status:'',done:false,busy:false,hint:null,badSq:null,bag:!!fromBag};
+const poolLines=()=>round?lines.filter(l=>round.ids.includes(l.id)):[];
+const prefixOk=l=>l.moves.length>=ply&&line.every((m,i)=>i>=ply||l.moves[i]===m);
+function nextRun(){
+  if(!round)return;
+  const rem=poolLines().filter(l=>!round.done.has(l.id));
+  if(!rem.length){if(drill){drill.roundOver=true;render();}else stopDrill();return;}
+  const side=pick(rem).side;
+  drill={side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total};
   line=[];ply=0;orient=side;sel=null;
   document.body.classList.add('drilling');
   render();drillStep();
 }
+function startDrill(set){startRound(set.map(l=>l.id),'single');}
 function stopDrill(rerender=true){
-  bag=null;
+  round=null;
   if(!drill)return;drill=null;document.body.classList.remove('drilling');if(rerender)render();
 }
-function cands(){return drill.set.filter(l=>l.moves.length>ply&&l.moves.slice(0,ply).every((m,i)=>m===line[i]));}
+function cands(){return poolLines().filter(l=>!round.done.has(l.id)&&l.side===drill.side&&prefixOk(l));}
+function doneHere(){return poolLines().filter(l=>round.done.has(l.id)&&l.side===drill.side&&prefixOk(l)&&l.moves.length>ply);}
+function completeRun(l){
+  const d=drill;round.done.add(l.id);d.done=true;d.completed=l;
+  const errs=[...new Set([...d.mistakes,...d.peek])];
+  if(!errs.length){clearMiss(l);round.clean++;}else errs.forEach(p=>{if(p<l.moves.length)addMiss(l,p);});
+  d.roundOver=!poolLines().some(x=>!round.done.has(x.id));
+  setTimeout(()=>sfx(errs.length?'done':'good'),180);updDrillBtn();render();
+}
 function drillStep(){
-  const d=drill;if(!d)return;
+  const d=drill;if(!d||!round)return;
   const c=cands(),g=cur();
-  if(!c.length||g.isGameOver()){d.done=true;d.status=d.mistakes?'done':'perfect';setTimeout(()=>sfx(d.mistakes||d.peek?'done':'good'),180);if(!d.mistakes&&!d.peek&&d.set.length===1)clearMiss(d.set[0]);updDrillBtn();render();return;}
+  const end=c.filter(l=>l.moves.length===ply);
+  if(end.length){completeRun(pick(end));return;}
+  if(!c.length||g.isGameOver()){completeRun(c[0]||poolLines()[0]);return;}
   if(g.turn()!==d.side){
     d.busy=true;render();
-    setTimeout(()=>{if(drill!==d)return;const l=c[Math.floor(Math.random()*c.length)];line.push(l.moves[ply]);ply++;d.busy=false;render();drillStep();},450);
+    setTimeout(()=>{if(drill!==d)return;const l=pick(cands());line.push(l.moves[ply]);ply++;d.busy=false;render();drillStep();},450);
   }else render();
 }
 function drillUser(san){
   const d=drill,c=cands();
-  if(c.some(l=>l.moves[ply]===san)){line.push(san);ply++;d.status='ok';d.hint=null;drillStep();}
-  else{
-    d.mistakes++;d.status='wrong';{buzzer();const r=$('#roast');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('on'),920);}if(d.set.length===1)addMiss(d.set[0],ply);
-    try{const m=new Chess(cur().fen()).move(san);d.badSq=[m.from,m.to];}catch(e){}
-    render();
-    setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
-  }
+  if(c.some(l=>l.moves[ply]===san)){line.push(san);ply++;d.status='ok';d.hint=null;drillStep();return;}
+  if(doneHere().some(l=>l.moves[ply]===san)){d.status='nudge';d.hint=null;sfx('illegal');render();return;}
+  d.mistakes.push(ply);d.status='wrong';{buzzer();const r=$('#roast');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('on'),920);}
+  try{const m=new Chess(cur().fen()).move(san);d.badSq=[m.from,m.to];}catch(e){}
+  render();
+  setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
 }
-$('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands();if(!c.length)return;drill.hint=c[0].moves[ply];drill.status='hint';drill.peek=true;if(drill.set.length===1)addMiss(drill.set[0],ply);render();};
-$('#dAgain').onclick=()=>{if(drill)startDrill(drill.set,drill.side,drill.title,drill.bag);};
-$('#dNext').onclick=()=>nextFromBag();
+$('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=pick(c).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
+$('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
+$('#dNext').onclick=()=>nextRun();
 $('#dStop').onclick=()=>stopDrill();
 function renderDrill(){
   if(!drill)return;
-  const d=drill,g=cur();
-  $('#dTitle').textContent=`Drilling: ${d.title} (as ${d.side==='w'?'White':'Black'})`;
+  const d=drill;
+  $('#dTitle').textContent=`Drill ${Math.min(d.k,d.n)}/${d.n} · you play ${d.side==='w'?'White':'Black'}`;
   const st=$('#dStatus');st.className='s';
-  if(d.done){st.textContent=d.mistakes?`Line complete with ${d.mistakes} mistake${d.mistakes>1?'s':''}.`:'Line complete. No mistakes.';st.classList.add(d.mistakes?'bad':'good');}
-  else if(d.status==='wrong'){st.textContent=`Wrong move. ${d.set.length>1?'That is not in any of these lines.':'That is not in this line.'}`;st.classList.add('bad');}
+  if(d.roundOver&&round.total>1){st.textContent=`Round complete. ${round.clean} of ${round.total} line${round.total>1?'s':''} with no mistakes.`;st.classList.add(round.clean===round.total?'good':'bad');}
+  else if(d.done){const n=d.mistakes.length;st.textContent=(n?`Line complete with ${n} mistake${n>1?'s':''}.`:d.peek.length?'Line complete (with a hint).':'Line complete. No mistakes.')+(d.completed?` (${d.completed.name})`:'');st.classList.add(n||d.peek.length?'bad':'good');}
+  else if(d.status==='wrong'){st.textContent='Not in your saved lines.';st.classList.add('bad');}
+  else if(d.status==='nudge'){st.textContent='Already done this round. Try a different move.';}
   else if(d.status==='retry'){st.textContent='Try again.';st.classList.add('bad');}
-  else if(d.status==='hint'){st.textContent=`The move is ${d.hint}.`;}
+  else if(d.status==='hint'){st.textContent=`A saved move here: ${d.hint}.`;}
   else if(d.busy){st.textContent='Opponent is moving…';}
   else{st.textContent=d.status==='ok'?'Correct. Your move.':'Your move.';if(d.status==='ok')st.classList.add('good');}
   $('#dHint').style.display=d.done?'none':'';
-  $('#dAgain').style.display=d.done?'':'none';
-  $('#dNext').style.display=d.done&&d.bag?'':'none';
-  $('#dAgain').classList.toggle('pri',!d.bag);
+  $('#dNext').style.display=d.done&&!d.roundOver?'':'none';
+  $('#dAgain').style.display=d.roundOver?'':'none';
+  $('#dAgain').textContent=round&&round.total>1?'New round':'Again';
+  $('#dAgain').classList.add('pri');
 }
 
 /* ---------- render ---------- */
