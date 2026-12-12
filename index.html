@@ -3698,8 +3698,7 @@ function renderBoard(){
   }
   const rk=[1,2,3,4,5,6,7,8],fl=[...'abcdefgh'];if(orient==='w')rk.reverse();else fl.reverse();
   $('#ranks').innerHTML=rk.map(x=>`<span>${x}</span>`).join('');$('#files').innerHTML=fl.map(x=>`<span>${x}</span>`).join('');
-  const promo=$('#promo'),arr=$('#arrows'),roast=$('#roast');
-  boardEl.innerHTML=h;boardEl.appendChild(promo);boardEl.appendChild(arr);boardEl.appendChild(roast);
+  boardEl.querySelectorAll(':scope>.sq').forEach(e=>e.remove());boardEl.insertAdjacentHTML('afterbegin',h); // overlays stay put so the flash animation is never restarted
 }
 function squareAt(x,y){
   const r=boardEl.getBoundingClientRect();
