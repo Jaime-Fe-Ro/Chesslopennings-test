@@ -264,7 +264,7 @@ body.drilling #eng{visibility:hidden}
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section id="linesSec">
-      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button></div><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
+      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><button role="menuitem" id="bSound"></button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button></div><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
@@ -3752,7 +3752,7 @@ boardEl.addEventListener('pointercancel',e=>{if(dragging){dragging=null;$('#ghos
 function tryMove(from,to){
   const g=cur();
   const ms=g.moves({square:from,verbose:true}).filter(m=>m.to===to);
-  if(!ms.length)return false;
+  if(!ms.length){const p=g.get(to);if(!p||p.color!==g.turn())sfx('illegal');return false;}
   if(ms.some(m=>m.promotion)){showPromo(from,to,g.turn());return true;}
   play(ms[0].san);return true;
 }
@@ -3985,6 +3985,8 @@ $('#bExport').onclick=()=>{
   catch(e){lmsg('Export failed in this browser.');}
 };
 $('#info').onclick=e=>{e.stopPropagation();const on=menu.classList.toggle('info');e.currentTarget.setAttribute('aria-expanded',on);};
+function sndLbl(){$('#bSound').textContent=SND.on?'Sound: on':'Sound: off';}
+$('#bSound').onclick=()=>{SND.on=!SND.on;try{localStorage.setItem('ot.sound',SND.on?'1':'0')}catch(e){};sndLbl();if(SND.on)sfx('move');};
 $('#bImport').onclick=()=>{menu.hidden=true;$('#impFile').value='';$('#impFile').click();};
 $('#impFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
@@ -4034,7 +4036,7 @@ function cands(){return drill.set.filter(l=>l.moves.length>ply&&l.moves.slice(0,
 function drillStep(){
   const d=drill;if(!d)return;
   const c=cands(),g=cur();
-  if(!c.length||g.isGameOver()){d.done=true;d.status=d.mistakes?'done':'perfect';if(!d.mistakes&&!d.peek&&d.set.length===1)clearMiss(d.set[0]);updDrillBtn();render();return;}
+  if(!c.length||g.isGameOver()){d.done=true;d.status=d.mistakes?'done':'perfect';setTimeout(()=>sfx(d.mistakes||d.peek?'done':'good'),180);if(!d.mistakes&&!d.peek&&d.set.length===1)clearMiss(d.set[0]);updDrillBtn();render();return;}
   if(g.turn()!==d.side){
     d.busy=true;render();
     setTimeout(()=>{if(drill!==d)return;const l=c[Math.floor(Math.random()*c.length)];line.push(l.moves[ply]);ply++;d.busy=false;render();drillStep();},450);
@@ -4044,7 +4046,7 @@ function drillUser(san){
   const d=drill,c=cands();
   if(c.some(l=>l.moves[ply]===san)){line.push(san);ply++;d.status='ok';d.hint=null;drillStep();}
   else{
-    d.mistakes++;d.status='wrong';{const r=$('#roast');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('on'),920);}if(d.set.length===1)addMiss(d.set[0],ply);
+    d.mistakes++;d.status='wrong';{buzzer();const r=$('#roast');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('on'),920);}if(d.set.length===1)addMiss(d.set[0],ply);
     try{const m=new Chess(cur().fen()).move(san);d.badSq=[m.from,m.to];}catch(e){}
     render();
     setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
@@ -4073,13 +4075,74 @@ function renderDrill(){
 
 /* ---------- render ---------- */
 function render(){
-  renderBoard();renderMoves();renderOpening();renderExplorer();renderDrill();engPos();engDraw();
+  renderBoard();renderMoves();renderOpening();renderExplorer();renderDrill();engPos();engDraw();soundStep();
   const locked=drill&&!drill.done;
   $('#bFlip').disabled=!!locked;
   $('#bStart').disabled=$('#bBack').disabled=locked||ply===0;
   $('#bFwd').disabled=$('#bEnd').disabled=locked||ply===line.length;
   $('#bSave').disabled=!ply;updDrillBtn();
   if(!drill){try{localStorage.setItem('ot.pos.v1',JSON.stringify({line,ply,orient}));}catch(e){}}
+}
+
+
+/* ---------- sound (synthesised, no files) ---------- */
+const SND={ctx:null,on:(()=>{try{return localStorage.getItem('ot.sound')!=='0'}catch(e){return true}})(),noise:null};
+function actx(){
+  if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();
+    const n=SND.ctx.sampleRate*0.5,b=SND.ctx.createBuffer(1,n,SND.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;SND.noise=b;}
+  if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;
+}
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>actx(),{passive:true}));
+function knock(t,{f=2100,q=1.4,dec=.045,vol=.9,body=170,bvol=.55}={}){
+  const c=SND.ctx,out=c.destination;
+  const n=c.createBufferSource();n.buffer=SND.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+dec);
+  n.connect(bp).connect(g).connect(out);n.start(t,Math.random()*.3);n.stop(t+dec+.02);
+  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(body*1.6,t);o.frequency.exponentialRampToValueAtTime(body,t+.03);
+  const og=c.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(bvol,t+.003);og.gain.exponentialRampToValueAtTime(.001,t+.09);
+  o.connect(og).connect(out);o.start(t);o.stop(t+.1);
+}
+function tone(t,f,dur,{type='sine',vol=.25}={}){
+  const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  o.connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.02);
+}
+function sfx(kind){
+  if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.005;
+  switch(kind){
+    case 'move':knock(t);break;
+    case 'capture':knock(t,{f:1500,vol:1,dec:.06,body:120,bvol:.8});knock(t+.035,{f:2600,vol:.5,dec:.04,bvol:.2});break;
+    case 'castle':knock(t);knock(t+.11,{f:1900});break;
+    case 'check':knock(t);tone(t+.02,880,.22,{type:'triangle',vol:.22});tone(t+.02,1320,.18,{vol:.1});break;
+    case 'promote':knock(t);[660,880,1175].forEach((f,i)=>tone(t+.05+i*.07,f,.2,{type:'triangle',vol:.18}));break;
+    case 'illegal':tone(t,180,.12,{type:'square',vol:.08});tone(t+.13,150,.14,{type:'square',vol:.08});break;
+    case 'end':[523,659,784].forEach(f=>tone(t+.08,f,.9,{type:'triangle',vol:.14}));break;
+    case 'good':tone(t,784,.18,{type:'triangle',vol:.2});tone(t+.12,1047,.35,{type:'triangle',vol:.2});break;
+    case 'done':tone(t,523,.3,{type:'triangle',vol:.16});break;
+  }
+}
+function buzzer(){ // drill mistake: always plays, ignores the mute toggle
+  const c=actx();if(!c)return;const t=c.currentTime+.005,dur=.65;
+  const ws=c.createWaveShaper(),k=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/512-1;k[i]=Math.tanh(4*x);}ws.curve=k;
+  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.55,t+.01);g.gain.setValueAtTime(.55,t+dur-.08);g.gain.linearRampToValueAtTime(0,t+dur);
+  ws.connect(g).connect(c.destination);
+  [[110,'sawtooth'],[116.5,'sawtooth'],[55,'square'],[164,'square']].forEach(([f,ty])=>{const o=c.createOscillator();o.type=ty;o.frequency.value=f;const og=c.createGain();og.gain.value=.35;o.connect(og).connect(ws);o.start(t);o.stop(t+dur+.02);});
+  const l=c.createOscillator(),lg=c.createGain();l.frequency.value=18;lg.gain.value=.25;l.connect(lg).connect(g.gain);l.start(t);l.stop(t+dur);
+}
+function moveSound(g0,san){
+  let m;try{m=new Chess(g0.fen()).move(san);}catch(e){return;}
+  if(san.includes('#')){sfx(m.flags.includes('c')||m.flags.includes('e')?'capture':'move');setTimeout(()=>sfx('end'),120);return;}
+  if(san.includes('+'))return sfx('check');
+  if(m.flags.includes('p'))return sfx('promote');
+  if(m.flags.includes('k')||m.flags.includes('q'))return sfx('castle');
+  if(m.flags.includes('c')||m.flags.includes('e'))return sfx('capture');
+  sfx('move');
+}
+let lastSnd={ply:0,key:''};
+function soundStep(){
+  const k=line.slice(0,ply).join(' ');
+  if(SND.ctx&&ply===lastSnd.ply+1&&k.startsWith(lastSnd.key)&&ply>0){const gs=games().games;moveSound(gs[ply-1],line[ply-1]);}
+  lastSnd={ply,key:k};
 }
 
 /* ---------- engine (Stockfish, in a worker) ---------- */
@@ -4149,7 +4212,7 @@ placeBlocks();
 lines=loadCache();
 try{const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');if(p&&Array.isArray(p.line)){const g=new Chess();for(const m of p.line)g.move(m);line=p.line.slice();ply=Math.max(0,Math.min(line.length,p.ply|0));if(p.orient==='b')orient='b';}}catch(e){line=[];ply=0;}
 render();renderLines();
-engInit();
+engInit();sndLbl();
 
 (window.BOOK?Promise.resolve([window.BOOK,window.NAMES]):Promise.all([fetch('book.json').then(r=>r.json()),fetch('openings.json').then(r=>r.json())])
   ).then(([b,n])=>{book=b;names=n;render();})
