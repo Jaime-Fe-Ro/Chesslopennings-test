@@ -160,6 +160,25 @@ button.ic{background:transparent;min-height:32px;padding:0 6px;color:var(--mut)}
 body.drilling #drill{display:block}
 kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 @media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
+
+/* phone landscape: page and board static, only the right column scrolls */
+@media(max-height:500px) and (orientation:landscape){
+html,body{overflow:hidden;height:100%}
+.wrap{height:100dvh;padding:0 max(6px,env(safe-area-inset-right)) 0 0;column-gap:clamp(6px,1.4vw,12px);row-gap:clamp(4px,1.2dvh,6px)}
+.side-col{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:clamp(6px,2dvh,10px) clamp(8px,1.6vw,12px);margin-top:clamp(4px,1.5dvh,6px);font-size:clamp(12px,3.6dvh,14px)}
+.side-col section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
+body.drilling #drill+section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
+.op2{margin-bottom:clamp(2px,1dvh,6px);font-size:clamp(12px,3.8dvh,14px)}
+.hd{margin-bottom:clamp(2px,1dvh,6px)}.hd h2{font-size:clamp(12px,3.6dvh,14px)}
+button.sm,.hd .tog{min-height:clamp(26px,8dvh,32px)}
+#moves{max-height:calc(2 * clamp(24px,7.5dvh,30px) + 2px);overflow:hidden;min-height:0;font-size:clamp(12px,3.8dvh,15px)}
+#moves button,#moves .n{min-height:clamp(24px,7.5dvh,30px);padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
+#msg{margin-top:2px}#msg:empty{display:none}
+#ex td{padding:clamp(2px,1dvh,5px) 6px}
+#exSec table{margin-top:4px}#exSec .src{display:none}
+#drill{padding:clamp(6px,2dvh,10px)}#drill .row{margin-top:clamp(4px,1.5dvh,8px);gap:6px}#drill .row button{min-height:clamp(26px,8dvh,34px)}#drill .s{min-height:0}
+#nav{margin-bottom:clamp(4px,1.5dvh,6px);gap:clamp(3px,.8vw,6px)}#nav button{min-height:clamp(30px,10dvh,38px);min-width:0;padding:0 2px}#nav .sp{flex-basis:2px}
+}
 .wK{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgdmlld0JveD0iMCAwIDQ1IDQ1Ij48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSI+PHBhdGggc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIyLjUgMTEuNjNWNk0yMCA4aDUiLz48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMHoiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiLz48L2c+PC9zdmc+")}
 .wQ{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBkPSJNOCAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDBtMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwTTQxIDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgME0xNiA4LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwTTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwIi8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTR6Ii8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik05IDI2YzAgMiAxLjUgMiAyLjUgNCAxIDEuNSAxIDEgLjUgMy41LTEuNSAxLTEuNSAyLjUtMS41IDIuNS0xLjUgMS41LjUgMi41LjUgMi41IDYuNSAxIDE2LjUgMSAyMyAwIDAgMCAxLjUtMSAwLTIuNSAwIDAgLjUtMS41LTEtMi41LS41LTIuNS0uNS0yIC41LTMuNSAxLTIgMi41LTIgMi41LTQtOC41LTEuNS0xOC41LTEuNS0yNyAweiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIvPjwvZz48L3N2Zz4=")}
 .wR{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBzdHJva2UtbGluZWNhcD0iYnV0dCIgZD0iTTkgMzloMjd2LTNIOXptMy0zdi00aDIxdjR6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIvPjxwYXRoIGQ9Im0zNCAxNC0zIDNIMTRsLTMtMyIvPjxwYXRoIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBkPSJNMzEgMTd2MTIuNUgxNFYxNyIvPjxwYXRoIGQ9Im0zMSAyOS41IDEuNSAyLjVoLTIwbDEuNS0yLjUiLz48cGF0aCBmaWxsPSJub25lIiBzdHJva2UtbGluZWpvaW49Im1pdGVyIiBkPSJNMTEgMTRoMjMiLz48L2c+PC9zdmc+")}
@@ -214,7 +233,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <table id="ex"><tbody></tbody></table>
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
-    <section>
+    <section id="linesSec">
       <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button></div><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
@@ -3777,6 +3796,7 @@ function renderMoves(){
     h+=`<span class="n" style="padding-left:8px">${r}</span>`;
   }
   el.innerHTML=h;
+  const on=el.querySelector('.on');el.scrollTop=on?Math.max(0,on.offsetTop-el.offsetTop-el.clientHeight+on.offsetHeight+2):0;
 }
 function openingName(){
   const gs=games().games;
@@ -3849,7 +3869,7 @@ function family(l){
 }
 let openGroups=new Set();try{openGroups=new Set(JSON.parse(localStorage.getItem('ot.groups')||'[]'));}catch(e){}
 let linesOpen=(()=>{try{return localStorage.getItem('ot.linesOpen')==='1'}catch(e){return false}})();
-function setLinesOpen(v){linesOpen=v;$('#linesBody').hidden=!v;$('#linesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.linesOpen',v?'1':'0')}catch(e){}}
+function setLinesOpen(v){linesOpen=v;$('#linesSec').classList.toggle('open',!!v);$('#linesBody').hidden=!v;$('#linesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.linesOpen',v?'1':'0')}catch(e){}}
 $('#linesTog').onclick=()=>setLinesOpen(!linesOpen);
 setLinesOpen(linesOpen);
 function saveGroups(){try{localStorage.setItem('ot.groups',JSON.stringify([...openGroups]));}catch(e){}}
