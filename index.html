@@ -3752,11 +3752,11 @@ function drawArrows(rows){
   const g=$('#arrows g');if(!g)return;
   if(!arrOn||drill||ply===0||!rows||!rows.length){g.innerHTML='';return;}
   const pos=cur(),xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
-  const op=[.82,.62,.48],wd=[.26,.21,.17];
+  const op=[.82,.62,.48],wd=[.18,.15,.12];
   let h='';
   rows.slice(0,3).forEach((r,i)=>{let m;try{m=new Chess(pos.fen()).move(r[0]);}catch(e){return;}
     const [x1,y1]=xy(m.from),[x2,y2]=xy(m.to),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
-    const w=wd[i]/2,hw=w*2.2,hl=Math.min(.42,L*.5),tip=L-.12,base=tip-hl;
+    const w=wd[i]/2,hw=w*2.2,hl=Math.min(.34,L*.5),tip=L-.12,base=tip-hl;
     const P=(a,b)=>`${(x1+ux*a+nx*b).toFixed(3)},${(y1+uy*a+ny*b).toFixed(3)}`;
     const pts=[P(.08,w),P(base,w),P(base,hw),P(tip,0),P(base,-hw),P(base,-w),P(.08,-w)].join(' ');
     h=`<polygon points="${pts}" fill="#15781b" fill-opacity="${op[i]}" stroke-linejoin="round"/>`+h;});
