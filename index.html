@@ -256,15 +256,15 @@ body.drilling #eng{visibility:hidden}
       <div class="t" id="dTitle"></div>
       <div class="s" id="dStatus"></div>
       <div class="row">
-        <button id="dPiece">Hint</button>
-        <button id="dHint">Show move</button>
+        <button id="dPiece" title="Counts as a miss">Hint</button>
+        <button id="dHint" title="Counts as a miss">Show move</button>
         <button id="dNext" class="pri">Next line</button>
         <button id="dAgain">Again</button>
         <button id="dStop">Stop drilling</button>
       </div>
     </section>
     <section id="movesSec">
-      <div class="hd"><h2>Moves</h2><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the ones you got wrong.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div></div>
+      <div class="hd"><h2>Moves</h2><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
@@ -4074,7 +4074,7 @@ function drillUser(san){
   render();
   setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
 }
-$('#dPiece').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';render();};
+$('#dPiece').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';drill.peek.push(ply);render();};
 $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=pick(c).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
 $('#dNext').onclick=()=>nextRun();
