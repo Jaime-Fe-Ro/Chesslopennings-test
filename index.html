@@ -94,6 +94,10 @@ table{width:100%;border-collapse:collapse}
 #moreMenu{position:absolute;right:0;top:100%;z-index:30;background:#3c3a37;border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:160px}
 #moreMenu button{display:block;width:100%;text-align:left;background:transparent;font-weight:600}
 #moreMenu button:hover{background:#4a4845}
+.inf{display:flex;justify-content:flex-end;padding:2px 4px 2px}
+#moreMenu .inf button{width:18px;height:18px;min-height:0;padding:0;border-radius:50%;border:1px solid var(--mut);color:var(--mut);font:700 11px/16px Georgia,serif;text-align:center;font-style:italic}
+#infoTxt{display:none;position:absolute;right:4px;bottom:100%;margin:0 0 6px;width:220px;background:#1f1e1c;border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4;color:var(--ink);box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.inf.on #infoTxt{display:block}@media(hover:hover){.inf:hover #infoTxt{display:block}}
 #lines{list-style:none;margin:10px 0 0;padding:0}
 #lines li{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 #lines .ln{flex:1;text-align:left;background:transparent;padding:4px 2px;min-height:44px;display:block}
@@ -189,7 +193,7 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section>
-      <div class="hd"><h2>Saved lines</h2><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
+      <div class="hd"><h2>Saved lines</h2><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
       <ul id="lines"></ul>
@@ -3866,6 +3870,7 @@ $('#bExport').onclick=()=>{
   try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=`opening-lines-${stamp}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);lmsg(`Exported ${lines.length} line${lines.length>1?'s':''}.`);}
   catch(e){lmsg('Export failed in this browser.');}
 };
+$('#info').onclick=e=>{e.stopPropagation();const w=e.currentTarget.parentElement;w.classList.toggle('on');e.currentTarget.setAttribute('aria-expanded',w.classList.contains('on'));};
 $('#bImport').onclick=()=>{menu.hidden=true;$('#impFile').value='';$('#impFile').click();};
 $('#impFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
