@@ -90,6 +90,10 @@ table{width:100%;border-collapse:collapse}
 .row input{flex:1}
 #msg{font-size:13px;color:var(--mut);margin-top:4px}#msg:empty{display:none}
 .fine{font-size:11px;color:#6d6b68;margin-top:10px}
+.menu{position:relative;margin-left:auto}
+#moreMenu{position:absolute;right:0;top:100%;z-index:30;background:#3c3a37;border-radius:8px;padding:4px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:160px}
+#moreMenu button{display:block;width:100%;text-align:left;background:transparent;font-weight:600}
+#moreMenu button:hover{background:#4a4845}
 #lines{list-style:none;margin:10px 0 0;padding:0}
 #lines li{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}
 #lines .ln{flex:1;text-align:left;background:transparent;padding:4px 2px;min-height:44px;display:block}
@@ -185,7 +189,8 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section>
-      <h2>Saved lines</h2>
+      <div class="hd"><h2>Saved lines</h2><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
+      <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
       <ul id="lines"></ul>
       <div class="drillall" id="drillAll"></div>
@@ -3849,6 +3854,33 @@ function saveLine(){
   msg(`Saved as “${l.name}” (${orient==='w'?'White':'Black'}).`);
 }
 $('#bSave').onclick=saveLine;
+function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
+const menu=$('#moreMenu');
+$('#more').onclick=e=>{e.stopPropagation();menu.hidden=!menu.hidden;$('#more').setAttribute('aria-expanded',!menu.hidden);};
+document.addEventListener('click',e=>{if(!menu.hidden&&!e.target.closest('.menu')){menu.hidden=true;$('#more').setAttribute('aria-expanded','false');}});
+$('#bExport').onclick=()=>{
+  menu.hidden=true;
+  if(!lines.length){lmsg('No lines to export yet.');return;}
+  const data=JSON.stringify({app:'opening-trainer',version:1,lines:lines.map(l=>({name:l.name,side:l.side,moves:l.moves,created:l.created}))},null,1);
+  const d=new Date(),stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=`opening-lines-${stamp}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);lmsg(`Exported ${lines.length} line${lines.length>1?'s':''}.`);}
+  catch(e){lmsg('Export failed in this browser.');}
+};
+$('#bImport').onclick=()=>{menu.hidden=true;$('#impFile').value='';$('#impFile').click();};
+$('#impFile').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];if(!f)return;
+  let arr;try{const j=JSON.parse(await f.text());arr=Array.isArray(j)?j:j.lines;if(!Array.isArray(arr))throw 0;}catch(err){lmsg('That file is not a lines export.');return;}
+  let added=0,skipped=0;
+  for(const x of arr){
+    const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x&&x.name||'Imported line').slice(0,80),side:x&&x.side,moves:x&&Array.isArray(x.moves)?x.moves.map(String):null,created:Number(x&&x.created)||Date.now()};
+    if(!valid(l)){skipped++;continue;}
+    if(lines.some(o=>o.side===l.side&&o.moves.join(' ')===l.moves.join(' '))){skipped++;continue;}
+    if(store){try{await store.col.doc(l.id).set({...l});}catch(err){l.unsynced=true;}}else l.unsynced=true;
+    lines.push(l);added++;
+  }
+  saveCache();renderLines();
+  lmsg(`Imported ${added} line${added===1?'':'s'}${skipped?`, skipped ${skipped} already saved or invalid`:''}.`);
+};
 
 /* ---------- drill ---------- */
 function startDrill(set,side,title){
