@@ -30,11 +30,16 @@ h1 svg{flex:none}
 .seg{display:flex;background:#1f1e1c;border-radius:8px;padding:3px;gap:3px}
 .seg button{background:transparent;min-height:34px}
 .seg button[aria-pressed=true]{background:#4a4845}
-.wrap{max-width:1180px;margin:0 auto;padding:14px 16px 40px;display:grid;grid-template-columns:minmax(0,640px) minmax(0,1fr);gap:24px;align-items:start}
-@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px;padding-top:8px}}
+.wrap{max-width:1180px;margin:0 auto;padding:12px 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 66px))) minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:24px;row-gap:12px;align-items:start}
+.left{grid-column:1;grid-row:1/3}
+#nav{grid-column:2;grid-row:1;margin:0}
+.side-col{grid-column:2;grid-row:2;max-height:calc(100vh - 80px);overflow:auto}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;padding-top:8px}.left,#nav,.side-col{grid-column:1;grid-row:auto}.side-col{max-height:none;overflow:visible}#nav{margin-left:26px}.side-col{margin-top:6px}}
 .top{display:flex;align-items:center;gap:10px;margin:0 0 8px 26px}
 #opening{font-weight:700;min-height:24px;display:flex;gap:8px;align-items:baseline;flex:1;overflow:hidden;white-space:nowrap}
 #opening .nm{overflow:hidden;text-overflow:ellipsis}
+.brand{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--mut);flex:none}
+@media(max-width:900px){.brand{display:none}}
 .top .seg{padding:2px;gap:2px;flex:none}.top .seg button{min-height:30px;padding:0 10px;font-size:13px}
 #opening .eco{color:var(--mut);font-weight:600;font-size:13px}
 .bw{display:grid;grid-template-columns:20px minmax(0,1fr);grid-template-rows:auto 22px;column-gap:6px}
@@ -146,13 +151,11 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
 <body>
 
 <div class="wrap">
-  <div>
-    <div class="top"><div id="opening"><span class="nm">Starting position</span></div><div class="seg" role="group" aria-label="Play as">
-    <button id="asW" aria-pressed="true">White</button>
-    <button id="asB" aria-pressed="false">Black</button>
-  </div></div>
+  <div class="left">
+    <div class="top"><div id="opening"><span class="nm">Starting position</span></div><span class="brand"><svg width="16" height="16" viewBox="0 0 8 8" aria-hidden="true"><rect width="8" height="8" rx="1" fill="#ebecd0"/><path d="M0 0h2v2H0zM4 0h2v2H4zM2 2h2v2H2zM6 2h2v2H6zM0 4h2v2H0zM4 4h2v2H4zM2 6h2v2H2zM6 6h2v2H6z" fill="#739552"/></svg>Opening trainer</span></div>
     <div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg></div><div class="files" id="files"></div></div>
-    <div class="nav">
+  </div>
+    <div class="nav" id="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
       <button id="bBack" aria-label="Back one move" title="Back (←)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button id="bFwd" aria-label="Forward one move" title="Forward (→)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
@@ -161,7 +164,6 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <span class="sp"></span>
       <button id="bReset" title="Clear the board and start over">New</button>
     </div>
-  </div>
   <div class="side-col">
     <section id="drill" aria-live="polite">
       <div class="t" id="dTitle"></div>
@@ -3703,9 +3705,7 @@ $('#bFwd').onclick=()=>go(ply+1);
 $('#bEnd').onclick=()=>go(line.length);
 $('#bReset').onclick=()=>{stopDrill(false);line=[];ply=0;sel=null;msg('');render();};
 function setOrient(o){if(drill&&!drill.done)return;orient=o;sel=null;render();}
-$('#asW').onclick=()=>setOrient('w');
 $('#bFlip').onclick=()=>setOrient(orient==='w'?'b':'w');
-$('#asB').onclick=()=>setOrient('b');
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea'))return;
   if(e.key==='ArrowLeft'){go(ply-1);e.preventDefault();}
@@ -3753,7 +3753,8 @@ function drawArrows(rows){
   const g=$('#arrows g');if(!g)return;
   if(!arrOn||drill||ply===0||!rows||!rows.length){g.innerHTML='';return;}
   const pos=cur(),xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
-  const op=[.95,.75,.6],wd=[.085,.075,.065];
+  const sqpx=boardEl.clientWidth/8||60,k0=Math.max(1,6.5/(.085*sqpx));
+  const op=[.95,.75,.6],wd=[.085,.075,.065].map(x=>x*k0);
   let h='';
   rows.slice(0,3).forEach((r,i)=>{let m;try{m=new Chess(pos.fen()).move(r[0]);}catch(e){return;}
     const [x1,y1]=xy(m.from),[x2,y2]=xy(m.to),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=-uy,ny=ux;
@@ -3906,8 +3907,7 @@ function renderDrill(){
 function render(){
   renderBoard();renderMoves();renderOpening();renderExplorer();renderDrill();
   const locked=drill&&!drill.done;
-  $('#asW').setAttribute('aria-pressed',orient==='w');$('#asB').setAttribute('aria-pressed',orient==='b');
-  $('#asW').disabled=$('#asB').disabled=$('#bFlip').disabled=!!locked;
+  $('#bFlip').disabled=!!locked;
   $('#bStart').disabled=$('#bBack').disabled=locked||ply===0;
   $('#bFwd').disabled=$('#bEnd').disabled=locked||ply===line.length;
   $('#bSave').disabled=!ply;
