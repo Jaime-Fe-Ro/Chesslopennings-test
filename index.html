@@ -3766,12 +3766,13 @@ function showPromo(from,to,color){
   pending={from,to};
   const box=$('#promo'),inner=box.firstElementChild;
   inner.innerHTML=['q','r','b','n'].map(t=>`<button class="${color}${t.toUpperCase()}" data-p="${t}" aria-label="Promote to ${({q:'queen',r:'rook',b:'bishop',n:'knight'})[t]}"></button>`).join('');
-  box.style.display='flex';
+  box.style.display='flex';box.dataset.t=performance.now();
 }
 $('#promo').addEventListener('pointerdown',e=>e.stopPropagation());
 $('#promo').addEventListener('click',e=>{
   const b=e.target.closest('button');const box=$('#promo');
   if(!pending)return;
+  if(performance.now()-(+box.dataset.t||0)<450)return; // the tap that opened the picker also fires a click on it: ignore that one
   const {from,to}=pending;pending=null;box.style.display='none';
   if(!b){sel=null;renderBoard();return;}
   const m=cur().moves({square:from,verbose:true}).find(m=>m.to===to&&m.promotion===b.dataset.p);
@@ -3786,7 +3787,7 @@ function play(san){
   else{line=line.slice(0,ply);line.push(san);ply++;}
   render();
 }
-function go(n){if(drill&&!drill.done)return;ply=Math.max(0,Math.min(line.length,n));sel=null;render();}
+function go(n){if(drill&&!drill.done)return;navMove=true;ply=Math.max(0,Math.min(line.length,n));sel=null;render();}
 $('#bStart').onclick=()=>go(0);
 $('#bBack').onclick=()=>go(ply-1);
 $('#bFwd').onclick=()=>go(ply+1);
@@ -4100,14 +4101,15 @@ function actx(){
 }
 function unlockAudio(){const c=actx();if(!c||SND.unlocked)return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(e){}if(c.state==='running')SND.unlocked=true;}
 ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true,capture:true}));
-function knock(t,{f=2100,q=1.4,dec=.045,vol=.9,body=170,bvol=.55}={}){
-  const c=SND.ctx,out=c.destination;
-  const n=c.createBufferSource();n.buffer=SND.noise;const bp=c.createBiquadFilter();bp.type='bandpass';bp.frequency.value=f;bp.Q.value=q;
-  const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.002);g.gain.exponentialRampToValueAtTime(.001,t+dec);
-  n.connect(bp).connect(g).connect(out);n.start(t,Math.random()*.3);n.stop(t+dec+.02);
-  const o=c.createOscillator();o.type='sine';o.frequency.setValueAtTime(body*1.6,t);o.frequency.exponentialRampToValueAtTime(body,t+.03);
-  const og=c.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(bvol,t+.003);og.gain.exponentialRampToValueAtTime(.001,t+.09);
-  o.connect(og).connect(out);o.start(t);o.stop(t+.1);
+function tock(t,{modes=[[520,1],[690,.8],[745,.6],[1120,.35]],tau=.0028,vol=.95,click=.6,lp=3200}={}){
+  // short wooden "tock": a few damped resonances plus a tiny click, ~40ms
+  const c=SND.ctx,out=c.createGain();out.gain.value=vol;out.connect(c.destination);
+  for(const [f,a] of modes){const o=c.createOscillator();o.frequency.value=f*(1+(Math.random()-.5)*.02);const g=c.createGain();
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(a*.5,t+.0008);g.gain.setTargetAtTime(0,t+.0008,tau*(1200/f)**.3);
+    o.connect(g).connect(out);o.start(t);o.stop(t+.08);}
+  const n=c.createBufferSource();n.buffer=SND.noise;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=lp;
+  const ng=c.createGain();ng.gain.setValueAtTime(click,t);ng.gain.setTargetAtTime(0,t,.0012);
+  n.connect(f).connect(ng).connect(out);n.start(t,Math.random()*.3);n.stop(t+.02);
 }
 function tone(t,f,dur,{type='sine',vol=.25}={}){
   const c=SND.ctx,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.value=f;
@@ -4117,11 +4119,13 @@ function tone(t,f,dur,{type='sine',vol=.25}={}){
 function sfx(kind){
   if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.005;
   switch(kind){
-    case 'move':knock(t);break;
-    case 'capture':knock(t,{f:1500,vol:1,dec:.06,body:120,bvol:.8});knock(t+.035,{f:2600,vol:.5,dec:.04,bvol:.2});break;
-    case 'castle':knock(t);knock(t+.11,{f:1900});break;
-    case 'check':knock(t);tone(t+.02,880,.22,{type:'triangle',vol:.22});tone(t+.02,1320,.18,{vol:.1});break;
-    case 'promote':knock(t);[660,880,1175].forEach((f,i)=>tone(t+.05+i*.07,f,.2,{type:'triangle',vol:.18}));break;
+    case 'move':tock(t);break;
+    case 'nav':tock(t,{modes:[[1650,.7],[2300,.5],[3100,.3]],tau:.0016,vol:.45,click:.35,lp:6000});break;
+    case 'capture':tock(t,{modes:[[800,.8],[1100,1],[1480,.9],[1940,.5]],tau:.0035,vol:1,click:.8,lp:4500});tock(t+.03,{modes:[[840,.6],[1420,.7],[970,.5]],tau:.003,vol:.6,click:.4});break;
+    case 'castle':tock(t);tock(t+.1,{modes:[[560,1],[720,.8],[1180,.35]]});break;
+    case 'check':tock(t);tone(t+.015,1046,.09,{type:'square',vol:.05});tone(t+.015,1568,.09,{vol:.08});break;
+    case 'mate':tock(t,{vol:1});[392,494,587,784].forEach((f,i)=>tone(t+.12+i*.11,f,i===3?1.1:.5,{type:'triangle',vol:.17}));tone(t+.45,196,1.2,{type:'sine',vol:.14});break;
+    case 'promote':tock(t);[660,880,1175].forEach((f,i)=>tone(t+.05+i*.07,f,.2,{type:'triangle',vol:.14}));break;
     case 'illegal':tone(t,180,.12,{type:'square',vol:.08});tone(t+.13,150,.14,{type:'square',vol:.08});break;
     case 'end':[523,659,784].forEach(f=>tone(t+.08,f,.9,{type:'triangle',vol:.14}));break;
     case 'good':tone(t,784,.18,{type:'triangle',vol:.2});tone(t+.12,1047,.35,{type:'triangle',vol:.2});break;
@@ -4138,17 +4142,19 @@ function buzzer(){ // drill mistake: always plays, ignores the mute toggle
 }
 function moveSound(g0,san){
   let m;try{m=new Chess(g0.fen()).move(san);}catch(e){return;}
-  if(san.includes('#')){sfx(m.flags.includes('c')||m.flags.includes('e')?'capture':'move');setTimeout(()=>sfx('end'),120);return;}
+  if(san.includes('#'))return sfx('mate');
   if(san.includes('+'))return sfx('check');
   if(m.flags.includes('p'))return sfx('promote');
   if(m.flags.includes('k')||m.flags.includes('q'))return sfx('castle');
   if(m.flags.includes('c')||m.flags.includes('e'))return sfx('capture');
   sfx('move');
 }
-let lastSnd={ply:0,key:''};
+let lastSnd={ply:0,key:''},navMove=false;
 function soundStep(){
   const k=line.slice(0,ply).join(' ');
+  const nav=navMove;navMove=false;
   if(SND.ctx&&ply===lastSnd.ply+1&&k.startsWith(lastSnd.key)&&ply>0){const gs=games().games;moveSound(gs[ply-1],line[ply-1]);}
+  else if(SND.ctx&&nav&&ply!==lastSnd.ply)sfx('nav');
   lastSnd={ply,key:k};
 }
 
