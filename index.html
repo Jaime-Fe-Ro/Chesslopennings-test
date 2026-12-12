@@ -173,7 +173,8 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <div class="s" id="dStatus"></div>
       <div class="row">
         <button id="dHint">Show answer</button>
-        <button id="dAgain" class="pri">Again</button>
+        <button id="dNext" class="pri">Next line</button>
+        <button id="dAgain">Again</button>
         <button id="dStop">Stop drilling</button>
       </div>
     </section>
@@ -3815,7 +3816,7 @@ $('#lines').addEventListener('click',e=>{
     if(store)store.col.doc(id).delete().catch(()=>{});
   }
 });
-$('#drillAll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.side;startDrill(lines.filter(l=>l.side===s),s,`All ${s==='w'?'White':'Black'} lines`);});
+$('#drillAll').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.side;startBag(s);});
 function saveLine(){
   const moves=line.slice(0,ply);
   if(!moves.length){msg('Play some moves first.');return;}
@@ -3860,13 +3861,31 @@ $('#impFile').onchange=async e=>{
 };
 
 /* ---------- drill ---------- */
-function startDrill(set,side,title){
-  drill={set,side,title,mistakes:0,status:'',done:false,busy:false,hint:null,badSq:null};
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+let bag=null;
+function startBag(side){bag={side,queue:[],last:null,n:0,k:0};nextFromBag();}
+function nextFromBag(){
+  if(!bag)return;
+  const pool=lines.filter(l=>l.side===bag.side);
+  if(!pool.length){stopDrill();bag=null;return;}
+  bag.queue=bag.queue.filter(id=>pool.some(l=>l.id===id));
+  if(!bag.queue.length){
+    const q=shuffle(pool.map(l=>l.id));
+    if(q.length>1&&q[0]===bag.last){const j=1+Math.floor(Math.random()*(q.length-1));[q[0],q[j]]=[q[j],q[0]];}
+    bag.queue=q;bag.n=q.length;bag.k=0;
+  }
+  const id=bag.queue.shift(),l=pool.find(x=>x.id===id);bag.last=id;bag.k++;
+  startDrill([l],bag.side,`${l.name} (${bag.k}/${bag.n})`,true);
+}
+function startDrill(set,side,title,fromBag){
+  if(!fromBag)bag=null;
+  drill={set,side,title,mistakes:0,status:'',done:false,busy:false,hint:null,badSq:null,bag:!!fromBag};
   line=[];ply=0;orient=side;sel=null;
   document.body.classList.add('drilling');
   render();drillStep();
 }
 function stopDrill(rerender=true){
+  bag=null;
   if(!drill)return;drill=null;document.body.classList.remove('drilling');if(rerender)render();
 }
 function cands(){return drill.set.filter(l=>l.moves.length>ply&&l.moves.slice(0,ply).every((m,i)=>m===line[i]));}
@@ -3890,7 +3909,8 @@ function drillUser(san){
   }
 }
 $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands();if(!c.length)return;drill.hint=c[0].moves[ply];drill.status='hint';render();};
-$('#dAgain').onclick=()=>{if(drill)startDrill(drill.set,drill.side,drill.title);};
+$('#dAgain').onclick=()=>{if(drill)startDrill(drill.set,drill.side,drill.title,drill.bag);};
+$('#dNext').onclick=()=>nextFromBag();
 $('#dStop').onclick=()=>stopDrill();
 function renderDrill(){
   if(!drill)return;
@@ -3905,6 +3925,8 @@ function renderDrill(){
   else{st.textContent=d.status==='ok'?'Correct. Your move.':'Your move.';if(d.status==='ok')st.classList.add('good');}
   $('#dHint').style.display=d.done?'none':'';
   $('#dAgain').style.display=d.done?'':'none';
+  $('#dNext').style.display=d.done&&d.bag?'':'none';
+  $('#dAgain').classList.toggle('pri',!d.bag);
 }
 
 /* ---------- render ---------- */
