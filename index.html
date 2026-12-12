@@ -3768,11 +3768,11 @@ function showPromo(from,to,color){
   inner.innerHTML=['q','r','b','n'].map(t=>`<button class="${color}${t.toUpperCase()}" data-p="${t}" aria-label="Promote to ${({q:'queen',r:'rook',b:'bishop',n:'knight'})[t]}"></button>`).join('');
   box.style.display='flex';box.dataset.t=performance.now();
 }
-$('#promo').addEventListener('pointerdown',e=>e.stopPropagation());
+$('#promo').addEventListener('pointerdown',e=>{e.stopPropagation();e.currentTarget.dataset.pd=performance.now();});
 $('#promo').addEventListener('click',e=>{
   const b=e.target.closest('button');const box=$('#promo');
   if(!pending)return;
-  if(performance.now()-(+box.dataset.t||0)<450)return; // the tap that opened the picker also fires a click on it: ignore that one
+  if(!(+box.dataset.pd>+box.dataset.t))return; // on touch, the tap that opened the picker also fires a click on it: only accept a click that started on the picker
   const {from,to}=pending;pending=null;box.style.display='none';
   if(!b){sel=null;renderBoard();return;}
   const m=cur().moves({square:from,verbose:true}).find(m=>m.to===to&&m.promotion===b.dataset.p);
