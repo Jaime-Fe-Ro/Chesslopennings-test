@@ -78,7 +78,7 @@ table{width:100%;border-collapse:collapse}
 .bar{display:flex;height:20px;border-radius:4px;overflow:hidden;font-size:11px;font-weight:800;line-height:20px}
 .bar span{text-align:center;overflow:hidden}
 .bar .w{background:#f2f2f2;color:#333}.bar .dr{background:#8b8987;color:#1a1a1a}.bar .bl{background:#121110;color:#ddd}
-.src{font-size:12px;color:var(--mut);margin-top:8px}
+.src{font-size:12px;color:var(--mut);margin-top:8px}.src:empty{display:none}#exSec .hd{margin-bottom:0}#exSec table{margin-top:8px}
 .srcrow{display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
 .srcrow select{width:auto;flex:1}
 #tokRow{display:none;margin-bottom:8px}
@@ -3780,13 +3780,13 @@ function drawRows(rows,note){
   lastRows=rows;lastNote=note;drawArrows(rows);
   const tb=$('#ex tbody'),srcEl=$('#exSrc');
   const tot=rows.reduce((a,r)=>a+r[1],0);
-  if(!rows.length){tb.innerHTML='';srcEl.textContent='No games from this position.';return;}
-  tb.innerHTML=rows.slice(0,exOpen?12:3).map(([san,n,w,d,b])=>{
+  if(!rows.length){tb.innerHTML='';srcEl.textContent=exOpen?'No games from this position.':'';return;}
+  tb.innerHTML=(exOpen?rows.slice(0,12):[]).map(([san,n,w,d,b])=>{
     const pw=w/n*100,pd=d/n*100,pb=b/n*100;
     const lab=v=>v>=12?Math.round(v)+'%':'';
     return `<tr data-san="${esc(san)}"><td>${esc(san)}</td><td class="g">${fmt(n)} · ${n/tot<.005?'<1':Math.round(n/tot*100)}%</td><td class="b"><div class="bar" title="White ${pw.toFixed(1)}% · Draw ${pd.toFixed(1)}% · Black ${pb.toFixed(1)}%"><span class="w" style="width:${pw}%">${lab(pw)}</span><span class="dr" style="width:${pd}%">${lab(pd)}</span><span class="bl" style="width:${pb}%">${lab(pb)}</span></div></td></tr>`;
   }).join('');
-  srcEl.textContent=exOpen?`${fmt(tot)} games from here. Bars: White wins, draws, Black wins. ${note||''}`:(rows.length>3?`${rows.length-3} more moves. Tap the arrow to show them.`:'');
+  srcEl.textContent=exOpen?`${fmt(tot)} games from here. Bars: White wins, draws, Black wins. ${note||''}`:'';
 }
 const BOOKNOTE='Source: 2.2M master and 2500+ rated games.';
 function renderExplorer(){
