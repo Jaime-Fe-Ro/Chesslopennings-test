@@ -164,8 +164,9 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
 /* phone landscape: page and board static, only the right column scrolls */
 @media(max-height:500px) and (orientation:landscape){
 html,body{overflow:hidden;height:100%}
-.wrap{height:100dvh;padding:0 max(6px,env(safe-area-inset-right)) 0 0;column-gap:clamp(6px,1.4vw,12px);row-gap:clamp(4px,1.2dvh,6px)}
-.side-col{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:clamp(6px,2dvh,10px) clamp(8px,1.6vw,12px);margin-top:clamp(4px,1.5dvh,6px);font-size:clamp(12px,3.6dvh,14px)}
+.wrap{--m:clamp(6px,2.4dvh,10px);height:100dvh;max-width:none;padding:var(--m) max(var(--m),env(safe-area-inset-right)) var(--m) max(var(--m),env(safe-area-inset-left));grid-template-columns:minmax(0,calc(100dvh - 2 * var(--m))) minmax(0,1fr);column-gap:var(--m);row-gap:var(--m)}
+.board{border-radius:4px}
+.side-col{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:clamp(6px,2dvh,10px) clamp(8px,1.6vw,12px);margin-top:0;font-size:clamp(12px,3.6dvh,14px)}
 .side-col section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
 body.drilling #drill+section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
 .op2{margin-bottom:clamp(2px,1dvh,6px);font-size:clamp(12px,3.8dvh,14px)}
@@ -177,7 +178,7 @@ button.sm,.hd .tog{min-height:clamp(26px,8dvh,32px)}
 #ex td{padding:clamp(2px,1dvh,5px) 6px}
 #exSec table{margin-top:4px}#exSec .src{display:none}
 #drill{padding:clamp(6px,2dvh,10px)}#drill .row{margin-top:clamp(4px,1.5dvh,8px);gap:6px}#drill .row button{min-height:clamp(26px,8dvh,34px)}#drill .s{min-height:0}
-#nav{margin-bottom:clamp(4px,1.5dvh,6px);gap:clamp(3px,.8vw,6px)}#nav button{min-height:clamp(30px,10dvh,38px);min-width:0;padding:0 2px}#nav .sp{flex-basis:2px}
+#nav{margin-bottom:0;gap:clamp(3px,.8vw,6px)}#nav button{min-height:clamp(30px,10dvh,38px);min-width:0;padding:0 2px}#nav .sp{flex-basis:2px}
 }
 .wK{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgdmlld0JveD0iMCAwIDQ1IDQ1Ij48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2Utd2lkdGg9IjEuNSI+PHBhdGggc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIyLjUgMTEuNjNWNk0yMCA4aDUiLz48cGF0aCBmaWxsPSIjZmZmIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIgZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIvPjxwYXRoIGZpbGw9IiNmZmYiIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMHoiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiLz48L2c+PC9zdmc+")}
 .wQ{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHN0eWxlPSJjb2xvci1zY2hlbWU6bGlnaHQgb25seSIgd2lkdGg9IjQ1IiBoZWlnaHQ9IjQ1IiB2aWV3Qm94PSIwIDAgNDUgNDUiPjxnIGZpbGw9IiNmZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIgc3Ryb2tlPSIjMDAwIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIHN0cm9rZS13aWR0aD0iMS41Ij48cGF0aCBkPSJNOCAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDBtMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwTTQxIDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgME0xNiA4LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwTTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwIi8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTR6Ii8+PHBhdGggc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIGQ9Ik05IDI2YzAgMiAxLjUgMiAyLjUgNCAxIDEuNSAxIDEgLjUgMy41LTEuNSAxLTEuNSAyLjUtMS41IDIuNS0xLjUgMS41LjUgMi41LjUgMi41IDYuNSAxIDE2LjUgMSAyMyAwIDAgMCAxLjUtMSAwLTIuNSAwIDAgLjUtMS41LTEtMi41LS41LTIuNS0uNS0yIC41LTMuNSAxLTIgMi41LTIgMi41LTQtOC41LTEuNS0xOC41LTEuNS0yNyAweiIvPjxwYXRoIGZpbGw9Im5vbmUiIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIvPjwvZz48L3N2Zz4=")}
@@ -224,7 +225,7 @@ button.sm,.hd .tog{min-height:clamp(26px,8dvh,32px)}
       </div>
     </section>
     <section>
-      <div class="hd"><h2>Moves</h2><button id="bSave" class="pri sm">Save line</button><div class="dm"><button id="bDrill" class="sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practise your saved lines in random order, or only the ones you got wrong.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div>
+      <div class="hd"><h2>Moves</h2><button id="bSave" class="pri sm">Save line</button><div class="dm"><button id="bDrill" class="sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the ones you got wrong.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
