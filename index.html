@@ -11,7 +11,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+<script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload();}});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}));}</script>
 <title>Opening trainer</title>
 <meta name="claude:search" content="A plain chess opening trainer. Play moves on a board with full chess rules, see the most popular replies from strong players' games with win, draw and loss rates, save your lines and drill them from either side. Dark charcoal page with a green and cream board and coordinates inside the edge squares, like an opening explorer or repertoire builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
