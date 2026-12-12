@@ -112,6 +112,13 @@ table{width:100%;border-collapse:collapse}
 .side{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #888;margin-right:6px;vertical-align:0}
 .side.w{background:#fff}.side.b{background:#111}
 #lines button.x{padding:0 10px}
+#lines li.sub{padding-left:22px}
+#lines li.sub .ln b{font-weight:600;font-size:14px}
+#lines .gt b{display:flex;align-items:center;gap:6px}
+#lines .gt svg{transform:rotate(-90deg);transition:transform .15s;color:var(--mut);flex:none}
+#lines .gt[aria-expanded=true] svg{transform:none}
+#lines .gt .side{margin-right:0}
+.cnt{font-size:12px;font-weight:800;color:var(--mut);background:#3c3a37;border-radius:9px;padding:0 7px;margin-left:2px}
 #lines button.x.sure{background:var(--bad);color:#fff}
 .drillall{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #drill{display:none;border-radius:8px;padding:14px;background:var(--panel2);border:1px solid var(--line)}
@@ -189,11 +196,13 @@ kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radiu
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section>
-      <div class="hd"><h2>Saved lines</h2><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
+      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div class="menu"><button id="more" class="ic" aria-label="More options" aria-haspopup="true" aria-expanded="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button><div id="moreMenu" role="menu" hidden><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><div class="inf"><button id="info" aria-label="What are export and import for?" aria-expanded="false">i</button><p id="infoTxt">Lines are saved only in this browser. Export makes a backup file you can move to another device or send to a friend. Import loads that file back.</p></div></div><input type="file" id="impFile" accept=".json,application/json" hidden></div></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
+      <div id="linesBody" hidden>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
       <ul id="lines"></ul>
       <div class="drillall" id="drillAll"></div>
+      </div>
       
     </section>
   </div>
@@ -3798,15 +3807,50 @@ function valid(l){
 }
 function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');return Array.isArray(a)?a.filter(valid):[];}catch(e){return [];}}
 function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(lines));}catch(e){}}
+const famCache=new Map();
+function family(l){
+  const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))return famCache.get(k);
+  let nm=null;try{const g=new Chess();for(const m of l.moves){g.move(m);const n=names[key(g.fen())];if(n)nm=n[1];}}catch(e){}
+  const f=(nm||l.name).split(':')[0].trim();if(nm)famCache.set(k,f);return f;
+}
+let openGroups=new Set();try{openGroups=new Set(JSON.parse(localStorage.getItem('ot.groups')||'[]'));}catch(e){}
+let linesOpen=(()=>{try{return localStorage.getItem('ot.linesOpen')==='1'}catch(e){return false}})();
+function setLinesOpen(v){linesOpen=v;$('#linesBody').hidden=!v;$('#linesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.linesOpen',v?'1':'0')}catch(e){}}
+$('#linesTog').onclick=()=>setLinesOpen(!linesOpen);
+setLinesOpen(linesOpen);
+function saveGroups(){try{localStorage.setItem('ot.groups',JSON.stringify([...openGroups]));}catch(e){}}
+function groupsOf(){
+  const m=new Map();
+  for(const l of lines){const g=l.side+'|'+family(l);if(!m.has(g))m.set(g,[]);m.get(g).push(l);}
+  return m;
+}
+function rowHtml(l,sub,fam){
+  let nm=l.name;if(sub&&nm.startsWith(fam+':'))nm=nm.slice(fam.length+1).trim();else if(sub&&nm===fam)nm='Main';
+  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load" title="Load this line"><b>${sub?'':`<span class="side ${l.side}"></span>`}${esc(nm)}</b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
+}
 function renderLines(){
   const ul=$('#lines');
+  $('#lineCnt').textContent=lines.length;$('#lineCnt').hidden=!lines.length;
   $('#noLines').style.display=lines.length?'none':'block';
-  ul.innerHTML=lines.map(l=>`<li data-id="${esc(l.id)}"><button class="ln" data-a="load" title="Load this line"><b><span class="side ${l.side}"></span>${esc(l.name)}</b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`).join('');
+  let h='';
+  for(const [g,ls] of groupsOf()){
+    const fam=g.slice(2);
+    if(ls.length===1){h+=rowHtml(ls[0],false,fam);continue;}
+    const open=openGroups.has(g);
+    h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button data-a="gdrill">Drill</button></li>`;
+    if(open)h+=ls.map(l=>rowHtml(l,true,fam)).join('');
+  }
+  ul.innerHTML=h;
   const nw=lines.filter(l=>l.side==='w').length,nb=lines.filter(l=>l.side==='b').length;
   $('#drillAll').innerHTML=(nw>1?`<button data-side="w">Drill all White lines (${nw})</button>`:'')+(nb>1?`<button data-side="b">Drill all Black lines (${nb})</button>`:'');
 }
 $('#lines').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
+  const gli=b.closest('li.grp');
+  if(gli){const g=gli.dataset.g;
+    if(b.dataset.a==='gtog'){openGroups.has(g)?openGroups.delete(g):openGroups.add(g);saveGroups();renderLines();}
+    else if(b.dataset.a==='gdrill'){const side=g[0];startBag(side,groupsOf().get(g).map(l=>l.id));}
+    return;}
   const id=b.closest('li').dataset.id,l=lines.find(x=>x.id===id);if(!l)return;
   if(b.dataset.a==='load'){stopDrill(false);line=l.moves.slice();ply=line.length;orient=l.side;sel=null;msg('');render();}
   else if(b.dataset.a==='drill'){startDrill([l],l.side,l.name);}
@@ -3863,10 +3907,10 @@ $('#impFile').onchange=async e=>{
 /* ---------- drill ---------- */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 let bag=null;
-function startBag(side){bag={side,queue:[],last:null,n:0,k:0};nextFromBag();}
+function startBag(side,ids){bag={side,ids:ids||null,queue:[],last:null,n:0,k:0};nextFromBag();}
 function nextFromBag(){
   if(!bag)return;
-  const pool=lines.filter(l=>l.side===bag.side);
+  const pool=lines.filter(l=>l.side===bag.side&&(!bag.ids||bag.ids.includes(l.id)));
   if(!pool.length){stopDrill();bag=null;return;}
   bag.queue=bag.queue.filter(id=>pool.some(l=>l.id===id));
   if(!bag.queue.length){
