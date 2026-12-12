@@ -62,6 +62,7 @@ h1 svg{flex:none}
 .sq.last{background:var(--lastl)}.sq.d.last{background:var(--lastd)}
 .sq.sel{background:var(--lastl)}.sq.d.sel{background:var(--lastd)}
 .sq.hint::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #3d8ff0;z-index:3}
+.sq.phint::before{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 4px #f5b82e;background:rgba(245,184,46,.28);z-index:0}
 .sq.chk{background:radial-gradient(circle,#ff2a2a 0,rgba(230,0,0,.6) 35%,transparent 72%),var(--lt)}
 .sq.d.chk{background:radial-gradient(circle,#ff2a2a 0,rgba(230,0,0,.6) 35%,transparent 72%),var(--dk)}
 .sq.dot::after{content:"";position:absolute;left:34%;top:34%;width:32%;height:32%;border-radius:50%;background:rgba(0,0,0,.14);z-index:2}
@@ -255,7 +256,8 @@ body.drilling #eng{visibility:hidden}
       <div class="t" id="dTitle"></div>
       <div class="s" id="dStatus"></div>
       <div class="row">
-        <button id="dHint">Show answer</button>
+        <button id="dPiece">Hint</button>
+        <button id="dHint">Show move</button>
         <button id="dNext" class="pri">Next line</button>
         <button id="dAgain">Again</button>
         <button id="dStop">Stop drilling</button>
@@ -3696,6 +3698,7 @@ function renderBoard(){
     if(s===sel)cls.push('sel');
     if(s===chk)cls.push('chk');
     if(hint.includes(s))cls.push('hint');
+    if(drill&&drill.pieceSq&&drill.pieceSq.includes(s))cls.push('phint');
     if(drill&&drill.badSq&&drill.badSq.includes(s))cls.push('bad');
     if(targets.has(s))cls.push(p||targets.get(s).flags.includes('e')?'cap':'dot');
     h+=`<div class="${cls.join(' ')}" data-s="${s}">`;
@@ -4064,13 +4067,14 @@ function drillStep(){
 }
 function drillUser(san){
   const d=drill,c=cands();
-  if(c.some(l=>l.moves[ply]===san)){line.push(san);ply++;d.status='ok';d.hint=null;drillStep();return;}
+  if(c.some(l=>l.moves[ply]===san)){line.push(san);ply++;d.status='ok';d.hint=null;d.pieceSq=null;drillStep();return;}
   if(doneHere().some(l=>l.moves[ply]===san)){d.status='nudge';d.hint=null;sfx('illegal');render();return;}
   d.mistakes.push(ply);d.status='wrong';{buzzer();const r=$('#roast');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('on'),920);}
   try{const m=new Chess(cur().fen()).move(san);d.badSq=[m.from,m.to];}catch(e){}
   render();
   setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
 }
+$('#dPiece').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';render();};
 $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=pick(c).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
 $('#dNext').onclick=()=>nextRun();
@@ -4086,9 +4090,10 @@ function renderDrill(){
   else if(d.status==='nudge'){st.textContent='Already done this round. Try a different move.';}
   else if(d.status==='retry'){st.textContent='Try again.';st.classList.add('bad');}
   else if(d.status==='hint'){st.textContent=`A saved move here: ${d.hint}.`;}
+  else if(d.status==='phint'){const n=(d.pieceSq||[]).length;st.textContent=n>1?`Move one of the ${n} highlighted pieces.`:'Move the highlighted piece.';}
   else if(d.busy){st.textContent='Opponent is moving…';}
   else{st.textContent=d.status==='ok'?'Correct. Your move.':'Your move.';if(d.status==='ok')st.classList.add('good');}
-  $('#dHint').style.display=d.done?'none':'';
+  $('#dHint').style.display=d.done?'none':'';$('#dPiece').style.display=d.done?'none':'';
   $('#dNext').style.display=d.done&&!d.roundOver?'':'none';
   $('#dAgain').style.display=d.roundOver?'':'none';
   $('#dAgain').textContent=round&&round.total>1?'New round':'Again';
