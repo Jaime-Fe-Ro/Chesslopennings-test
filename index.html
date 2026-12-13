@@ -4247,10 +4247,14 @@ function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
 /* Leave the tree and set the main board to the previewed position (explore mode), with the
    rest of a line through that node ahead so the arrows can step through it. */
-$('#trOpen').onclick=e=>{e.stopPropagation();const n=TR.cur;if(!n)return;const l=lines.find(x=>n.ids.includes(x.id));if(!l)return;
+/* The panel appears under the finger when a node is tapped. Some phones (iOS) then fire the tap's click on
+   whatever is now under it, which used to hit Open on board and leave the tree. Panel buttons only act if the
+   press also started on them. */
+let pvArm=null;
+$('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;const n=TR.cur;if(!n)return;const l=lines.find(x=>n.ids.includes(x.id));if(!l)return;
   const k=n.up?n.d+1:n.p;closeTree();stopDrill(false);line=l.moves.slice();ply=k;orient=l.side;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
-$('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
+$('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$('#trPrev').hidden=true;};
 {const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
   const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-36,$('#trView').clientHeight-40));
   const setW=w=>{w=Math.round(Math.max(100,Math.min(maxW(),w)));bd.style.width=w+'px';ls.set('ot.trBoardW',String(w));keepIn();};
@@ -4258,7 +4262,7 @@ $('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
   {const w=+ls.get('ot.trBoardW');if(w>=100)bd.style.width=w+'px';}
   window.trBoardFit=()=>{if(bd.offsetWidth>maxW())setW(maxW());};
   const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
-  pv.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('button'))return;pv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  pv.addEventListener('pointerdown',e=>{e.stopPropagation();{const bt=e.target.closest('button');pvArm=bt?bt.id:null;if(bt)return;}pv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(e.target.closest('.rz')){rz={x:e.clientX,y:e.clientY,w:bd.offsetWidth};st=null;return;}
     if(P.size===2){st=null;pz={d:dist(),w:bd.offsetWidth};}else{pz=null;st={x:e.clientX,y:e.clientY,l:pv.offsetLeft,t:pv.offsetTop};}});
   pv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
