@@ -177,6 +177,7 @@ button.sm{min-height:32px;padding:0 12px;font-size:14px}
 button.ic{background:transparent;min-height:32px;padding:0 6px;color:var(--mut)}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;user-select:none}
 .chk input{width:18px;height:18px;min-height:0;accent-color:var(--acc);margin:0}
+#arrows.rep{visibility:hidden}
 #arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 @media (prefers-reduced-motion:reduce){.tog svg{transition:none}}
 body.drilling #drill{display:block}
@@ -3830,9 +3831,9 @@ function play(san){
 function go(n){if(drill&&!drill.done)return;navMove=true;ply=Math.max(0,Math.min(line.length,n));sel=null;render();}
 $('#bStart').onclick=()=>go(0);
 function holdRepeat(btn,dir){let t=null,skip=false;
-  const stop=()=>{clearTimeout(t);clearInterval(t);t=null;};
+  const stop=()=>{clearTimeout(t);clearInterval(t);t=null;$('#arrows').classList.remove('rep');};
   const step=()=>{const n=ply+dir;if(n<0||n>line.length||(drill&&!drill.done)){stop();return;}go(n);};
-  btn.addEventListener('pointerdown',e=>{if(e.button>0||btn.disabled)return;skip=true;step();stop();t=setTimeout(()=>{t=setInterval(step,85);},320);});
+  btn.addEventListener('pointerdown',e=>{if(e.button>0||btn.disabled)return;skip=true;step();stop();t=setTimeout(()=>{$('#arrows').classList.add('rep');t=setInterval(step,85);},320);});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop));
   addEventListener('blur',stop);btn.addEventListener('contextmenu',e=>e.preventDefault());
   btn.onclick=()=>{if(skip){skip=false;return;}step();};}
