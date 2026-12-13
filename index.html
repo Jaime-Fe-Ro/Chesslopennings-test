@@ -4216,7 +4216,8 @@ function trLayout(root){
 function trPicked(){const on=[...TR.on].map(id=>TR.all.find(n=>n.id===id)).filter(Boolean),ids=new Set();
   const below=n=>n.kids.some(c=>TR.on.has(c.id)||below(c));
   for(const n of on)if(!below(n))n.ids.forEach(i=>ids.add(i));return ids;}
-function trDraw(){
+function trDraw(){TR.drawing=true;try{trDraw0();}finally{TR.drawing=false;}TR.drawn=TR.cur&&[TR.cur.id,TR.k].join();}
+function trDraw0(){
   const sel=trPicked();
   let h='';
   const C=TR.cut,under=new Set();if(C){const w=x=>x.kids.forEach(c=>{under.add(c.id);w(c);});w(C.n);}
@@ -4224,7 +4225,7 @@ function trDraw(){
     h+=`<path class="te${under.has(c.id)?' cut':on?' inc':''}" d="M${n.x} ${y1}C${n.x} ${my} ${c.x} ${my} ${c.x} ${y2}"/>`;}
   for(const n of TR.all){const cls=under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'';let j=n.d;
     h+=`<g class="tn${cls}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
-      const t=r.split(' ').map((w,wi)=>{const red=C&&(under.has(n.id)||(C.n===n&&j>=C.k));const fm=!i&&!wi&&n.up&&r!=='Start';j++;const c=[fm?'fm':'',red?'cx':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
+      const t=r.split(' ').map((w,wi)=>{const red=C&&(under.has(n.id)||(C.n===n&&j>=C.k));const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}</g>`;}
   $('#trG').innerHTML=h;
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trDel').disabled=!sel.size;
@@ -4235,7 +4236,7 @@ function trDraw(){
 }
 function trShow(n){$('#trPrev').hidden=false;trPrev(n);if(window.trBoardFit)trBoardFit();}
 /* After a split, the branch is defined by its first move (usually the opponent's reply), so show that position. */
-function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
+function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;if(!TR.drawing&&TR.drawn!==[n.id,k].join()){trDraw();return;}const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
