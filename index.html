@@ -3955,6 +3955,7 @@ async function liConnect(){
   const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16)));
   const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
   ls.set('ot.liPkce',JSON.stringify({v,st}));
+  boardNote('Connecting to Lichess<br><small>to get more opening line data</small>');await new Promise(r=>setTimeout(r,1600));
   location.href='https://lichess.org/oauth?'+new URLSearchParams({response_type:'code',client_id:LI_ID,redirect_uri:LI_RED,code_challenge_method:'S256',code_challenge:ch,state:st,scope:''});
 }
 async function liReturn(){
