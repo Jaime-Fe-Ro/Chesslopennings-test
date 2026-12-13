@@ -1,4 +1,4 @@
-# Opening trainer
+# Chesslopennings
 
 Simple chess opening trainer. Open https://towapoman.github.io/Chesslopennings/
 

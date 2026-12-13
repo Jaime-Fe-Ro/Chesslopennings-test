@@ -1,6 +1,6 @@
 {
-  "name": "Opening trainer",
-  "short_name": "Openings",
+  "name": "Chesslopennings",
+  "short_name": "Chesslopennings",
   "start_url": "./",
   "scope": "./",
   "display": "fullscreen",
