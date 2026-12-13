@@ -4007,7 +4007,7 @@ const P=[
 [/^A saved move here: (.+)\.$/,(m,a)=>`Una jugada guardada aquí: ${a}.`],[/^Move one of the (\d+) highlighted pieces\.$/,(m,a)=>`Mueve una de las ${a} piezas resaltadas.`],
 [/^Line complete with (\d+) mistakes?\.(.*)$/,(m,a,r)=>`Línea completa con ${a} ${a==='1'?'error':'errores'}.${r}`],[/^Line complete \(with a hint\)\.(.*)$/,(m,r)=>`Línea completa (con pista).${r}`],[/^Line complete\. No mistakes\.(.*)$/,(m,r)=>`Línea completa. Sin errores.${r}`],
 [/^Round complete\. (\d+) of (\d+) lines? with no mistakes\.$/,(m,a,b)=>`Ronda completa. ${a} de ${b} sin errores.`],
-[/^Red will be deleted: (\d+) moves?(?: in (\d+) branches)?\. Tap Cut again to confirm\.$/,(m,a,b)=>`En rojo se borrará: ${a} jugada${a==='1'?'':'s'}${b?` en ${b} ramas`:''}. Toca Cortar otra vez para confirmar.`],[/^Cut after (.+)$/,(m,a)=>`Cortado después de ${a}`],[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${a}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${a}”.`],
+[/^Red will be deleted: (\d+) lines?, including any branch under a picked box\. Tap Delete again to confirm\.$/,(m,a)=>`En rojo se borrará: ${a} línea${a==='1'?'':'s'}, incluidas las ramas bajo una casilla elegida. Toca Borrar otra vez para confirmar.`],[/^Red will be deleted: (\d+) moves?(?: in (\d+) branches)?\. Tap Cut again to confirm\.$/,(m,a,b)=>`En rojo se borrará: ${a} jugada${a==='1'?'':'s'}${b?` en ${b} ramas`:''}. Toca Cortar otra vez para confirmar.`],[/^Cut after (.+)$/,(m,a)=>`Cortado después de ${a}`],[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${a}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${a}”.`],
 [/^Exported (\d+) lines?\.$/,(m,a)=>`Exportada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}.`],
 [/^Imported (\d+) lines?(?:, skipped (\d+) already saved or invalid)?\.$/,(m,a,b)=>`Importada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}${b?`, ${b} omitidas (ya guardadas o no válidas)`:''}.`],
 [/^(\S+) games from here\. Bars: White wins, draws, Black wins\. ?(.*)$/,(m,a,n)=>`${a} partidas desde aquí. Barras: ganan blancas, tablas, ganan negras. ${D[n]||n}`],
@@ -4221,17 +4221,18 @@ function trDraw0(){
   const sel=trPicked();
   let h='';
   const C=TR.cut,under=new Set();if(C){const w=x=>x.kids.forEach(c=>{under.add(c.id);w(c);});w(C.n);}
+  const D=TR.del&&[...sel].sort().join()===TR.del.sig?TR.del:null;if(TR.del&&!D)TR.del=null;if(D)for(const n of TR.all)if(n.ids.every(i=>D.ids.has(i)))under.add(n.id);
   for(const n of TR.all)for(const c of n.kids){const on=c.ids.some(i=>sel.has(i));const y1=n.y+n.h,y2=c.y,my=(y1+y2)/2;
     h+=`<path class="te${under.has(c.id)?' cut':on?' inc':''}" d="M${n.x} ${y1}C${n.x} ${my} ${c.x} ${my} ${c.x} ${y2}"/>`;}
   for(const n of TR.all){const cls=under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'';let j=n.d;
     h+=`<g class="tn${cls}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
-      const t=r.split(' ').map((w,wi)=>{const red=C&&(under.has(n.id)||(C.n===n&&j>=C.k));const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
+      const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}</g>`;}
   $('#trG').innerHTML=h;
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trDel').disabled=!sel.size;
-  {const b=$('#trDel');if(b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';}}$('#trClr').disabled=!TR.on.size;
+  {const b=$('#trDel');if(!D&&b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';}}$('#trClr').disabled=!TR.on.size;
   const tc=matchMedia('(pointer:coarse)').matches;
-  $('#trTip').textContent=C?`Red will be deleted: ${C.m} move${C.m===1?'':'s'}${C.br>1?` in ${C.br} branches`:''}. Tap Cut again to confirm.`:TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
+  $('#trTip').textContent=D?`Red will be deleted: ${D.ids.size} line${D.ids.size===1?'':'s'}, including any branch under a picked box. Tap Delete again to confirm.`:C?`Red will be deleted: ${C.m} move${C.m===1?'':'s'}${C.br>1?` in ${C.br} branches`:''}. Tap Cut again to confirm.`:TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
   trXf();if(TR.cur)trPrev(TR.cur);
 }
 function trShow(n){TR.home=n;$('#trPrev').hidden=false;trPrev(n);if(window.trBoardFit)trBoardFit();}
@@ -4250,7 +4251,7 @@ function openTree(g){const ls=prune(groupsOf().get(g)||[]);if(!ls.length)return;
   trCutOff();TR.g=g;TR.on=new Set();TR.root=trBuild(ls);TR.all=trLayout(TR.root);$('#trTitle').textContent=g.slice(2);
   TR.cur=null;$('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
   trDraw();trFit();}
-function closeTree(){trCutOff();$('#treeOv').hidden=true;document.body.style.overflow='';}
+function closeTree(){trCutOff();TR.del=null;$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
 /* Leave the tree and set the main board to the previewed position (explore mode), with the
    rest of a line through that node ahead so the arrows can step through it. */
@@ -4314,8 +4315,8 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
   pv.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();setW(bd.offsetWidth*Math.exp(-e.deltaY*.0015));},{passive:false});}
 /* Delete the picked branches: removes the saved lines that run through them (two taps to confirm). */
 $('#trDel').onclick=()=>{const b=$('#trDel'),ids=trPicked();if(!ids.size)return;
-  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=`Delete ${ids.size}?`;clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete';},3000);return;}
-  clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';
+  if(!b.classList.contains('sure')){TR.del={ids,sig:[...ids].sort().join()};b.classList.add('sure');b.textContent=`Delete ${ids.size}?`;clearTimeout(b.t);b.t=setTimeout(()=>{TR.del=null;b.classList.remove('sure');b.textContent='Delete';trDraw();},5000);trDraw();return;}
+  clearTimeout(b.t);TR.del=null;b.classList.remove('sure');b.textContent='Delete';
   lines=lines.filter(x=>!ids.has(x.id));saveCache();if(store)for(const id of ids)store.col.doc(id).delete().catch(()=>{});
   for(const id of ids)dropFromRound(id);renderLines();
   boardNote(`Deleted ${ids.size} line${ids.size===1?'':'s'}`);
