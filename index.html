@@ -4025,7 +4025,7 @@ if(LANG==='es'){document.documentElement.lang='es';doNode(document.body);
 }
 let exOpen=ls.get('ot.exOpen')==='1',arrOn=ls.get('ot.arrows')!=='0';
 $('#exTog').setAttribute('aria-expanded',exOpen);
-let arrSrc=ls.get('ot.arrSrc')==='eng'?'eng':'pop';
+let arrSrc=ls.get('ot.arrSrc')==='pop'?'pop':'eng';
 function arrUI(){$('#arrPop').checked=arrOn&&arrSrc==='pop';$('#arrEng').checked=arrOn&&arrSrc==='eng';$('#arrSum').textContent=!arrOn?'Off':arrSrc==='eng'?'Engine':'Popular';}
 function arrPick(src,on){arrOn=on;if(on)arrSrc=src;ls.set('ot.arrows',arrOn?'1':'0');ls.set('ot.arrSrc',arrSrc);arrUI();drawArrows(lastRows);}
 $('#arrPop').onchange=e=>arrPick('pop',e.target.checked);$('#arrEng').onchange=e=>arrPick('eng',e.target.checked);
@@ -4126,7 +4126,7 @@ async function liDisconnect(){const t=LI.tok;liSet(null);LI.cache.clear();render
   if(t)try{await fetch('https://lichess.org/api/token',{method:'DELETE',headers:{Authorization:'Bearer '+t}});}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='ot.liTok'){LI.tok=e.newValue;liLbl();renderExplorer();}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ls.get('ot.liTok');if(t!==LI.tok){LI.tok=t;liLbl();renderExplorer();}}});
-$('#ex').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||drill)return;try{const m=cur().move(tr.dataset.san);if(m)play(m.san);}catch(err){}});
+$('#ex').addEventListener('click',e=>{const tr=e.target.closest('tr');if(!tr||drill)return;try{const m=new Chess(cur().fen()).move(tr.dataset.san);if(m)play(m.san);}catch(err){}});
 
 /* ---------- saved lines ---------- */
 function msg(t){$('#msg').textContent=t;}
