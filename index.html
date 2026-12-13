@@ -158,9 +158,9 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #treeOv{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column}#treeOv[hidden]{display:none}
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
 #treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
-#trPrev{position:absolute;left:10px;top:10px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:0 4px 4px;touch-action:none}#trPrev[hidden]{display:none}
+#trPrev{position:absolute;left:10px;top:10px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:3px;touch-action:none}#trPrev[hidden]{display:none}
 #trPrev .rz{position:absolute;right:0;bottom:0;z-index:3;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
-#trPrev .ph{display:flex;align-items:center;height:26px;cursor:move}#trPrev .grip{flex:1;height:4px;margin:0 30px 0 34px;border-radius:2px;background:#55524e}#trPX{min-height:24px!important;min-width:28px;padding:0;background:transparent;color:var(--mut);font-size:13px}
+#trPX{position:absolute;top:2px;right:2px;z-index:3;min-height:24px!important;min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;background:rgba(20,19,18,.75);color:#fff;font-size:12px;line-height:24px}
 #trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move}#trBoard .pc{cursor:move}
 @media (min-width:760px){#trBoard{width:240px}}
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
@@ -336,7 +336,7 @@ body.drilling #eng{visibility:hidden}
       <ul id="lines"></ul>
       <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
-        <div id="trView"><div id="trPrev" hidden><div class="ph"><span class="grip" aria-hidden="true"></span><button id="trPX" aria-label="Close">✕</button></div><div id="trBoard"></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
