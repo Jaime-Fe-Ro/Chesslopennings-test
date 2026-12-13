@@ -41,6 +41,7 @@ h1 svg{flex:none}
 .seg button[aria-pressed=true]{background:#4a4845}
 .wrap{max-width:1180px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 58px),calc(100dvh - 58px))) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;column-gap:24px;row-gap:12px;align-items:start}
 .left{grid-column:1;grid-row:1/4}
+#bBack,#bFwd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #nav{grid-column:2;grid-row:2;margin:0;align-self:start}
 .side-col{grid-column:2;grid-row:1;align-self:start;min-height:0;max-height:calc(100dvh - 24px - 12px - 56px);overflow:auto}
 @media(max-width:900px) and (orientation:portrait),(max-width:560px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(11px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(11px,env(safe-area-inset-left))}.wrap{height:auto}.left,#nav,.side-col{grid-column:1;grid-row:auto}.side-col{max-height:none;overflow:visible}#nav{margin-left:0}.side-col{margin-top:6px}}
@@ -56,7 +57,8 @@ h1 svg{flex:none}
 .ranks{display:none;grid-template-rows:repeat(8,1fr);color:var(--mut);font-weight:700;font-size:13px;text-align:center}
 .ranks span,.files span{display:flex;align-items:center;justify-content:center}
 .files{display:none;grid-template-columns:repeat(8,1fr);color:var(--mut);font-weight:700;font-size:13px}
-.board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.board{position:relative;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.board .sq.mv{touch-action:none}
 .sq{position:relative;background:var(--lt)}
 .sq.d{background:var(--dk)}
 .sq.last{background:var(--lastl)}.sq.d.last{background:var(--lastd)}
@@ -3714,6 +3716,7 @@ function renderBoard(){
   if(sel) for(const m of g.moves({square:sel,verbose:true})) targets.set(m.to,m);
   let chk=null;
   if(g.inCheck()) for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type==='k'&&p.color===g.turn())chk=sqName(r,c);}
+  const mov=canMove(g),turn=g.turn();
   let hint=[];
   if(drill&&drill.hint){try{const m=new Chess(g.fen()).move(drill.hint);hint=[m.from,m.to];}catch(e){}}
   let h='';
@@ -3723,6 +3726,7 @@ function renderBoard(){
     if((br+bc)%2)cls.push('d');
     if(last&&(s===last.from||s===last.to))cls.push('last');
     if(s===sel)cls.push('sel');
+    if(mov&&p&&p.color===turn)cls.push('mv');
     if(s===chk)cls.push('chk');
     if(hint.includes(s))cls.push('hint');
     if(drill&&drill.pieceSq&&drill.pieceSq.includes(s))cls.push('phint');
@@ -3747,12 +3751,14 @@ function squareAt(x,y){
 }
 function pieceOn(g,s){return g.get(s);}
 
+let tapWait=null;
 boardEl.addEventListener('pointerdown',e=>{
   if(pending||e.button>0)return;
   const s=squareAt(e.clientX,e.clientY);if(!s)return;
   const g=cur();
   if(!canMove(g)){return;}
   const p=pieceOn(g,s);
+  if(e.pointerType==='touch'&&!(p&&p.color===g.turn())){tapWait={s,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   if(sel&&sel!==s&&tryMove(sel,s))return;
   if(p&&p.color===g.turn()){
     const was=sel===s;
@@ -3783,8 +3789,11 @@ function endDrag(e){
     renderBoard();
   }
 }
-boardEl.addEventListener('pointerup',endDrag);
-boardEl.addEventListener('pointercancel',e=>{if(dragging){dragging=null;$('#ghost').style.display='none';renderBoard();}});
+boardEl.addEventListener('pointerup',e=>{
+  if(tapWait&&e.pointerId===tapWait.id){const t=tapWait;tapWait=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
+    const g=cur();if(!canMove(g))return;if(sel&&sel!==t.s&&tryMove(sel,t.s))return;sel=null;renderBoard();return;}
+  endDrag(e);});
+boardEl.addEventListener('pointercancel',e=>{tapWait=null;if(dragging){dragging=null;$('#ghost').style.display='none';renderBoard();}});
 
 function tryMove(from,to){
   const g=cur();
@@ -3820,8 +3829,14 @@ function play(san){
 }
 function go(n){if(drill&&!drill.done)return;navMove=true;ply=Math.max(0,Math.min(line.length,n));sel=null;render();}
 $('#bStart').onclick=()=>go(0);
-$('#bBack').onclick=()=>go(ply-1);
-$('#bFwd').onclick=()=>go(ply+1);
+function holdRepeat(btn,dir){let t=null,skip=false;
+  const stop=()=>{clearTimeout(t);clearInterval(t);t=null;};
+  const step=()=>{const n=ply+dir;if(n<0||n>line.length||(drill&&!drill.done)){stop();return;}go(n);};
+  btn.addEventListener('pointerdown',e=>{if(e.button>0||btn.disabled)return;skip=true;step();stop();t=setTimeout(()=>{t=setInterval(step,85);},320);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop));
+  addEventListener('blur',stop);btn.addEventListener('contextmenu',e=>e.preventDefault());
+  btn.onclick=()=>{if(skip){skip=false;return;}step();};}
+holdRepeat($('#bBack'),-1);holdRepeat($('#bFwd'),1);
 $('#bEnd').onclick=()=>go(line.length);
 $('#bReset').onclick=()=>{stopDrill(false);line=[];ply=0;sel=null;msg('');render();};
 function setOrient(o){if(drill&&!drill.done)return;orient=o;sel=null;render();}
