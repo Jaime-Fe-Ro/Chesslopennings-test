@@ -158,9 +158,9 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #treeOv{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column}#treeOv[hidden]{display:none}
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
 #treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
-#trPrev{position:absolute;left:10px;top:10px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:3px;touch-action:none}#trPrev[hidden]{display:none}
-#trPrev .rz{position:absolute;right:0;bottom:0;z-index:3;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
-#trPX{position:absolute;top:2px;right:2px;z-index:3;min-height:24px!important;min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;background:rgba(20,19,18,.75);color:#fff;font-size:12px;line-height:24px}
+#trPrev{position:absolute;left:16px;top:16px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:3px;touch-action:none}#trPrev[hidden]{display:none}
+#trPrev .rz{position:absolute;right:-15px;bottom:-15px;z-index:3;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
+#trPX{position:absolute;top:-13px;right:-13px;border:1px solid #55524e!important;z-index:3;min-height:24px!important;min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;background:rgba(20,19,18,.75);color:#fff;font-size:12px;line-height:24px}
 #trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move}#trBoard .pc{cursor:move}
 @media (min-width:760px){#trBoard{width:240px}}
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
@@ -4238,9 +4238,9 @@ function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
 $('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
 {const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
-  const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-16,$('#trView').clientHeight-44));
+  const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-36,$('#trView').clientHeight-40));
   const setW=w=>{w=Math.round(Math.max(100,Math.min(maxW(),w)));bd.style.width=w+'px';ls.set('ot.trBoardW',String(w));keepIn();};
-  const keepIn=()=>{const v=$('#trView');pv.style.left=Math.max(0,Math.min(v.clientWidth-pv.offsetWidth,pv.offsetLeft))+'px';pv.style.top=Math.max(0,Math.min(v.clientHeight-pv.offsetHeight,pv.offsetTop))+'px';};
+  const M=14,keepIn=()=>{const v=$('#trView');pv.style.left=Math.max(0,Math.min(v.clientWidth-pv.offsetWidth-M,pv.offsetLeft))+'px';pv.style.top=Math.max(M,Math.min(v.clientHeight-pv.offsetHeight-M,pv.offsetTop))+'px';};
   {const w=+ls.get('ot.trBoardW');if(w>=100)bd.style.width=w+'px';}
   window.trBoardFit=()=>{if(bd.offsetWidth>maxW())setW(maxW());};
   const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
@@ -4251,7 +4251,7 @@ $('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
     if(rz){setW(rz.w+Math.max(e.clientX-rz.x,e.clientY-rz.y));return;}
     if(pz&&P.size===2){setW(pz.w*dist()/pz.d);return;}
     if(!st)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
-    pv.style.left=Math.max(0,Math.min(mx,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(0,Math.min(my,st.t+e.clientY-st.y))+'px';});
+    pv.style.left=Math.max(0,Math.min(mx-M,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(M,Math.min(my-M,st.t+e.clientY-st.y))+'px';});
   const end=e=>{P.delete(e.pointerId);rz=null;if(P.size<2)pz=null;st=null;};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
   pv.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();setW(bd.offsetWidth*Math.exp(-e.deltaY*.0015));},{passive:false});}
 $('#trClr').onclick=()=>{TR.on.clear();trDraw();};
