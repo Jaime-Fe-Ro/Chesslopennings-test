@@ -159,6 +159,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
 #treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
 #trPrev{position:absolute;left:16px;top:16px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:3px;touch-action:none}#trPrev[hidden]{display:none}
+#trOpen{display:block;width:100%;margin-top:4px;min-height:30px!important;font-size:13px;padding:0 8px}
 #trPrev .rz{position:absolute;right:-15px;bottom:-15px;z-index:3;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
 #trPX{position:absolute;top:-13px;right:-13px;border:1px solid #55524e!important;z-index:3;min-height:24px!important;min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;background:rgba(20,19,18,.75);color:#fff;font-size:12px;line-height:24px}
 #trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move}#trBoard .pc{cursor:move}
@@ -337,7 +338,7 @@ body.drilling #eng{visibility:hidden}
       <ul id="lines"></ul>
       <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
-        <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><button id="trOpen">Open on board</button><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
@@ -3970,7 +3971,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Delete all lines of this opening':'Borrar todas las líneas de esta apertura','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Open on board':'Abrir en el tablero','Delete all lines of this opening':'Borrar todas las líneas de esta apertura','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -4239,6 +4240,11 @@ function openTree(g){const ls=prune(groupsOf().get(g)||[]);if(!ls.length)return;
   trDraw();trFit();}
 function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
+/* Leave the tree and set the main board to the previewed position (explore mode), with the
+   rest of a line through that node ahead so the arrows can step through it. */
+$('#trOpen').onclick=e=>{e.stopPropagation();const n=TR.cur;if(!n)return;const l=lines.find(x=>n.ids.includes(x.id));if(!l)return;
+  const k=n.up?n.d+1:n.p;closeTree();stopDrill(false);line=l.moves.slice();ply=k;orient=l.side;sel=null;msg('');render();
+  try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
 $('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
 {const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
   const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-36,$('#trView').clientHeight-40));
