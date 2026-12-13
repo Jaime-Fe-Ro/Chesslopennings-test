@@ -3968,7 +3968,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Tree of this opening':'Árbol de esta apertura','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -4214,6 +4214,8 @@ function trDraw(){
     h+=`<g class="tn${cls}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>`<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${esc(r)}</text>`).join('')}</g>`;}
   $('#trG').innerHTML=h;
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trClr').disabled=!TR.on.size;
+  const tc=matchMedia('(pointer:coarse)').matches;
+  $('#trTip').textContent=TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
   trXf();if(TR.cur)trPrev(TR.cur);
 }
 function trPrev(n){TR.cur=n;const g=new Chess();let last=null;for(const m of n.mv)last=g.move(m);
@@ -4231,7 +4233,6 @@ function trFit(){const v=$('#trView').getBoundingClientRect(),minx=Math.min(...T
 function openTree(g){const ls=prune(groupsOf().get(g)||[]);if(!ls.length)return;
   TR.g=g;TR.on=new Set();TR.root=trBuild(ls);TR.all=trLayout(TR.root);$('#trTitle').textContent=g.slice(2);
   TR.cur=TR.root;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
-  $('#trTip').textContent=matchMedia('(pointer:coarse)').matches?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom';
   trDraw();trFit();}
 function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
@@ -4259,6 +4260,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
     if(pts.size===1)last=[...pts.values()][0];
     clearTimeout(lp);
     if(!pts.size&&moved<8&&e.type==='pointerup'&&!lpHit){const id=nodeAt(e.clientX,e.clientY);if(id===null)return;
+      if(TR.on.size){lastTap={id:null,t:0};trPrev(TR.all.find(n=>n.id===id));pickTog(id);return;}
       if(e.pointerType==='mouse'&&lastTap.id===id&&e.timeStamp-lastTap.t<400){lastTap={id:null,t:0};pickTog(id);return;}
       lastTap={id,t:e.timeStamp};trPrev(TR.all.find(n=>n.id===id));}};
   v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);}
