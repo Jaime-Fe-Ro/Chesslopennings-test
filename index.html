@@ -3997,7 +3997,7 @@ function addMiss(l,p){const k=mkey(l),a=Array.isArray(miss[k])?miss[k]:[];if(!a.
 function clearMiss(l){if(miss[mkey(l)]){delete miss[mkey(l)];saveMiss();}}
 const isMissed=l=>Array.isArray(miss[mkey(l)])&&miss[mkey(l)].length>0;
 const pop=$('#drillPop');
-function updDrillBtn(){const n=lines.length,m=lines.filter(isMissed).length;$('#bDrill').disabled=!n||!!(drill&&!drill.done);$('#dAll').textContent=`All lines (${n})`;$('#dMiss').textContent=`Missed lines (${m})`;$('#dMiss').disabled=!m;$('#dAll').disabled=!n;}
+function updDrillBtn(){const n=prune(lines).length,m=prune(lines.filter(isMissed)).length;$('#bDrill').disabled=!n||!!(drill&&!drill.done);$('#dAll').textContent=`All lines (${n})`;$('#dMiss').textContent=`Missed lines (${m})`;$('#dMiss').disabled=!m;$('#dAll').disabled=!n;}
 function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','false');}
 $('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);};
 document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.dm'))closePop();});
@@ -4041,8 +4041,9 @@ $('#impFile').onchange=async e=>{
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let round=null;
+function prune(set){return set.filter(l=>!set.some(o=>o!==l&&o.side===l.side&&o.moves.length>l.moves.length&&l.moves.every((m,i)=>o.moves[i]===m)));}
 function startRound(ids,mode){
-  const pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l)));
+  let pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l)));if(mode!=='single')pool=prune(pool);
   if(!pool.length){stopDrill();if(mode==='missed')msg('No missed lines. Nice.');return;}
   round={ids:pool.map(l=>l.id),mode,done:new Set(),clean:0,total:pool.length};
   nextRun();
