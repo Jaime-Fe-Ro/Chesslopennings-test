@@ -41,7 +41,7 @@ h1 svg{flex:none}
 .seg button[aria-pressed=true]{background:#4a4845}
 .wrap{max-width:1180px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 58px),calc(100dvh - 58px))) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;column-gap:24px;row-gap:12px;align-items:start}
 .left{grid-column:1;grid-row:1/4}
-#bBack,#bFwd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#bBack,#bFwd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
 #nav{grid-column:2;grid-row:2;margin:0;align-self:start}
 .side-col{grid-column:2;grid-row:1;align-self:start;min-height:0;max-height:calc(100dvh - 24px - 12px - 56px);overflow:auto}
 @media(max-width:900px) and (orientation:portrait),(max-width:560px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:none;gap:10px;padding:calc(8px + env(safe-area-inset-top)) max(11px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(11px,env(safe-area-inset-left))}.wrap{height:auto}.left,#nav,.side-col{grid-column:1;grid-row:auto}.side-col{max-height:none;overflow:visible}#nav{margin-left:0}.side-col{margin-top:6px}}
@@ -3833,8 +3833,8 @@ $('#bStart').onclick=()=>go(0);
 function holdRepeat(btn,dir){let t=null,skip=false;
   const stop=()=>{clearTimeout(t);clearInterval(t);t=null;$('#arrows').classList.remove('rep');};
   const step=()=>{const n=ply+dir;if(n<0||n>line.length||(drill&&!drill.done)){stop();return;}go(n);};
-  btn.addEventListener('pointerdown',e=>{if(e.button>0||btn.disabled)return;skip=true;step();stop();t=setTimeout(()=>{$('#arrows').classList.add('rep');t=setInterval(step,85);},320);});
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>btn.addEventListener(ev,stop));
+  btn.addEventListener('pointerdown',e=>{if(e.button>0||btn.disabled)return;skip=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}step();stop();t=setTimeout(()=>{$('#arrows').classList.add('rep');t=setInterval(step,85);},320);});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,stop));
   addEventListener('blur',stop);btn.addEventListener('contextmenu',e=>e.preventDefault());
   btn.onclick=()=>{if(skip){skip=false;return;}step();};}
 holdRepeat($('#bBack'),-1);holdRepeat($('#bFwd'),1);
