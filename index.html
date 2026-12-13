@@ -115,10 +115,12 @@ table{width:100%;border-collapse:collapse}
 #gearMenu{position:absolute;right:0;top:100%;margin-top:4px;background:#3c3a37;border-radius:8px;padding:4px 12px;box-shadow:0 8px 24px rgba(0,0,0,.4);min-width:170px;width:max-content;max-width:calc(100vw - 12px)}
 #gearMenu label.chk{white-space:nowrap;display:flex;min-height:40px;color:var(--ink);font-size:14px;gap:10px}
 #gearMenu[hidden]{display:none}
-#arrTog{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left}#arrTog:hover{background:transparent}
-#arrTog svg{width:18px;height:18px;flex:none;transform:rotate(-90deg);transition:transform .15s;color:var(--mut)}#arrTog[aria-expanded=true] svg{transform:none}
-#arrSum{margin-left:auto;color:var(--mut);font-weight:600;font-size:13px}
-#arrOpts{padding-left:28px}#arrOpts[hidden]{display:none}
+#liAsk{padding:4px 8px 10px;max-width:250px}#liAsk[hidden]{display:none}#liAsk p{margin:0 0 6px;font-size:13px;line-height:1.4;color:var(--ink);white-space:normal}
+#liAsk .liBtns{display:flex;gap:8px;margin-top:8px}#moreMenu #liAsk button{width:auto;display:inline-flex;align-items:center;justify-content:center;min-height:38px;padding:0 12px;border-radius:8px;background:#55524e;font-size:13px}#moreMenu #liAsk button.pri{background:var(--acc);color:#fff}
+#arrTog,.xtog{display:flex;align-items:center;gap:10px;width:100%;min-height:40px;padding:0;background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:700;text-align:left}#arrTog:hover,.xtog:hover{background:transparent}
+#arrTog svg,.xtog svg{width:18px;height:18px;flex:none;transform:rotate(-90deg);transition:transform .15s;color:var(--mut)}#arrTog[aria-expanded=true] svg,.xtog[aria-expanded=true] svg{transform:none}
+#arrSum,.xsum{margin-left:auto;color:var(--mut);font-weight:600;font-size:13px}
+#arrOpts,.xopts{padding-left:28px}#arrOpts[hidden],.xopts[hidden]{display:none}
 .top,.op2{padding-right:30px}
 body.nocoord .co,body.nocoord .ranks,body.nocoord .files{display:none!important}
 #moreMenu{position:relative;margin:4px -8px 0;padding:4px 0 0;border-top:1px solid #55524e}
@@ -249,7 +251,7 @@ body.drilling #eng{visibility:hidden}
 </style>
 </head>
 <body>
-<div id="gearW"><button id="gear" aria-label="Settings" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="gearMenu" hidden><label class="chk"><input type="checkbox" id="sndOn"> Sound</label><label class="chk"><input type="checkbox" id="legalOn"> Show legal moves</label><button id="arrTog" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Arrows</span><span id="arrSum"></span></button><div id="arrOpts" hidden><label class="chk"><input type="checkbox" id="arrPop"> Popular moves</label><label class="chk"><input type="checkbox" id="arrEng"> Engine lines</label></div><label class="chk"><input type="checkbox" id="coordOn"> Coordinates</label><div id="moreMenu"><button role="menuitem" id="bLichess" title="Live moves from Lichess once the built-in book runs out">Connect Lichess</button><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><button role="menuitem" id="bCredits">Credits</button></div></div><input type="file" id="impFile" accept=".json,application/json" hidden></div>
+<div id="gearW"><button id="gear" aria-label="Settings" aria-haspopup="true" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button><div id="gearMenu" hidden><label class="chk"><input type="checkbox" id="sndOn"> Sound</label><label class="chk"><input type="checkbox" id="legalOn"> Show legal moves</label><button id="arrTog" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Arrows</span><span id="arrSum"></span></button><div id="arrOpts" hidden><label class="chk"><input type="checkbox" id="arrPop"> Popular moves</label><label class="chk"><input type="checkbox" id="arrEng"> Engine lines</label></div><label class="chk"><input type="checkbox" id="coordOn"> Coordinates</label><button id="langTog" class="xtog" aria-expanded="false"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Language</span><span id="langSum" class="xsum"></span></button><div id="langOpts" class="xopts" hidden><label class="chk"><input type="checkbox" id="langEn"> English</label><label class="chk"><input type="checkbox" id="langEs"> Español</label></div><div id="moreMenu"><button role="menuitem" id="bLichess" title="Live moves from Lichess once the built-in book runs out">Connect Lichess</button><div id="liAsk" hidden><p>Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.</p><p>Free and read-only. You can disconnect anytime.</p><div class="liBtns"><button id="liGo" class="pri">Continue to Lichess</button><button id="liNo">Cancel</button></div></div><button role="menuitem" id="bExport">Export lines</button><button role="menuitem" id="bImport">Import lines</button><button role="menuitem" id="bCredits">Credits</button></div></div><input type="file" id="impFile" accept=".json,application/json" hidden></div>
 
 <div id="iosHint" hidden><span>For full screen: tap <b>Share</b> <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v9M3.5 4.5 7 1l3.5 3.5M2 7v7.5h10V7"/></svg> then <b>Add to Home Screen</b></span><button id="iosX" aria-label="Dismiss">✕</button></div>
 <div class="wrap">
@@ -3875,12 +3877,68 @@ function renderOpening(){
 /* ---------- explorer ---------- */
 const ENG={w:null,ok:false,busy:false,next:null,fen:null,lines:[],raf:0,dead:false};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+/* ---------- language (English / Español) ---------- */
+const LANG=ls.get('ot.lang')==='es'?'es':'en';
+{
+const SIDE={White:'Blancas',Black:'Negras'};
+const D={
+'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Jugadas populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
+'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
+'Drill':'Entrenar','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Moves':'Jugadas','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
+'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
+'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
+'Loading move database…':'Cargando base de jugadas…','Engine thinking…':'El motor está pensando…','Loading from Lichess…':'Cargando desde Lichess…',
+'Already done this round. Try a different move.':'Ya hecha en esta ronda. Prueba otra jugada.','Already done this round.':'Ya hecha en esta ronda.','Try a different move.':'Prueba otra jugada.',
+'Correct. Your move.':'Correcto. Te toca.','Your move.':'Te toca.','Try again.':'Inténtalo otra vez.','Not in your saved lines.':'No está en tus líneas guardadas.','Opponent is moving…':'El rival está moviendo…',
+'Move the highlighted piece.':'Mueve la pieza resaltada.','No missed lines. Nice.':'No hay líneas falladas. Bien.','Play some moves first.':'Primero juega algunas jugadas.',
+'Saved ✓':'Guardada ✓','Already saved':'Ya guardada','Custom line':'Línea propia','Main':'Principal','Delete?':'¿Borrar?',
+'Checkmate. Black wins.':'Jaque mate. Ganan negras.','Checkmate. White wins.':'Jaque mate. Ganan blancas.','Draw by repetition.':'Tablas por repetición.','0-1, checkmate':'0-1, jaque mate','1-0, checkmate':'1-0, jaque mate','½-½, draw':'½-½, tablas',
+'Connecting to Lichess':'Conectando con Lichess','to get more opening line data':'para tener más datos de aperturas','Could not connect Lichess.':'No se pudo conectar Lichess.','Try again from ⚙':'Inténtalo de nuevo desde ⚙',
+'Lichess connected ✓':'Lichess conectado ✓','Live moves after the book ends':'Jugadas en vivo cuando se acaba el libro','Lichess disconnected':'Lichess desconectado','Lichess not connected.':'Lichess no conectado.',
+'Lichess sign-in expired.':'La sesión de Lichess caducó.','Connect again in ⚙':'Conéctalo otra vez en ⚙','Lichess says slow down. Try again in a minute.':'Lichess pide ir más despacio. Inténtalo en un minuto.','Could not reach Lichess.':'No se pudo contactar con Lichess.',
+'Could not load the move database. Reload to try again.':'No se pudo cargar la base de jugadas. Recarga para intentarlo.','Could not load this part of the move database. Check your connection.':'No se pudo cargar esta parte de la base de jugadas. Revisa tu conexión.',
+'No games from this position.':'No hay partidas desde esta posición.','No lines to export yet.':'Aún no hay líneas para exportar.','Export failed in this browser.':'La exportación falló en este navegador.','That file is not a lines export.':'Ese archivo no es una exportación de líneas.',
+'Source: Lichess, all rated games, live.':'Fuente: Lichess, todas las partidas puntuables, en vivo.',
+'Source: built-in book, 16M Lichess games rated 1600+ plus 2.2M master and elite games. Moves played 14+ times.':'Fuente: libro integrado, 16M partidas de Lichess de 1600+ y 2,2M partidas de maestros y élite. Jugadas hechas 14+ veces.',
+'For full screen: tap':'Para pantalla completa: toca','then':'y luego','Share':'Compartir','Add to Home Screen':'Añadir a pantalla de inicio','Full screen':'Pantalla completa','Exit full screen':'Salir de pantalla completa',
+'Back one move':'Atrás una jugada','Forward one move':'Adelante una jugada','Go to start':'Ir al inicio','Go to last move':'Ir a la última jugada','Flip board':'Girar tablero','Install app':'Instalar app','Settings':'Ajustes','Dismiss':'Cerrar','Chess board':'Tablero',
+'Back (←)':'Atrás (←)','Forward (→)':'Adelante (→)','Start (Home)':'Inicio (Inicio)','End (End)':'Final (Fin)','Flip board (F)':'Girar tablero (F)','Clear the board and start over':'Limpiar el tablero y empezar de nuevo','Counts as a miss':'Cuenta como fallo',
+'Load this line':'Cargar esta línea','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Drill all lines of this opening':'Entrenar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
+const P=[
+[/^Drill (\d+)\/(\d+) · you play (White|Black)$/,(m,a,b,c)=>`Entrenar ${a}/${b} · juegas con ${SIDE[c].toLowerCase()}`],
+[/^All lines \((\d+)\)$/,(m,a)=>`Todas las líneas (${a})`],[/^Missed lines \((\d+)\)$/,(m,a)=>`Líneas falladas (${a})`],
+[/^A saved move here: (.+)\.$/,(m,a)=>`Una jugada guardada aquí: ${a}.`],[/^Move one of the (\d+) highlighted pieces\.$/,(m,a)=>`Mueve una de las ${a} piezas resaltadas.`],
+[/^Line complete with (\d+) mistakes?\.(.*)$/,(m,a,r)=>`Línea completa con ${a} ${a==='1'?'error':'errores'}.${r}`],[/^Line complete \(with a hint\)\.(.*)$/,(m,r)=>`Línea completa (con pista).${r}`],[/^Line complete\. No mistakes\.(.*)$/,(m,r)=>`Línea completa. Sin errores.${r}`],
+[/^Round complete\. (\d+) of (\d+) lines? with no mistakes\.$/,(m,a,b)=>`Ronda completa. ${a} de ${b} sin errores.`],
+[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${a}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${a}”.`],
+[/^Exported (\d+) lines?\.$/,(m,a)=>`Exportada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}.`],
+[/^Imported (\d+) lines?(?:, skipped (\d+) already saved or invalid)?\.$/,(m,a,b)=>`Importada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}${b?`, ${b} omitidas (ya guardadas o no válidas)`:''}.`],
+[/^(\S+) games from here\. Bars: White wins, draws, Black wins\. ?(.*)$/,(m,a,n)=>`${a} partidas desde aquí. Barras: ganan blancas, tablas, ganan negras. ${D[n]||n}`],
+[/^White (\S+) · Draw (\S+) · Black (\S+)$/,(m,a,b,c)=>`Blancas ${a} · Tablas ${b} · Negras ${c}`],
+[/^Delete (.+)$/,(m,a)=>`Borrar ${a}`],[/^Play (\S+)$/,(m,a)=>`Jugar ${a}`],
+[/^Promote to (queen|rook|bishop|knight)$/,(m,a)=>`Coronar a ${({queen:'dama',rook:'torre',bishop:'alfil',knight:'caballo'})[a]}`]];
+const tr=t=>{const k=t.trim();if(!k)return null;if(D[k])return t.replace(k,D[k]);for(const [re,f] of P){if(re.test(k))return t.replace(k,k.replace(re,f));}return null;};
+const ATT=['title','aria-label'];
+const doNode=n=>{if(n.nodeType===3){const p=n.parentNode;if(p&&(p.closest&&p.closest('#roast,script,style')))return;const v=tr(n.nodeValue);if(v!==null&&v!==n.nodeValue)n.nodeValue=v;return;}
+  if(n.nodeType!==1)return;if(n.id==='roast'||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
+  for(const a of ATT){const x=n.getAttribute(a);if(x){const v=tr(x);if(v!==null&&v!==x)n.setAttribute(a,v);}}
+  for(const c of n.childNodes)doNode(c);};
+window.__tr=tr;
+if(LANG==='es'){document.documentElement.lang='es';doNode(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')doNode(m.target);else if(m.type==='attributes')doNode(m.target);else m.addedNodes.forEach(doNode);}})
+   .observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATT});}
+}
 let exOpen=ls.get('ot.exOpen')==='1',arrOn=ls.get('ot.arrows')!=='0';
 $('#exTog').setAttribute('aria-expanded',exOpen);
 let arrSrc=ls.get('ot.arrSrc')==='eng'?'eng':'pop';
 function arrUI(){$('#arrPop').checked=arrOn&&arrSrc==='pop';$('#arrEng').checked=arrOn&&arrSrc==='eng';$('#arrSum').textContent=!arrOn?'Off':arrSrc==='eng'?'Engine':'Popular';}
 function arrPick(src,on){arrOn=on;if(on)arrSrc=src;ls.set('ot.arrows',arrOn?'1':'0');ls.set('ot.arrSrc',arrSrc);arrUI();drawArrows(lastRows);}
 $('#arrPop').onchange=e=>arrPick('pop',e.target.checked);$('#arrEng').onchange=e=>arrPick('eng',e.target.checked);
+$('#langSum').textContent=LANG==='es'?'Español':'English';$('#langEn').checked=LANG==='en';$('#langEs').checked=LANG==='es';
+$('#langTog').onclick=e=>{const o=$('#langOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);};
+const setLang=l=>{if(l===LANG){$('#langEn').checked=LANG==='en';$('#langEs').checked=LANG==='es';return;}ls.set('ot.lang',l);location.reload();};
+$('#langEn').onchange=()=>setLang('en');$('#langEs').onchange=()=>setLang('es');
 $('#arrTog').onclick=e=>{const o=$('#arrOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);};arrUI();
 $('#exTog').onclick=()=>{exOpen=!exOpen;ls.set('ot.exOpen',exOpen?'1':'0');$('#exTog').setAttribute('aria-expanded',exOpen);drawRows(lastRows,lastNote);};
 const NS=128,SH=new Map(),SHP=new Map();
@@ -3955,7 +4013,6 @@ async function liConnect(){
   const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16)));
   const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
   ls.set('ot.liPkce',JSON.stringify({v,st}));
-  boardNote('Connecting to Lichess<br><small>to get more opening line data</small>');await new Promise(r=>setTimeout(r,1600));
   location.href='https://lichess.org/oauth?'+new URLSearchParams({response_type:'code',client_id:LI_ID,redirect_uri:LI_RED,code_challenge_method:'S256',code_challenge:ch,state:st,scope:''});
 }
 async function liReturn(){
@@ -4072,7 +4129,7 @@ $('#dAll').onclick=()=>{closePop();startRound(null,'all');};
 $('#dMiss').onclick=()=>{closePop();startRound(null,'missed');};
 function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
 const menu=$('#moreMenu');
-function gearClose(){$('#gearMenu').hidden=true;$('#gear').setAttribute('aria-expanded','false');menu.classList.remove('info');}
+function gearClose(){$('#liAsk').hidden=true;$('#gearMenu').hidden=true;$('#gear').setAttribute('aria-expanded','false');menu.classList.remove('info');}
 $('#bExport').onclick=()=>{
   gearClose();
   if(!lines.length){lmsg('No lines to export yet.');return;}
@@ -4082,7 +4139,8 @@ $('#bExport').onclick=()=>{
   catch(e){lmsg('Export failed in this browser.');}
 };
 $('#bCredits').onclick=()=>{gearClose();window.open('https://github.com/towapoman/Chesslopennings/blob/main/CREDITS.md','_blank','noopener');};
-$('#bLichess').onclick=()=>{gearClose();LI.tok?liDisconnect():liConnect();};liLbl();liReturn();
+$('#bLichess').onclick=()=>{if(LI.tok){gearClose();liDisconnect();return;}const a=$('#liAsk');a.hidden=!a.hidden;};
+$('#liGo').onclick=()=>liConnect();$('#liNo').onclick=()=>{$('#liAsk').hidden=true;};liLbl();liReturn();
 $('#bImport').onclick=()=>{gearClose();$('#impFile').value='';$('#impFile').click();};
 $('#impFile').onchange=async e=>{
   const f=e.target.files&&e.target.files[0];if(!f)return;
