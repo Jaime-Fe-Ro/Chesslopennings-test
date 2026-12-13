@@ -146,8 +146,17 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .side{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #888;margin-right:6px;vertical-align:0}
 .side.w{background:#fff}.side.b{background:#111}
 #lines button.x{padding:0 10px}
-#lines li.sub{padding-left:calc(22px + var(--dep,0)*14px)}
-#lines li.br{padding:2px 0 2px calc(22px + var(--dep,0)*14px)}#lines li.br .ln{min-height:32px;padding:2px}#lines li.sub.br .ln b{font-size:13px;font-weight:700;color:var(--mut)}#lines li.br .ln b .nm::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:7px;vertical-align:1px}
+#lines li.sub{--step:18px;padding-left:10px;gap:0}#lines li.sub>button:not(.ln){margin-left:6px}
+@media (max-width:480px){#lines li.sub{--step:15px;padding-left:6px}}
+#lines .tr{display:flex;align-self:stretch;margin:-6px 4px -7px 0;flex:none}
+#lines li.br .tr{margin:-2px 4px -3px 0}
+#lines .tr i{width:var(--step);position:relative;flex:none}
+#lines .tr i.v::before,#lines .tr i.t::before,#lines .tr i.l::before{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #8a8683}
+#lines .tr i.l::before{bottom:50%}
+#lines .tr i.t::after,#lines .tr i.l::after{content:'';position:absolute;left:5px;right:0;top:50%;border-top:2px solid #8a8683}
+#lines li.br{padding-top:2px;padding-bottom:2px;background:rgba(129,182,76,.13)}#lines li.br .ln{min-height:32px;padding:2px 4px}
+#lines li.sub.br .ln b{font-size:13px;font-weight:800;color:#d5ebbf}
+#lines li.br .ln b .nm::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
 #lines li.sub .ln b{font-weight:600;font-size:14px}
 #lines .gt b{display:flex;align-items:center;gap:6px}
 #lines .gt svg{transform:rotate(-90deg);transition:transform .15s;color:var(--mut);flex:none}
@@ -3950,7 +3959,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Select':'Seleccionar','Load this position':'Cargar esta posición','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Select':'Seleccionar','Load this position':'Cargar esta posición','End of line':'Fin de la línea','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -4137,21 +4146,28 @@ let selMode=false,picked=new Set(),lpDone=false;
    small header, and the lines that split off are indented under it with only their own moves. */
 const cmpMv=(a,b)=>{for(let i=0;;i++){if(a[i]===undefined)return b[i]===undefined?0:-1;if(b[i]===undefined)return 1;if(a[i]!==b[i])return a[i]<b[i]?-1:1;}};
 function pvFrom(m,from){return m.slice(from).map((s,j)=>{const i=from+j;return i%2?(j?s:`${(i+1)/2}...${s}`):`${i/2+1}.${s}`;}).join(' ');}
-function treeHtml(ls,d,dep,fam){
-  if(ls.length===1)return rowHtml(ls[0],true,fam,d,dep);
-  let p=d;while(ls.every(l=>l.moves.length>p&&l.moves[p]===ls[0].moves[p]))p++;
-  let h='',cd=dep;
-  if(p>d){const ids=ls.map(l=>l.id),k=ids.filter(i=>picked.has(i)).length;
-    h+=`<li class="sub br" data-ids="${esc(ids.join(' '))}" data-n="${p}" style="--dep:${Math.min(dep,4)}"><button class="ln" data-a="bload"${selMode?'':' title="Load this position"'}><b>${selMode?`<span class="ck${k===ids.length?' on':k?' part':''}"></span>`:''}<span class="nm">${esc(pvFrom(ls[0].moves.slice(0,p),d))}</span></b></button></li>`;cd=dep+1;}
+/* Tree nodes: a leaf is one line; a branch is moves shared by several lines, with its children. */
+function treeNodes(ls,d){
+  let p=d;while(ls.length>1&&ls.every(l=>l.moves.length>p&&l.moves[p]===ls[0].moves[p]))p++;
   const m=new Map();
   for(const l of ls){const k=l.moves.length>p?l.moves[p]:'';if(!m.has(k))m.set(k,[]);m.get(k).push(l);}
-  for(const k of [...m.keys()].sort((a,b)=>a===''?-1:b===''?1:a<b?-1:1)){const g=m.get(k);h+=k===''?g.map(l=>rowHtml(l,true,fam,p,cd)).join(''):treeHtml(g,p,cd,fam);}
-  return h;
+  const kids=[];
+  for(const k of [...m.keys()].sort((a,b)=>a===''?-1:b===''?1:a<b?-1:1)){const g=m.get(k);
+    if(k===''||g.length===1)g.forEach(l=>kids.push({l,from:p}));else kids.push(...treeNodes(g,p));}
+  return p>d&&ls.length>1?[{ls,d,p,kids}]:kids;
 }
-function rowHtml(l,sub,fam,from=0,dep=0){
-  let nm=l.name;if(sub&&nm.startsWith(fam+':'))nm=nm.slice(fam.length+1).trim();else if(sub&&nm===fam)nm='Main';
-  const tail=from?pvFrom(l.moves,from):preview(l.moves);
-  return `<li data-id="${esc(l.id)}"${sub?` class="sub" style="--dep:${Math.min(dep,4)}"`:''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span></b>${tail?`<small>${esc(tail)}</small>`:''}</button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
+/* ├ └ │ connectors: one cell per level; "v" = ancestor continues below, "t" = has a later sibling, "l" = last child. */
+const conn=c=>`<span class="tr" aria-hidden="true">${c.map(x=>`<i class="${x}"></i>`).join('')}</span>`;
+function treeHtml(nodes,guides){
+  return nodes.map((n,i)=>{const last=i===nodes.length-1,c=guides.map(g=>g?'v':'e').concat(last?'l':'t');
+    if(n.l)return rowHtml(n.l,true,'',n.from,c);
+    const ids=n.ls.map(l=>l.id),k=ids.filter(x=>picked.has(x)).length;
+    return `<li class="sub br" data-ids="${esc(ids.join(' '))}" data-n="${n.p}">${conn(c)}<button class="ln" data-a="bload"${selMode?'':' title="Load this position"'}><b>${selMode?`<span class="ck${k===ids.length?' on':k?' part':''}"></span>`:''}<span class="nm">${esc(pvFrom(n.ls[0].moves.slice(0,n.p),n.d))}</span></b></button></li>`+treeHtml(n.kids,guides.concat(!last));}).join('');
+}
+function rowHtml(l,sub,fam,from=0,c=null){
+  let nm=l.name,tail=preview(l.moves);
+  if(sub){nm=from<l.moves.length?pvFrom(l.moves,from):'End of line';tail='';}
+  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}>${sub&&c?conn(c):''}<button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span></b>${tail?`<small>${esc(tail)}</small>`:''}</button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
 }
 function renderLines(){
   const ul=$('#lines');
@@ -4164,7 +4180,7 @@ function renderLines(){
     if(ls.length===1){h+=rowHtml(ls[0],false,fam);continue;}
     const open=openGroups.has(g);
     h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button>${selMode?(()=>{const k=ls.filter(l=>picked.has(l.id)).length;return `<button class="gck" data-a="gsel" aria-label="Select all lines of this opening"><span class="ck${k===ls.length?' on':k?' part':''}"></span></button>`;})():''}</li>`;
-    if(open)h+=treeHtml(ls,0,0,fam);
+    if(open)h+=treeHtml(treeNodes(ls,0),[]);
   }
   ul.innerHTML=h;
   for(const id of [...picked])if(!lines.some(l=>l.id===id))picked.delete(id);
