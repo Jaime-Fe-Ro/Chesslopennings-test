@@ -165,6 +165,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #drill .s.bad{color:var(--bad);font-weight:700}
 #drill .s.good{color:var(--good);font-weight:700}
 #drill .row{margin-top:10px;flex-wrap:wrap}
+#drill{position:relative}#drill .t{padding-right:96px}#dDel{position:absolute;top:6px;right:6px;min-height:26px!important;background:transparent;color:var(--mut);border:1px solid #4a4845;font-size:12px;padding:0 8px}#dDel.sure{color:#fff;background:var(--bad);border-color:var(--bad)}
 body.drilling #exSec{display:none}
 .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
 .hd h2{margin:0}
@@ -280,7 +281,7 @@ body.drilling #eng{visibility:hidden}
   <div class="side-col">
     <div id="op2" class="op2"></div>
     <section id="drill" aria-live="polite">
-      <div class="t" id="dTitle"></div>
+      <button id="dDel" title="Delete this saved line">Delete line</button><div class="t" id="dTitle"></div>
       <div class="s" id="dStatus"></div>
       <div class="row">
         <button id="dPiece" title="Counts as a miss">Hint</button>
@@ -3911,7 +3912,7 @@ const D={
 'Already done this round. Try a different move.':'Ya hecha en esta ronda. Prueba otra jugada.','Already done this round.':'Ya hecha en esta ronda.','Try a different move.':'Prueba otra jugada.',
 'Correct. Your move.':'Correcto. Te toca.','Your move.':'Te toca.','Try again.':'Inténtalo otra vez.','Not in your saved lines.':'No está en tus líneas guardadas.','Opponent is moving…':'El rival está moviendo…',
 'Move the highlighted piece.':'Mueve la pieza resaltada.','No missed lines. Nice.':'No hay líneas falladas. Bien.','Play some moves first.':'Primero juega algunas jugadas.',
-'Saved ✓':'Guardada ✓','Already saved':'Ya guardada','Custom line':'Línea propia','Main':'Principal','Delete?':'¿Borrar?',
+'Saved ✓':'Guardada ✓','Delete line':'Borrar línea','Delete this saved line':'Borrar esta línea guardada','Line deleted':'Línea borrada','Already saved':'Ya guardada','Custom line':'Línea propia','Main':'Principal','Delete?':'¿Borrar?',
 'Checkmate. Black wins.':'Jaque mate. Ganan negras.','Checkmate. White wins.':'Jaque mate. Ganan blancas.','Draw by repetition.':'Tablas por repetición.','0-1, checkmate':'0-1, jaque mate','1-0, checkmate':'1-0, jaque mate','½-½, draw':'½-½, tablas',
 'Connecting to Lichess':'Conectando con Lichess','to get more opening line data':'para tener más datos de aperturas','Could not connect Lichess.':'No se pudo conectar Lichess.','Try again from ⚙':'Inténtalo de nuevo desde ⚙',
 'Lichess connected ✓':'Lichess conectado ✓','Live moves after the book ends':'Jugadas en vivo cuando se acaba el libro','Lichess disconnected':'Lichess desconectado','Lichess not connected.':'Lichess no conectado.',
@@ -4238,7 +4239,7 @@ function doneHere(){return poolLines().filter(l=>round.done.has(l.id)&&l.side===
 function completeRun(l){
   const d=drill;round.done.add(l.id);d.done=true;d.completed=l;
   const errs=[...new Set([...d.mistakes,...d.peek])];
-  if(!errs.length){clearMiss(l);round.clean++;}else errs.forEach(p=>{if(p<l.moves.length)addMiss(l,p);});
+  d.cleanRun=!errs.length;if(!errs.length){clearMiss(l);round.clean++;}else errs.forEach(p=>{if(p<l.moves.length)addMiss(l,p);});
   d.roundOver=!poolLines().some(x=>!round.done.has(x.id));
   setTimeout(()=>sfx(errs.length?'done':'good'),180);updDrillBtn();render();
 }
@@ -4268,6 +4269,19 @@ $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
 $('#dNext').onclick=()=>nextRun();
 $('#dStop').onclick=()=>stopDrill();
+function drillTarget(){const d=drill;if(!d||!round)return null;if(d.done)return d.completed&&lines.includes(d.completed)?d.completed:null;const c=cands();return c.length===1?c[0]:null;}
+$('#dDel').onclick=()=>{const b=$('#dDel'),l=drillTarget();if(!l)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete line';},3000);return;}
+  clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete line';
+  const d=drill,wasDone=d.done;
+  lines=lines.filter(x=>x.id!==l.id);saveCache();renderLines();if(store)store.col.doc(l.id).delete().catch(()=>{});
+  round.ids=round.ids.filter(i=>i!==l.id);round.total=Math.max(0,round.total-1);
+  if(round.done.has(l.id)){round.done.delete(l.id);if(d.cleanRun)round.clean=Math.max(0,round.clean-1);}
+  boardNote(`Line deleted<br><small>${esc(l.name)}</small>`);
+  if(!poolLines().length){stopDrill();return;}
+  if(wasDone){d.completed=null;d.roundOver=!poolLines().some(x=>!round.done.has(x.id));d.k=Math.max(1,d.k-1);d.n=round.total;render();}
+  else nextRun();
+};
 function renderDrill(){
   if(!drill)return;
   const d=drill;
@@ -4286,6 +4300,7 @@ function renderDrill(){
   $('#dNext').style.display=d.done&&!d.roundOver?'':'none';
   $('#dAgain').style.display=d.roundOver?'':'none';
   $('#dAgain').textContent=round&&round.total>1?'New round':'Again';
+  {const b=$('#dDel'),t=drillTarget();b.style.visibility=t?'':'hidden';if(!t&&b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete line';}}
   $('#dAgain').classList.add('pri');
 }
 
