@@ -147,8 +147,6 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .side.w{background:#fff}.side.b{background:#111}
 #lines button.x{padding:0 10px}
 #lines li.sub{padding-left:22px}
-#lines .mvs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14px;line-height:1.35;white-space:normal;word-break:normal}
-#lines .mvs .sh{color:#6f6c69}#lines .mvs .nw{color:var(--ink);font-weight:700}#lines .mvs .ck{vertical-align:-4px}
 #lines li.sub .ln b{font-weight:600;font-size:14px}
 #lines .gt b{display:flex;align-items:center;gap:6px}
 #lines .gt svg{transform:rotate(-90deg);transition:transform .15s;color:var(--mut);flex:none}
@@ -3951,7 +3949,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Select':'Seleccionar','Load this position':'Cargar esta posición','End of line':'Fin de la línea','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -4134,32 +4132,21 @@ function groupsOf(){
   return m;
 }
 let selMode=false,picked=new Set(),lpDone=false;
-/* Saved lines inside an opening are shown as a move tree: moves the lines share appear once as a
-   small header, and the lines that split off are indented under it with only their own moves. */
-const cmpMv=(a,b)=>{for(let i=0;;i++){if(a[i]===undefined)return b[i]===undefined?0:-1;if(b[i]===undefined)return 1;if(a[i]!==b[i])return a[i]<b[i]?-1:1;}};
-function pvFrom(m,from){return m.slice(from).map((s,j)=>{const i=from+j;return i%2?(j?s:`${(i+1)/2}...${s}`):`${i/2+1}.${s}`;}).join(' ');}
-/* Inside an opening, lines are sorted by moves; each row shows all its moves, with the part it
-   shares with the row above dimmed, so the point where it branches off stands out. */
-function rowHtml(l,sub,fam,prev=null){
-  let body;
-  if(sub){let k=0;if(prev)while(k<l.moves.length&&k<prev.length&&l.moves[k]===prev[k])k++;
-    const t=l.moves.map((m,i)=>(i%2?'':(i/2+1)+'.')+m),a=t.slice(0,k).join(' '),b=t.slice(k).join(' ');
-    body=`<span class="mvs">${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${a?`<span class="sh">${esc(a)}</span> `:''}<span class="nw">${esc(b)}</span></span>`;}
-  else body=`<b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}<span class="side ${l.side}"></span><span class="nm">${esc(l.name)}</span></b><small>${esc(preview(l.moves))}</small>`;
-  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}>${body}</button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
+function rowHtml(l,sub,fam){
+  let nm=l.name;if(sub&&nm.startsWith(fam+':'))nm=nm.slice(fam.length+1).trim();else if(sub&&nm===fam)nm='Main';
+  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span></b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
 }
 function renderLines(){
   const ul=$('#lines');
   $('#lineCnt').textContent=lines.length;$('#lineCnt').hidden=!lines.length;
   $('#noLines').style.display=lines.length?'none':'block';
   let h='';
-  const grs=[...groupsOf()].map(([g,ls])=>[g,ls.slice().sort((a,b)=>cmpMv(a.moves,b.moves))]).sort((a,b)=>a[0][0]===b[0][0]?cmpMv(a[1][0].moves,b[1][0].moves):a[0][0]==='w'?-1:1);
-  for(const [g,ls] of grs){
+  for(const [g,ls] of groupsOf()){
     const fam=g.slice(2);
     if(ls.length===1){h+=rowHtml(ls[0],false,fam);continue;}
     const open=openGroups.has(g);
     h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button>${selMode?(()=>{const k=ls.filter(l=>picked.has(l.id)).length;return `<button class="gck" data-a="gsel" aria-label="Select all lines of this opening"><span class="ck${k===ls.length?' on':k?' part':''}"></span></button>`;})():''}</li>`;
-    if(open)h+=ls.map((l,i)=>rowHtml(l,true,fam,i?ls[i-1].moves:null)).join('');
+    if(open)h+=ls.map(l=>rowHtml(l,true,fam)).join('');
   }
   ul.innerHTML=h;
   for(const id of [...picked])if(!lines.some(l=>l.id===id))picked.delete(id);
@@ -4178,7 +4165,7 @@ $('#selGo').onclick=()=>{const ids=[...picked];if(!ids.length)return;setSel(fals
 {let t=null,x0=0,y0=0;const ul=$('#lines');
   ul.addEventListener('pointerdown',e=>{const b=e.target.closest('button.ln');lpDone=false;if(!b||selMode||e.button>0)return;x0=e.clientX;y0=e.clientY;clearTimeout(t);
     t=setTimeout(()=>{t=null;lpDone=true;const li=b.closest('li');selMode=true;picked.clear();
-      if(li.classList.contains('grp'))(groupsOf().get(li.dataset.g)||[]).forEach(l=>picked.add(l.id));else if(li.dataset.ids)li.dataset.ids.split(' ').forEach(i=>picked.add(i));else picked.add(li.dataset.id);
+      if(li.classList.contains('grp'))(groupsOf().get(li.dataset.g)||[]).forEach(l=>picked.add(l.id));else picked.add(li.dataset.id);
       renderLines();if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},480);});
   const cancel=()=>{clearTimeout(t);t=null;};
   ul.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancel();});
@@ -4193,9 +4180,6 @@ $('#lines').addEventListener('click',e=>{
     if(b.dataset.a==='gtog'){openGroups.has(g)?openGroups.delete(g):openGroups.add(g);saveGroups();renderLines();}
     else if(b.dataset.a==='gdrill'){startRound(groupsOf().get(g).map(l=>l.id),'all');}
     return;}
-  const bli=b.closest('li.br');
-  if(bli){const ids=bli.dataset.ids.split(' ');if(selMode){selToggle(ids);return;}
-    const l=lines.find(x=>x.id===ids[0]);if(!l)return;stopDrill(false);line=l.moves.slice(0,+bli.dataset.n);ply=line.length;orient=l.side;sel=null;msg('');render();return;}
   const id=b.closest('li').dataset.id,l=lines.find(x=>x.id===id);if(!l)return;
   if(selMode&&b.dataset.a==='load'){selToggle([id]);return;}
   if(b.dataset.a==='load'){stopDrill(false);line=l.moves.slice();ply=line.length;orient=l.side;sel=null;msg('');render();}
