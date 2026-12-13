@@ -3724,11 +3724,19 @@ function canMove(g){
   if(drill) return !drill.done&&!drill.busy&&g.turn()===drill.side&&drill.status!=='wrong';
   return !g.isGameOver();
 }
-let premove=null;
+let premoves=[]; // queued premoves, no limit
+function vBoard(g){ // board with the queued premoves applied (geometry only)
+  const m=new Map();for(const r of g.board())for(const p of r)if(p)m.set(p.square,{type:p.type,color:p.color});
+  for(const {from,to} of premoves){const p=m.get(from);if(!p)continue;m.delete(from);
+    m.set(to,p.type==='p'&&/[18]/.test(to[1])?{type:'q',color:p.color}:p);
+    if(p.type==='k'&&Math.abs(to.charCodeAt(0)-from.charCodeAt(0))===2){const r=from[1],k=to[0]==='g',rf=(k?'h':'a')+r,rk=m.get(rf);if(rk){m.delete(rf);m.set((k?'f':'d')+r,rk);}}}
+  return m;
+}
+const pieceAt=(g,s)=>preMode()?vBoard(g).get(s):g.get(s);
 const preMode=()=>drill&&drill.busy&&!drill.done;
 const mover=g=>canMove(g)?g.turn():preMode()?drill.side:null;
 function preShape(g,f,t){ // piece geometry only, like Lichess premoves
-  const p=g.get(f),q=g.get(t);if(!p||f===t||(q&&q.color===p.color))return false;
+  const vb=vBoard(g),p=vb.get(f),q=vb.get(t);if(!p||f===t||(q&&q.color===p.color))return false;
   const dx=t.charCodeAt(0)-f.charCodeAt(0),dy=t[1]-f[1],ax=Math.abs(dx),ay=Math.abs(dy),dir=p.color==='w'?1:-1;
   switch(p.type){
     case 'n':return ax*ay===2;case 'b':return ax===ay;case 'r':return !ax||!ay;case 'q':return ax===ay||!ax||!ay;
@@ -3737,11 +3745,12 @@ function preShape(g,f,t){ // piece geometry only, like Lichess premoves
   }return false;
 }
 function firePre(d){
-  const pm=premove;premove=null;if(!pm)return;
-  const g=cur();if(drill!==d||!canMove(g)){renderBoard();return;}
+  const pm=premoves.shift();if(!pm)return;
+  const g=cur();if(drill!==d||!canMove(g)){premoves=[];renderBoard();return;}
   const ms=g.moves({square:pm.from,verbose:true}).filter(m=>m.to===pm.to);
-  if(!ms.length){renderBoard();return;}
+  if(!ms.length){premoves=[];renderBoard();return;}
   play((ms.find(m=>m.promotion==='q')||ms[0]).san);
+  if(drill!==d||d.status!=='ok'||d.done){premoves=[];renderBoard();}
 }
 function renderBoard(){
   const g=cur(),b=g.board(),last=ply?games().hist[ply-1]:null;
@@ -3749,18 +3758,18 @@ function renderBoard(){
   if(sel) for(const m of g.moves({square:sel,verbose:true})) targets.set(m.to,m);
   let chk=null;
   if(g.inCheck()) for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type==='k'&&p.color===g.turn())chk=sqName(r,c);}
-  const me=mover(g);
+  const me=mover(g),vb=premoves.length&&preMode()?vBoard(g):null;
   let hint=[];
   if(drill&&drill.hint){try{const m=new Chess(g.fen()).move(drill.hint);hint=[m.from,m.to];}catch(e){}}
   let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){
-    const br=orient==='w'?r:7-r,bc=orient==='w'?c:7-c,s=sqName(br,bc),p=b[br][bc];
+    const br=orient==='w'?r:7-r,bc=orient==='w'?c:7-c,s=sqName(br,bc),p=vb?vb.get(s):b[br][bc];
     const cls=['sq'];
     if((br+bc)%2)cls.push('d');
     if(last&&(s===last.from||s===last.to))cls.push('last');
     if(s===sel)cls.push('sel');
     if(me&&p&&p.color===me)cls.push('mv');
-    if(premove&&(s===premove.from||s===premove.to))cls.push('pre');
+    if(premoves.some(m=>s===m.from||s===m.to))cls.push('pre');
     if(s===chk)cls.push('chk');
     if(hint.includes(s))cls.push('hint');
     if(drill&&drill.pieceSq&&drill.pieceSq.includes(s))cls.push('phint');
@@ -3788,24 +3797,24 @@ function pieceOn(g,s){return g.get(s);}
 let tapWait=null;
 boardEl.addEventListener('pointerdown',e=>{
   if(pending)return;
-  if(e.button===2&&(premove||sel)){premove=null;sel=null;renderBoard();return;}
+  if(e.button===2&&(premoves.length||sel)){premoves=[];sel=null;renderBoard();return;}
   if(e.button>0)return;
   const s=squareAt(e.clientX,e.clientY);if(!s)return;
   const g=cur(),me=mover(g);
   if(!me){return;}
-  const p=pieceOn(g,s);
+  const p=pieceAt(g,s);
   if(e.pointerType==='touch'&&!(p&&p.color===me)){tapWait={s,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   if(sel&&sel!==s&&tryMove(sel,s))return;
   if(p&&p.color===me){
     const was=sel===s;
-    sel=s;premove=null;
+    sel=s;
     dragging={from:s,was,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};
     const gh=$('#ghost'),w=boardEl.getBoundingClientRect().width/8;
     gh.className='pc '+p.color+p.type.toUpperCase();gh.id='ghost';
     Object.assign(gh.style,{width:w+'px',height:w+'px',left:e.clientX+'px',top:e.clientY+'px',display:'none'});
     boardEl.setPointerCapture(e.pointerId);
     renderBoard();
-  }else{sel=null;premove=null;renderBoard();}
+  }else{sel=null;premoves=[];renderBoard();}
 });
 boardEl.addEventListener('contextmenu',e=>e.preventDefault());
 boardEl.addEventListener('pointermove',e=>{
@@ -3828,13 +3837,13 @@ function endDrag(e){
 }
 boardEl.addEventListener('pointerup',e=>{
   if(tapWait&&e.pointerId===tapWait.id){const t=tapWait;tapWait=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
-    const g=cur();if(!mover(g))return;if(sel&&sel!==t.s&&tryMove(sel,t.s))return;sel=null;premove=null;renderBoard();return;}
+    const g=cur();if(!mover(g))return;if(sel&&sel!==t.s&&tryMove(sel,t.s))return;sel=null;premoves=[];renderBoard();return;}
   endDrag(e);});
 boardEl.addEventListener('pointercancel',e=>{tapWait=null;if(dragging){dragging=null;$('#ghost').style.display='none';renderBoard();}});
 
 function tryMove(from,to){
   const g=cur();
-  if(!canMove(g)){if(!preMode()||!preShape(g,from,to))return false;premove={from,to};sel=null;renderBoard();return true;}
+  if(!canMove(g)){if(!preMode()||!preShape(g,from,to))return false;premoves.push({from,to});sel=null;renderBoard();return true;}
   const ms=g.moves({square:from,verbose:true}).filter(m=>m.to===to);
   if(!ms.length){const p=g.get(to);if(!p||p.color!==g.turn())sfx('illegal');return false;}
   if(ms.some(m=>m.promotion)){showPromo(from,to,g.turn());return true;}
@@ -4294,14 +4303,14 @@ function nextRun(){
   if(!rem.length){if(drill){drill.roundOver=true;render();}else stopDrill();return;}
   const ord=round.order.map(id=>rem.find(l=>l.id===id)).filter(Boolean),target=ord[0]||pick(rem),side=target.side;
   drill={target,side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total};
-  line=[];ply=0;orient=side;sel=null;premove=null;
+  line=[];ply=0;orient=side;sel=null;premoves=[];
   document.body.classList.add('drilling');
   render();drillStep();
 }
 function startDrill(set){startRound(set.map(l=>l.id),'single');}
 function stopDrill(rerender=true){
   round=null;
-  premove=null;if(!drill)return;drill=null;document.body.classList.remove('drilling');if(rerender)render();
+  premoves=[];if(!drill)return;drill=null;document.body.classList.remove('drilling');if(rerender)render();
 }
 function cands(){return poolLines().filter(l=>!round.done.has(l.id)&&l.side===drill.side&&prefixOk(l));}
 function doneHere(){return poolLines().filter(l=>round.done.has(l.id)&&l.side===drill.side&&prefixOk(l)&&l.moves.length>ply);}
