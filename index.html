@@ -158,10 +158,10 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #treeOv{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column}#treeOv[hidden]{display:none}
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
 #treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
-#trPrev{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line)}
-#trBoard{width:min(38vw,170px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden;flex:none}#trBoard .pc{cursor:default}
-#trMv{flex:1;font-size:13px;line-height:1.4;color:var(--mut);word-break:normal}#trMv b{color:var(--ink)}
-@media (min-width:760px){#treeOv .tbody{flex-direction:row-reverse}#trPrev{flex-direction:column;width:300px;border-bottom:0;border-left:1px solid var(--line);padding:14px}#trBoard{width:272px}}
+#trPrev{position:absolute;left:10px;top:10px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:0 4px 4px;touch-action:none}#trPrev[hidden]{display:none}
+#trPrev .ph{display:flex;align-items:center;height:26px;cursor:move}#trPrev .grip{flex:1;height:4px;margin:0 30px 0 34px;border-radius:2px;background:#55524e}#trPX{min-height:24px!important;min-width:28px;padding:0;background:transparent;color:var(--mut);font-size:13px}
+#trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move}#trBoard .pc{cursor:move}
+@media (min-width:760px){#trBoard{width:240px}}
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
 #trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{width:100%;height:100%;display:block}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
@@ -334,8 +334,8 @@ body.drilling #eng{visibility:hidden}
       <div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div>
       <ul id="lines"></ul>
       <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
-        <div class="tbody"><div id="trPrev"><div id="trBoard"></div><div id="trMv"></div></div>
-        <div id="trView"><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div class="tbody">
+        <div id="trView"><div id="trPrev" hidden><div class="ph"><span class="grip" aria-hidden="true"></span><button id="trPX" aria-label="Close">✕</button></div><div id="trBoard"></div></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
@@ -4218,13 +4218,12 @@ function trDraw(){
   $('#trTip').textContent=TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
   trXf();if(TR.cur)trPrev(TR.cur);
 }
+function trShow(n){$('#trPrev').hidden=false;trPrev(n);}
 function trPrev(n){TR.cur=n;const g=new Chess();let last=null;for(const m of n.mv)last=g.move(m);
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
   $('#trBoard').innerHTML=h;
-  const t=n.mv.map((m,i)=>(i%2?'':(i/2+1)+'.')+m),k=n.d;
-  $('#trMv').innerHTML=t.length?`${esc(t.slice(0,k).join(' '))} <b>${esc(t.slice(k).join(' '))}</b>`:'';
   document.querySelectorAll('#trG .tn').forEach(e=>e.classList.toggle('cur',+e.dataset.n===n.id));}
 function trXf(){$('#trG').setAttribute('transform',`translate(${TR.x} ${TR.y}) scale(${TR.s})`);}
 function trFit(){const v=$('#trView').getBoundingClientRect(),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx;
@@ -4232,10 +4231,17 @@ function trFit(){const v=$('#trView').getBoundingClientRect(),minx=Math.min(...T
   TR.x=TR.s*w<=v.width-24?(v.width-(maxx+minx)*TR.s)/2:v.width/2-TR.root.x*TR.s;TR.y=14;trXf();}
 function openTree(g){const ls=prune(groupsOf().get(g)||[]);if(!ls.length)return;
   TR.g=g;TR.on=new Set();TR.root=trBuild(ls);TR.all=trLayout(TR.root);$('#trTitle').textContent=g.slice(2);
-  TR.cur=TR.root;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
+  TR.cur=null;$('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
   trDraw();trFit();}
 function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
+$('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
+{const pv=$('#trPrev');let st=null;
+  pv.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('button'))return;pv.setPointerCapture(e.pointerId);st={x:e.clientX,y:e.clientY,l:pv.offsetLeft,t:pv.offsetTop};});
+  pv.addEventListener('pointermove',e=>{if(!st)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
+    pv.style.left=Math.max(0,Math.min(mx,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(0,Math.min(my,st.t+e.clientY-st.y))+'px';});
+  const end=e=>{st=null;};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
+  pv.addEventListener('wheel',e=>e.stopPropagation());}
 $('#trClr').onclick=()=>{TR.on.clear();trDraw();};
 $('#trGo').onclick=()=>{const ids=[...trPicked()];if(!ids.length)return;closeTree();startRound(ids,'all');};
 const trZoom=(f,cx,cy)=>{const ns=Math.max(.2,Math.min(3,TR.s*f));f=ns/TR.s;TR.x=cx-(cx-TR.x)*f;TR.y=cy-(cy-TR.y)*f;TR.s=ns;trXf();};
@@ -4260,9 +4266,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
     if(pts.size===1)last=[...pts.values()][0];
     clearTimeout(lp);
     if(!pts.size&&moved<8&&e.type==='pointerup'&&!lpHit){const id=nodeAt(e.clientX,e.clientY);if(id===null)return;
-      if(TR.on.size){lastTap={id:null,t:0};trPrev(TR.all.find(n=>n.id===id));pickTog(id);return;}
+      if(TR.on.size){lastTap={id:null,t:0};trShow(TR.all.find(n=>n.id===id));pickTog(id);return;}
       if(e.pointerType==='mouse'&&lastTap.id===id&&e.timeStamp-lastTap.t<400){lastTap={id:null,t:0};pickTog(id);return;}
-      lastTap={id,t:e.timeStamp};trPrev(TR.all.find(n=>n.id===id));}};
+      lastTap={id,t:e.timeStamp};trShow(TR.all.find(n=>n.id===id));}};
   v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);}
 function setSel(v){selMode=v;if(!v)picked.clear();renderLines();}
 function selToggle(ids){const all=ids.every(id=>picked.has(id));for(const id of ids)all?picked.delete(id):picked.add(id);renderLines();}
