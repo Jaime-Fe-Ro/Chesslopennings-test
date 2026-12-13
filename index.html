@@ -4107,6 +4107,8 @@ function valid(l){
   if(!l||typeof l!=='object'||!Array.isArray(l.moves)||!l.moves.length||!['w','b'].includes(l.side))return false;
   try{const g=new Chess();for(const m of l.moves)g.move(m);return true;}catch(e){return false;}
 }
+/* Same side + same moves = same line: keep the oldest (and its name). Returns [kept, droppedIds]. */
+function dedupe(arr){const seen=new Set(),keep=[],drop=[];for(const l of arr.slice().sort((a,b)=>(a.created||0)-(b.created||0))){const k=l.side+'|'+l.moves.join(' ');if(seen.has(k))drop.push(l.id);else{seen.add(k);keep.push(l);}}return [keep,drop];}
 function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');return Array.isArray(a)?a.filter(valid):[];}catch(e){return [];}}
 function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(lines));}catch(e){}}
 const famCache=new Map();
@@ -4279,7 +4281,8 @@ $('#impGo').onclick=async()=>{
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let round=null;
-function prune(set){return set.filter(l=>!set.some(o=>o!==l&&o.side===l.side&&o.moves.length>l.moves.length&&l.moves.every((m,i)=>o.moves[i]===m)));}
+/* Drops lines that are a prefix of a longer one, and exact duplicates (keeps the first). */
+function prune(set){return set.filter((l,i)=>!set.some((o,j)=>o!==l&&o.side===l.side&&(o.moves.length>l.moves.length||(o.moves.length===l.moves.length&&j<i))&&l.moves.every((m,k)=>o.moves[k]===m)));}
 /* Branch-aware order: a randomized depth-first walk of the saved-lines tree, so each next
    line splits off at the deepest point of the previous one that still has untried branches.
    Sibling branches come in random order. */
@@ -4522,7 +4525,7 @@ function placeBlocks(){
 PORTRAIT.addEventListener?PORTRAIT.addEventListener('change',placeBlocks):PORTRAIT.addListener(placeBlocks);
 placeBlocks();
 
-lines=loadCache();
+{const [k,d]=dedupe(loadCache());lines=k;if(d.length)saveCache();}
 try{const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');if(p&&Array.isArray(p.line)){const g=new Chess();for(const m of p.line)g.move(m);line=p.line.slice();ply=Math.max(0,Math.min(line.length,p.ply|0));if(p.orient==='b')orient='b';}}catch(e){line=[];ply=0;}
 render();renderLines();
 engInit();
@@ -4556,12 +4559,14 @@ engInit();
       store={col};
       const remote=s.docs.filter(d=>d.exists).map(d=>({...d.data(),id:d.id})).filter(valid);
       const have=new Set(remote.map(l=>l.id));
-      const local=lines.filter(l=>l.unsynced&&!have.has(l.id));
+      const [kept,drop]=dedupe(remote.concat(lines.filter(l=>l.unsynced&&!have.has(l.id))));
+      const keptIds=new Set(kept.map(l=>l.id)),local=lines.filter(l=>l.unsynced&&!have.has(l.id)&&keptIds.has(l.id));
+      if(!s.metadata.fromCache)for(const id of drop)if(have.has(id))col.doc(id).delete().catch(()=>{});
       if(!s.metadata.fromCache&&!synced){
         synced=true;
         (async()=>{for(const l of local){const c={...l};delete c.unsynced;try{await col.doc(l.id).set(c);delete l.unsynced;}catch(e){}}saveCache();})();
       }
-      lines=remote.concat(local).sort((a,b)=>(a.created||0)-(b.created||0));
+      lines=kept;
       saveCache();renderLines();
     },()=>{store=null;renderLines();});
   }catch(e){}
