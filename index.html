@@ -3920,7 +3920,7 @@ function drawRows(rows,note){
   }).join('');
   srcEl.textContent=exOpen?`${fmt(tot)} games from here. Bars: White wins, draws, Black wins. ${note||''}`:'';
 }
-const BOOKNOTE='Source: built-in book, 2.2M master and 2500+ rated games.';
+const BOOKNOTE='Source: built-in book, 16M Lichess games rated 1600+ plus 2.2M master and elite games. Moves played 14+ times.';
 function renderExplorer(){
   const fen=cur().fen(),r=bookRows(fen);
   if(r===null){$('#ex tbody').innerHTML='';drawArrows([]);return;}
