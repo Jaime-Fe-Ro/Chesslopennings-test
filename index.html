@@ -3932,6 +3932,7 @@ ib.onclick=async()=>{if(!ev)return;ev.prompt();try{await ev.userChoice}catch{}ev
 
 document.addEventListener('keydown',e=>{
   if(e.target.closest('input,textarea'))return;
+  if(!$('#treeOv').hidden){if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();if(!$('#trPrev').hidden)trStep(e.key==='ArrowLeft'?-1:1);}else if(['Home','End','f'].includes(e.key))e.preventDefault();return;}
   if(e.key==='ArrowLeft'){go(ply-1);e.preventDefault();}
   else if(e.key==='ArrowRight'){go(ply+1);e.preventDefault();}
   else if(e.key==='Home'){go(0);e.preventDefault();}
@@ -4258,11 +4259,14 @@ $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=nu
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
 function trMin(n){return n.up?n.d+1:Math.min(1,n.p);}
 function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
-  $('#trPrv').disabled=k<=trMin(n);$('#trNxt').disabled=k>=n.p;
+  $('#trPrv').disabled=k<=trMin(n)&&!n.up;$('#trNxt').disabled=k>=n.p;
   const deep=lines.some(l=>n.ids.includes(l.id)&&l.moves.length>k);$('#trCut').disabled=!deep||!k;
   const b=$('#trCut');if(b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='✂';}}
-$('#trPrv').onclick=e=>{e.stopPropagation();if(pvArm!=='trPrv')return;const n=TR.cur;if(n&&TR.k>trMin(n))trPrev(n,TR.k-1);};
-$('#trNxt').onclick=e=>{e.stopPropagation();if(pvArm!=='trNxt')return;const n=TR.cur;if(n&&TR.k<n.p)trPrev(n,TR.k+1);};
+function trStep(dir){const n=TR.cur;if(!n)return;
+  if(dir<0){if(TR.k>trMin(n))trPrev(n,TR.k-1);else if(n.up){const u=n.up;trPrev(u,Math.max(trMin(u),n.d));}}
+  else if(TR.k<n.p)trPrev(n,TR.k+1);}
+$('#trPrv').onclick=e=>{e.stopPropagation();if(pvArm!=='trPrv')return;trStep(-1);};
+$('#trNxt').onclick=e=>{e.stopPropagation();if(pvArm!=='trNxt')return;trStep(1);};
 /* Cut: every saved line through this node keeps only the moves up to the shown position. */
 $('#trCut').onclick=e=>{e.stopPropagation();if(pvArm!=='trCut')return;const n=TR.cur,k=TR.k,b=$('#trCut');if(!n||!k)return;
   const path=n.mv.slice(0,k),side=TR.g[0],hit=lines.filter(l=>l.side===side&&l.moves.length>k&&path.every((m,i)=>l.moves[i]===m));if(!hit.length)return;
