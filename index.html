@@ -168,7 +168,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
 #trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{width:100%;height:100%;display:block}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
-#treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr{min-height:44px}
+#treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr,#trDel{min-height:44px}#trDel.sure{background:var(--bad);color:#fff}#trDel:disabled{opacity:.45}
 .tn rect{fill:#3c3a37;stroke:#55524e;stroke-width:1.5}.tn text{fill:var(--ink);font:600 13px system-ui,sans-serif}.tn{cursor:pointer}
 .tn .fm{fill:#f2c94c;font-weight:800}.tn.on .fm{fill:#fff;text-decoration:underline}
 .tn.inc rect{fill:#34402a;stroke:var(--acc)}.tn.on rect{fill:var(--acc);stroke:var(--acc)}.tn.on text{fill:#fff}
@@ -342,7 +342,7 @@ body.drilling #eng{visibility:hidden}
       <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
         <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><button id="trOpen">Open on board</button><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
-        <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
+        <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trDel" class="x">Delete</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
       
@@ -3974,7 +3974,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Analyse':'Analizar','Analysing':'Analizando','Resume drill':'Seguir entrenando','Pause the drill and play any move with the engine on':'Pausa el entrenamiento y juega cualquier jugada con el motor','Open on board':'Abrir en el tablero','Delete all lines of this opening':'Borrar todas las líneas de esta apertura','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Delete':'Borrar','Analyse':'Analizar','Analysing':'Analizando','Resume drill':'Seguir entrenando','Pause the drill and play any move with the engine on':'Pausa el entrenamiento y juega cualquier jugada con el motor','Open on board':'Abrir en el tablero','Delete all lines of this opening':'Borrar todas las líneas de esta apertura','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -3996,7 +3996,7 @@ const D={
 'Back (←)':'Atrás (←)','Forward (→)':'Adelante (→)','Start (Home)':'Inicio (Inicio)','End (End)':'Final (Fin)','Flip board (F)':'Girar tablero (F)','Clear the board and start over':'Limpiar el tablero y empezar de nuevo','Counts as a miss':'Cuenta como fallo',
 'Load this line':'Cargar esta línea','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Import':'Importar','Paste lines here':'Pega las líneas aquí','Select all and copy this text.':'Selecciona todo y copia este texto.','Nothing to import.':'Nada que importar.','Paste lines or a PGN first.':'Primero pega líneas o un PGN.','Imported line':'Línea importada','Drill all lines of this opening':'Entrenar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
 const P=[
-[/^Delete (\d+)\?$/,(m,a)=>`¿Borrar ${a}?`],[/^Deleted (\d+) lines of (.+)\.$/,(m,a,b)=>`Borradas ${a} líneas de ${b}.`],
+[/^Delete (\d+)\?$/,(m,a)=>`¿Borrar ${a}?`],[/^Deleted (\d+) lines?$/,(m,a)=>`Borrada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}`],[/^Deleted (\d+) lines of (.+)\.$/,(m,a,b)=>`Borradas ${a} líneas de ${b}.`],
 [/^Drill selected \((\d+)\)$/,(m,a)=>`Entrenar selección (${a})`],
 [/^Drill (\d+)\/(\d+) · you play (White|Black)$/,(m,a,b,c)=>`Entrenar ${a}/${b} · juegas con ${SIDE[c].toLowerCase()}`],
 [/^All lines \((\d+)\)$/,(m,a)=>`Todas las líneas (${a})`],[/^Missed lines \((\d+)\)$/,(m,a)=>`Líneas falladas (${a})`],
@@ -4220,7 +4220,8 @@ function trDraw(){
   for(const n of TR.all){const cls=TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'';
     h+=`<g class="tn${cls}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{let t=esc(r);if(!i&&n.up){const k=r.indexOf(' ');t=`<tspan class="fm">${esc(k<0?r:r.slice(0,k))}</tspan>${k<0?'':esc(r.slice(k))}`;}return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}</g>`;}
   $('#trG').innerHTML=h;
-  $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trClr').disabled=!TR.on.size;
+  $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trDel').disabled=!sel.size;
+  {const b=$('#trDel');if(b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';}}$('#trClr').disabled=!TR.on.size;
   const tc=matchMedia('(pointer:coarse)').matches;
   $('#trTip').textContent=TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
   trXf();if(TR.cur)trPrev(TR.cur);
@@ -4266,6 +4267,15 @@ $('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
     pv.style.left=Math.max(0,Math.min(mx-M,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(M,Math.min(my-M,st.t+e.clientY-st.y))+'px';});
   const end=e=>{P.delete(e.pointerId);rz=null;if(P.size<2)pz=null;st=null;};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
   pv.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();setW(bd.offsetWidth*Math.exp(-e.deltaY*.0015));},{passive:false});}
+/* Delete the picked branches: removes the saved lines that run through them (two taps to confirm). */
+$('#trDel').onclick=()=>{const b=$('#trDel'),ids=trPicked();if(!ids.size)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=`Delete ${ids.size}?`;clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete';},3000);return;}
+  clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';
+  lines=lines.filter(x=>!ids.has(x.id));saveCache();if(store)for(const id of ids)store.col.doc(id).delete().catch(()=>{});
+  for(const id of ids)dropFromRound(id);renderLines();
+  boardNote(`Deleted ${ids.size} line${ids.size===1?'':'s'}`);
+  const rest=prune(groupsOf().get(TR.g)||[]);if(!rest.length){closeTree();return;}
+  const keep=TR.cur&&TR.cur.mv;TR.on=new Set();TR.root=trBuild(rest);TR.all=trLayout(TR.root);TR.cur=null;$('#trPrev').hidden=true;trDraw();};
 $('#trClr').onclick=()=>{TR.on.clear();trDraw();};
 $('#trGo').onclick=()=>{const ids=[...trPicked()];if(!ids.length)return;closeTree();startRound(ids,'all');};
 const trZoom=(f,cx,cy)=>{const ns=Math.max(.2,Math.min(3,TR.s*f));f=ns/TR.s;TR.x=cx-(cx-TR.x)*f;TR.y=cy-(cy-TR.y)*f;TR.s=ns;trXf();};
