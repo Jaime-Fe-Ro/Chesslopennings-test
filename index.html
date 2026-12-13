@@ -4211,10 +4211,19 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let round=null;
 function prune(set){return set.filter(l=>!set.some(o=>o!==l&&o.side===l.side&&o.moves.length>l.moves.length&&l.moves.every((m,i)=>o.moves[i]===m)));}
+/* Branch-aware order: a randomized depth-first walk of the saved-lines tree, so each next
+   line splits off at the deepest point of the previous one that still has untried branches.
+   Sibling branches come in random order. */
+function treeOrder(set){
+  const walk=(ls,d)=>{const end=ls.filter(l=>l.moves.length<=d),m=new Map();
+    for(const l of ls)if(l.moves.length>d){const k=l.moves[d];if(!m.has(k))m.set(k,[]);m.get(k).push(l);}
+    return shuffle(end).concat(...shuffle([...m.values()]).map(g=>walk(g,d+1)));};
+  return [].concat(...shuffle(['w','b']).map(sd=>walk(set.filter(l=>l.side===sd),0)));
+}
 function startRound(ids,mode){
   let pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l)));if(mode!=='single')pool=prune(pool);
   if(!pool.length){stopDrill();if(mode==='missed')msg('No missed lines. Nice.');return;}
-  round={ids:pool.map(l=>l.id),mode,done:new Set(),clean:0,total:pool.length};
+  round={ids:pool.map(l=>l.id),mode,done:new Set(),clean:0,total:pool.length,order:treeOrder(pool).map(l=>l.id)};
   nextRun();
 }
 const poolLines=()=>round?lines.filter(l=>round.ids.includes(l.id)):[];
@@ -4223,8 +4232,8 @@ function nextRun(){
   if(!round)return;
   const rem=poolLines().filter(l=>!round.done.has(l.id));
   if(!rem.length){if(drill){drill.roundOver=true;render();}else stopDrill();return;}
-  const side=pick(rem).side;
-  drill={side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total};
+  const ord=round.order.map(id=>rem.find(l=>l.id===id)).filter(Boolean),target=ord[0]||pick(rem),side=target.side;
+  drill={target,side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total};
   line=[];ply=0;orient=side;sel=null;
   document.body.classList.add('drilling');
   render();drillStep();
@@ -4247,25 +4256,25 @@ function drillStep(){
   const d=drill;if(!d||!round)return;
   const c=cands(),g=cur();
   const end=c.filter(l=>l.moves.length===ply);
-  if(end.length){completeRun(pick(end));return;}
+  if(end.length){completeRun(end.includes(d.target)?d.target:pick(end));return;}
   if(!c.length||g.isGameOver()){completeRun(c[0]||poolLines()[0]);return;}
   if(g.turn()!==d.side){
     d.busy=true;render();
-    setTimeout(()=>{if(drill!==d)return;const l=pick(cands());line.push(l.moves[ply]);ply++;d.busy=false;render();drillStep();},450);
+    setTimeout(()=>{if(drill!==d)return;const c2=cands(),l=c2.includes(d.target)&&d.target.moves.length>ply?d.target:pick(c2.filter(x=>x.moves.length>ply));line.push(l.moves[ply]);ply++;d.busy=false;render();drillStep();},450);
   }else render();
 }
 function boardNote(html){const n=$('#bnote');n.innerHTML=html;n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n.t);n.t=setTimeout(()=>n.classList.remove('on'),1450);}
 function drillUser(san){
   const d=drill,c=cands();
-  if(c.some(l=>l.moves[ply]===san)){line.push(san);ply++;d.status='ok';d.hint=null;d.pieceSq=null;drillStep();return;}
+  if(c.some(l=>l.moves[ply]===san)){if(!(c.includes(d.target)&&d.target.moves[ply]===san)){const ok=c.filter(l=>l.moves[ply]===san);d.target=round.order.map(id=>ok.find(l=>l.id===id)).find(Boolean)||ok[0];}line.push(san);ply++;d.status='ok';d.hint=null;d.pieceSq=null;drillStep();return;}
   if(doneHere().some(l=>l.moves[ply]===san)){d.status='nudge';d.hint=null;sfx('illegal');render();boardNote('Already done this round.<br>Try a different move.');return;}
   d.mistakes.push(ply);d.status='wrong';{buzzer();const r=$('#roast');r.classList.remove('on');void r.offsetWidth;r.classList.add('on');clearTimeout(r.t);r.t=setTimeout(()=>r.classList.remove('on'),920);}
   try{const m=new Chess(cur().fen()).move(san);d.badSq=[m.from,m.to];}catch(e){}
   render();
   setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
 }
-$('#dPiece').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';drill.peek.push(ply);render();};
-$('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=pick(c).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
+$('#dPiece').onclick=()=>{if(!drill||drill.done)return;let c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;if(c.includes(drill.target))c=[drill.target];const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';drill.peek.push(ply);render();};
+$('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=(c.includes(drill.target)?drill.target:pick(c)).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
 $('#dNext').onclick=()=>nextRun();
 $('#dStop').onclick=()=>stopDrill();
