@@ -161,6 +161,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
 #treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
 #trPrev{position:absolute;left:16px;top:16px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:3px;touch-action:none}#trPrev[hidden]{display:none}
+#trStep{display:flex;align-items:center;gap:4px;margin-top:4px}#trStep button{min-height:30px!important;min-width:34px;padding:0 6px;font-size:16px}#trMv{flex:1;text-align:center;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#trCut.sure{background:var(--bad);color:#fff;font-size:13px}
 #trOpen{display:block;width:100%;margin-top:4px;min-height:30px!important;font-size:13px;padding:0 8px}
 #trPrev .rz{position:absolute;right:-15px;bottom:-15px;z-index:3;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
 #trPX{position:absolute;top:-13px;right:-13px;border:1px solid #55524e!important;z-index:3;min-height:24px!important;min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;background:rgba(20,19,18,.75);color:#fff;font-size:12px;line-height:24px}
@@ -343,7 +344,7 @@ body.drilling #eng{visibility:hidden}
       <ul id="lines"></ul>
       <div id="treeOv" translate="no" class="notranslate" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
-        <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><button id="trOpen">Open on board</button><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><div id="trStep"><button id="trPrv" aria-label="Previous move">‹</button><span id="trMv"></span><button id="trNxt" aria-label="Next move">›</button><button id="trCut" title="Delete the moves after this position">✂</button></div><button id="trOpen">Open on board</button><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trDel" class="x">Delete</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
@@ -3984,7 +3985,7 @@ const D={
 'Already done this round. Try a different move.':'Ya hecha en esta ronda. Prueba otra jugada.','Already done this round.':'Ya hecha en esta ronda.','Try a different move.':'Prueba otra jugada.',
 'Correct. Your move.':'Correcto. Te toca.','Your move.':'Te toca.','Try again.':'Inténtalo otra vez.','Not in your saved lines.':'No está en tus líneas guardadas.','Opponent is moving…':'El rival está moviendo…',
 'Move the highlighted piece.':'Mueve la pieza resaltada.','No missed lines. Nice.':'No hay líneas falladas. Bien.','Play some moves first.':'Primero juega algunas jugadas.',
-'Saved ✓':'Guardada ✓','Delete line':'Borrar línea','Delete this saved line':'Borrar esta línea guardada','Line deleted':'Línea borrada','Already saved':'Ya guardada','Custom line':'Línea propia','Main':'Principal','Delete?':'¿Borrar?',
+'Saved ✓':'Guardada ✓','Cut?':'¿Cortar?','Delete the moves after this position':'Borrar las jugadas después de esta posición','Previous move':'Jugada anterior','Next move':'Jugada siguiente','Delete line':'Borrar línea','Delete this saved line':'Borrar esta línea guardada','Line deleted':'Línea borrada','Already saved':'Ya guardada','Custom line':'Línea propia','Main':'Principal','Delete?':'¿Borrar?',
 'Checkmate. Black wins.':'Jaque mate. Ganan negras.','Checkmate. White wins.':'Jaque mate. Ganan blancas.','Draw by repetition.':'Tablas por repetición.','0-1, checkmate':'0-1, jaque mate','1-0, checkmate':'1-0, jaque mate','½-½, draw':'½-½, tablas',
 'Connecting to Lichess':'Conectando con Lichess','to get more opening line data':'para tener más datos de aperturas','Could not connect Lichess.':'No se pudo conectar Lichess.','Try again from ⚙':'Inténtalo de nuevo desde ⚙',
 'Lichess connected ✓':'Lichess conectado ✓','Live moves after the book ends':'Jugadas en vivo cuando se acaba el libro','Lichess disconnected':'Lichess desconectado','Lichess not connected.':'Lichess no conectado.',
@@ -4005,7 +4006,7 @@ const P=[
 [/^A saved move here: (.+)\.$/,(m,a)=>`Una jugada guardada aquí: ${a}.`],[/^Move one of the (\d+) highlighted pieces\.$/,(m,a)=>`Mueve una de las ${a} piezas resaltadas.`],
 [/^Line complete with (\d+) mistakes?\.(.*)$/,(m,a,r)=>`Línea completa con ${a} ${a==='1'?'error':'errores'}.${r}`],[/^Line complete \(with a hint\)\.(.*)$/,(m,r)=>`Línea completa (con pista).${r}`],[/^Line complete\. No mistakes\.(.*)$/,(m,r)=>`Línea completa. Sin errores.${r}`],
 [/^Round complete\. (\d+) of (\d+) lines? with no mistakes\.$/,(m,a,b)=>`Ronda completa. ${a} de ${b} sin errores.`],
-[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${a}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${a}”.`],
+[/^Cut after (.+)$/,(m,a)=>`Cortado después de ${a}`],[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${a}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${a}”.`],
 [/^Exported (\d+) lines?\.$/,(m,a)=>`Exportada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}.`],
 [/^Imported (\d+) lines?(?:, skipped (\d+) already saved or invalid)?\.$/,(m,a,b)=>`Importada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}${b?`, ${b} omitidas (ya guardadas o no válidas)`:''}.`],
 [/^(\S+) games from here\. Bars: White wins, draws, Black wins\. ?(.*)$/,(m,a,n)=>`${a} partidas desde aquí. Barras: ganan blancas, tablas, ganan negras. ${D[n]||n}`],
@@ -4230,7 +4231,7 @@ function trDraw(){
 }
 function trShow(n){$('#trPrev').hidden=false;trPrev(n);if(window.trBoardFit)trBoardFit();}
 /* After a split, the branch is defined by its first move (usually the opponent's reply), so show that position. */
-function trPrev(n){TR.cur=n;const g=new Chess();let last=null;for(const m of n.mv.slice(0,n.up?n.d+1:n.p))last=g.move(m);
+function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);TR.cur=n;TR.k=k;const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
@@ -4253,8 +4254,29 @@ $('#trClose').onclick=closeTree;
    press also started on them. */
 let pvArm=null;
 $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;const n=TR.cur;if(!n)return;const l=lines.find(x=>n.ids.includes(x.id));if(!l)return;
-  const k=n.up?n.d+1:n.p;closeTree();stopDrill(false);line=l.moves.slice();ply=k;orient=l.side;sel=null;msg('');render();
+  const k=TR.k||(n.up?n.d+1:n.p);closeTree();stopDrill(false);line=l.moves.slice();ply=k;orient=l.side;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
+function trMin(n){return n.up?n.d+1:Math.min(1,n.p);}
+function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
+  $('#trPrv').disabled=k<=trMin(n);$('#trNxt').disabled=k>=n.p;
+  const deep=lines.some(l=>n.ids.includes(l.id)&&l.moves.length>k);$('#trCut').disabled=!deep||!k;
+  const b=$('#trCut');if(b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='✂';}}
+$('#trPrv').onclick=e=>{e.stopPropagation();if(pvArm!=='trPrv')return;const n=TR.cur;if(n&&TR.k>trMin(n))trPrev(n,TR.k-1);};
+$('#trNxt').onclick=e=>{e.stopPropagation();if(pvArm!=='trNxt')return;const n=TR.cur;if(n&&TR.k<n.p)trPrev(n,TR.k+1);};
+/* Cut: every saved line through this node keeps only the moves up to the shown position. */
+$('#trCut').onclick=e=>{e.stopPropagation();if(pvArm!=='trCut')return;const n=TR.cur,k=TR.k,b=$('#trCut');if(!n||!k)return;
+  const path=n.mv.slice(0,k),side=TR.g[0],hit=lines.filter(l=>l.side===side&&l.moves.length>k&&path.every((m,i)=>l.moves[i]===m));if(!hit.length)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Cut?';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='✂';},3000);return;}
+  clearTimeout(b.t);b.classList.remove('sure');b.textContent='✂';
+  const exists=lines.some(l=>l.side===side&&l.moves.length===k&&path.every((m,i)=>l.moves[i]===m));const gone=[];
+  hit.forEach((l,i)=>{if(i===0&&!exists){l.moves=path.slice();if(store)store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else gone.push(l.id);});
+  lines=lines.filter(l=>!gone.includes(l.id));saveCache();if(store)for(const id of gone)store.col.doc(id).delete().catch(()=>{});
+  for(const id of gone)dropFromRound(id);renderLines();
+  const mv=$('#trMv').textContent;boardNote(`Cut after ${esc(mv)}`);
+  const rest=prune(groupsOf().get(TR.g)||[]);if(!rest.length){closeTree();return;}
+  TR.on=new Set();TR.root=trBuild(rest);TR.all=trLayout(TR.root);
+  const find=(x)=>x.d<=k-1&&k<=x.p&&path.every((m,i)=>x.mv[i]===m)?x:null;const nn=TR.all.filter(find).sort((a,b)=>b.d-a.d)[0];
+  trDraw();if(nn)trPrev(nn,k);else{TR.cur=null;$('#trPrev').hidden=true;}};
 $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$('#trPrev').hidden=true;};
 {const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
   const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-36,$('#trView').clientHeight-40));
