@@ -167,6 +167,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move}#trBoard .pc{cursor:move}
 @media (min-width:760px){#trBoard{width:240px}}
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
+#treeOv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{width:100%;height:100%;display:block}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
 #treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr,#trDel{min-height:44px}#trDel.sure{background:var(--bad);color:#fff}#trDel:disabled{opacity:.45}
@@ -340,7 +341,7 @@ body.drilling #eng{visibility:hidden}
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
       <div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div>
       <ul id="lines"></ul>
-      <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
+      <div id="treeOv" translate="no" class="notranslate" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
         <div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><button id="trOpen">Open on board</button><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trDel" class="x">Delete</button><button id="trClr">Clear</button></div></div></div>
@@ -4293,7 +4294,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
   let lp=null,lpHit=false;const nodeAt=(x,y)=>{const el=document.elementFromPoint(x,y),t=el&&el.closest('.tn');return t?+t.dataset.n:null;};
   const pickTog=id=>{TR.on.has(id)?TR.on.delete(id):TR.on.add(id);trDraw();};
   let lastTap={id:null,t:0};
-  v.addEventListener('contextmenu',e=>{if(e.target.closest('.tn'))e.preventDefault();});
+  $('#treeOv').addEventListener('contextmenu',e=>e.preventDefault());
+  $('#treeOv').addEventListener('selectstart',e=>e.preventDefault());
   v.addEventListener('pointerdown',e=>{if(e.target.closest('.tzoom'))return;clearTimeout(lp);lpHit=false;
     if(e.pointerType!=='mouse'&&!pts.size){const id=nodeAt(e.clientX,e.clientY);if(id!==null)lp=setTimeout(()=>{if(moved<8&&pts.size===1){lpHit=true;pickTog(id);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}}},450);}v.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));moved=pts.size>1?99:0;last=loc(e);
     if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};}});
