@@ -4235,7 +4235,7 @@ function trDraw(){
 }
 function trShow(n){$('#trPrev').hidden=false;trPrev(n);if(window.trBoardFit)trBoardFit();}
 /* After a split, the branch is defined by its first move (usually the opponent's reply), so show that position. */
-function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}TR.cur=n;TR.k=k;const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
+function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
