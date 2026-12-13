@@ -157,6 +157,12 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #lines button.gtr{padding:0 9px;color:var(--mut)}#lines button.gtr svg{display:block}
 #treeOv{position:fixed;inset:0;z-index:200;background:var(--bg);display:flex;flex-direction:column}#treeOv[hidden]{display:none}
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
+#treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
+#trPrev{display:flex;gap:10px;align-items:flex-start;padding:8px 10px;border-bottom:1px solid var(--line)}
+#trBoard{width:min(38vw,170px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:4px;overflow:hidden;flex:none}#trBoard .pc{cursor:default}
+#trMv{flex:1;font-size:13px;line-height:1.4;color:var(--mut);word-break:normal}#trMv b{color:var(--ink)}
+@media (min-width:760px){#treeOv .tbody{flex-direction:row-reverse}#trPrev{flex-direction:column;width:300px;border-bottom:0;border-left:1px solid var(--line);padding:14px}#trBoard{width:272px}}
+#trG .tn.cur rect{stroke:#fff;stroke-width:3}
 #trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{width:100%;height:100%;display:block}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
 #treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr{min-height:44px}
@@ -328,8 +334,9 @@ body.drilling #eng{visibility:hidden}
       <div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div>
       <ul id="lines"></ul>
       <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
-        <div id="trView"><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div>
-        <div class="tfoot"><span id="trTip">Tap moves to pick branches to drill.</span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
+        <div class="tbody"><div id="trPrev"><div id="trBoard"></div><div id="trMv"></div></div>
+        <div id="trView"><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
       
@@ -3961,7 +3968,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Tree of this opening':'Árbol de esta apertura','Tap moves to pick branches to drill.':'Toca jugadas para elegir las ramas a entrenar.','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Tree of this opening':'Árbol de esta apertura','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Borrar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -4207,15 +4214,25 @@ function trDraw(){
     h+=`<g class="tn${cls}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>`<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${esc(r)}</text>`).join('')}</g>`;}
   $('#trG').innerHTML=h;
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trClr').disabled=!TR.on.size;
-  trXf();
+  trXf();if(TR.cur)trPrev(TR.cur);
 }
+function trPrev(n){TR.cur=n;const g=new Chess();let last=null;for(const m of n.mv)last=g.move(m);
+  const b=g.board(),o=TR.g[0];let h='';
+  for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
+    h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
+  $('#trBoard').innerHTML=h;
+  const t=n.mv.map((m,i)=>(i%2?'':(i/2+1)+'.')+m),k=n.d;
+  $('#trMv').innerHTML=t.length?`${esc(t.slice(0,k).join(' '))} <b>${esc(t.slice(k).join(' '))}</b>`:'';
+  document.querySelectorAll('#trG .tn').forEach(e=>e.classList.toggle('cur',+e.dataset.n===n.id));}
 function trXf(){$('#trG').setAttribute('transform',`translate(${TR.x} ${TR.y}) scale(${TR.s})`);}
 function trFit(){const v=$('#trView').getBoundingClientRect(),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx;
   TR.s=Math.max(.45,Math.min(1.2,(v.width-24)/w));
   TR.x=TR.s*w<=v.width-24?(v.width-(maxx+minx)*TR.s)/2:v.width/2-TR.root.x*TR.s;TR.y=14;trXf();}
 function openTree(g){const ls=prune(groupsOf().get(g)||[]);if(!ls.length)return;
   TR.g=g;TR.on=new Set();TR.root=trBuild(ls);TR.all=trLayout(TR.root);$('#trTitle').textContent=g.slice(2);
-  $('#treeOv').hidden=false;document.body.style.overflow='hidden';trDraw();trFit();}
+  TR.cur=TR.root;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
+  $('#trTip').textContent=matchMedia('(pointer:coarse)').matches?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom';
+  trDraw();trFit();}
 function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
 $('#trClr').onclick=()=>{TR.on.clear();trDraw();};
@@ -4227,16 +4244,23 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
 {const v=$('#trView'),pts=new Map();let moved=0,last=null,pinch=null;
   const loc=e=>{const r=v.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   v.addEventListener('wheel',e=>{e.preventDefault();trZoom(Math.exp(-e.deltaY*.0015),...loc(e));},{passive:false});
-  v.addEventListener('pointerdown',e=>{if(e.target.closest('.tzoom'))return;v.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));moved=pts.size>1?99:0;last=loc(e);
+  let lp=null,lpHit=false;const nodeAt=(x,y)=>{const el=document.elementFromPoint(x,y),t=el&&el.closest('.tn');return t?+t.dataset.n:null;};
+  const pickTog=id=>{TR.on.has(id)?TR.on.delete(id):TR.on.add(id);trDraw();};
+  let lastTap={id:null,t:0};
+  v.addEventListener('contextmenu',e=>{if(e.target.closest('.tn'))e.preventDefault();});
+  v.addEventListener('pointerdown',e=>{if(e.target.closest('.tzoom'))return;clearTimeout(lp);lpHit=false;
+    if(e.pointerType!=='mouse'&&!pts.size){const id=nodeAt(e.clientX,e.clientY);if(id!==null)lp=setTimeout(()=>{if(moved<8&&pts.size===1){lpHit=true;pickTog(id);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}}},450);}v.setPointerCapture(e.pointerId);pts.set(e.pointerId,loc(e));moved=pts.size>1?99:0;last=loc(e);
     if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};}});
   v.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=loc(e);pts.set(e.pointerId,p);
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
       TR.x+=m[0]-pinch.m[0];TR.y+=m[1]-pinch.m[1];trZoom(d/pinch.d,...m);pinch={d,m};return;}
-    if(pts.size===1){const dx=p[0]-last[0],dy=p[1]-last[1];moved+=Math.abs(dx)+Math.abs(dy);TR.x+=dx;TR.y+=dy;last=p;trXf();}});
+    if(pts.size===1){const dx=p[0]-last[0],dy=p[1]-last[1];moved+=Math.abs(dx)+Math.abs(dy);if(moved>=8)clearTimeout(lp);TR.x+=dx;TR.y+=dy;last=p;trXf();}});
   const up=e=>{if(!pts.has(e.pointerId))return;pts.delete(e.pointerId);if(pts.size<2)pinch=null;
     if(pts.size===1)last=[...pts.values()][0];
-    if(!pts.size&&moved<8&&e.type==='pointerup'){const el=document.elementFromPoint(e.clientX,e.clientY),t=el&&el.closest('.tn');
-      if(t){const id=+t.dataset.n;TR.on.has(id)?TR.on.delete(id):TR.on.add(id);trDraw();}}};
+    clearTimeout(lp);
+    if(!pts.size&&moved<8&&e.type==='pointerup'&&!lpHit){const id=nodeAt(e.clientX,e.clientY);if(id===null)return;
+      if(e.pointerType==='mouse'&&lastTap.id===id&&e.timeStamp-lastTap.t<400){lastTap={id:null,t:0};pickTog(id);return;}
+      lastTap={id,t:e.timeStamp};trPrev(TR.all.find(n=>n.id===id));}};
   v.addEventListener('pointerup',up);v.addEventListener('pointercancel',up);}
 function setSel(v){selMode=v;if(!v)picked.clear();renderLines();}
 function selToggle(ids){const all=ids.every(id=>picked.has(id));for(const id of ids)all?picked.delete(id):picked.add(id);renderLines();}
