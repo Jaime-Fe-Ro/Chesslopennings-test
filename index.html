@@ -154,6 +154,15 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #lines .gt .side{margin-right:0}
 .cnt{font-size:12px;font-weight:800;color:var(--mut);background:#3c3a37;border-radius:9px;padding:0 7px;margin-left:2px}
 #lines button.x.sure{background:var(--bad);color:#fff}
+#selRow[hidden]{display:none}#selRow{display:flex;justify-content:flex-end;margin-top:8px}#selRow button{min-height:30px;font-size:13px;padding:0 10px;background:transparent;border:1px solid #4a4845;color:var(--mut)}
+#lines .ln{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.ck{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid #6b6966;display:inline-flex;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle;box-sizing:border-box}
+.ck.on{background:var(--acc);border-color:var(--acc)}.ck.on::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+.ck.part{border-color:var(--acc)}.ck.part::after{content:'';width:9px;height:2.5px;background:var(--acc)}
+#lines .ln b .ck{display:inline-flex}#lines li:not(.grp) .ln b{display:flex;align-items:center}#lines li:not(.grp) .ln b>.nm{overflow:hidden;text-overflow:ellipsis}
+#lines button.gck{background:transparent;padding:0 12px}#lines button.gck .ck{margin:0}
+#linesSec.sel #lines li:not(.grp) button:not(.ln),#linesSec.sel #lines button[data-a=gdrill]{display:none}
+#selDock{position:sticky;bottom:0;z-index:5;display:flex;gap:6px;padding:8px 0;background:var(--panel)}#selDock[hidden]{display:none}#selDock .pri{flex:1}#selDock button{min-height:40px}#selDock button:disabled{opacity:.45}
 .dm{position:relative}
 #drillPop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:230px;display:flex;flex-direction:column;gap:8px}
 #drillPop[hidden]{display:none}
@@ -307,7 +316,9 @@ body.drilling #eng{visibility:hidden}
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
+      <div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div>
       <ul id="lines"></ul>
+      <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
       
     </section>
@@ -3929,7 +3940,7 @@ const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
 'Off':'No','Engine':'Motor','Popular':'Populares','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
-'Drill':'Entrenar','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
+'Drill':'Entrenar','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
 'Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.':'Practica tus líneas guardadas en orden aleatorio, o solo las falladas: líneas donde te equivocaste o usaste Pista o Ver jugada.',
@@ -3951,6 +3962,7 @@ const D={
 'Back (←)':'Atrás (←)','Forward (→)':'Adelante (→)','Start (Home)':'Inicio (Inicio)','End (End)':'Final (Fin)','Flip board (F)':'Girar tablero (F)','Clear the board and start over':'Limpiar el tablero y empezar de nuevo','Counts as a miss':'Cuenta como fallo',
 'Load this line':'Cargar esta línea','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Import':'Importar','Paste lines here':'Pega las líneas aquí','Select all and copy this text.':'Selecciona todo y copia este texto.','Nothing to import.':'Nada que importar.','Paste lines or a PGN first.':'Primero pega líneas o un PGN.','Imported line':'Línea importada','Drill all lines of this opening':'Entrenar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
 const P=[
+[/^Drill selected \((\d+)\)$/,(m,a)=>`Entrenar selección (${a})`],
 [/^Drill (\d+)\/(\d+) · you play (White|Black)$/,(m,a,b,c)=>`Entrenar ${a}/${b} · juegas con ${SIDE[c].toLowerCase()}`],
 [/^All lines \((\d+)\)$/,(m,a)=>`Todas las líneas (${a})`],[/^Missed lines \((\d+)\)$/,(m,a)=>`Líneas falladas (${a})`],
 [/^A saved move here: (.+)\.$/,(m,a)=>`Una jugada guardada aquí: ${a}.`],[/^Move one of the (\d+) highlighted pieces\.$/,(m,a)=>`Mueve una de las ${a} piezas resaltadas.`],
@@ -4108,9 +4120,10 @@ function groupsOf(){
   for(const l of lines){const g=l.side+'|'+family(l);if(!m.has(g))m.set(g,[]);m.get(g).push(l);}
   return m;
 }
+let selMode=false,picked=new Set(),lpDone=false;
 function rowHtml(l,sub,fam){
   let nm=l.name;if(sub&&nm.startsWith(fam+':'))nm=nm.slice(fam.length+1).trim();else if(sub&&nm===fam)nm='Main';
-  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load" title="Load this line"><b>${sub?'':`<span class="side ${l.side}"></span>`}${esc(nm)}</b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
+  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span></b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
 }
 function renderLines(){
   const ul=$('#lines');
@@ -4121,21 +4134,43 @@ function renderLines(){
     const fam=g.slice(2);
     if(ls.length===1){h+=rowHtml(ls[0],false,fam);continue;}
     const open=openGroups.has(g);
-    h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button></li>`;
+    h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button>${selMode?(()=>{const k=ls.filter(l=>picked.has(l.id)).length;return `<button class="gck" data-a="gsel" aria-label="Select all lines of this opening"><span class="ck${k===ls.length?' on':k?' part':''}"></span></button>`;})():''}</li>`;
     if(open)h+=ls.map(l=>rowHtml(l,true,fam)).join('');
   }
   ul.innerHTML=h;
+  for(const id of [...picked])if(!lines.some(l=>l.id===id))picked.delete(id);
+  $('#selRow').hidden=selMode||!lines.length;$('#selDock').hidden=!selMode||!lines.length;$('#linesSec').classList.toggle('sel',selMode);
+  $('#selGo').textContent=`Drill selected (${picked.size})`;$('#selGo').disabled=!picked.size;
+  $('#selAll').textContent=picked.size===lines.length?'None':'All';
   const nw=lines.filter(l=>l.side==='w').length,nb=lines.filter(l=>l.side==='b').length;
   updDrillBtn();
 }
+function setSel(v){selMode=v;if(!v)picked.clear();renderLines();}
+function selToggle(ids){const all=ids.every(id=>picked.has(id));for(const id of ids)all?picked.delete(id):picked.add(id);renderLines();}
+$('#selTog').onclick=()=>setSel(true);
+$('#selX').onclick=()=>setSel(false);
+$('#selAll').onclick=()=>{if(picked.size===lines.length)picked.clear();else lines.forEach(l=>picked.add(l.id));renderLines();};
+$('#selGo').onclick=()=>{const ids=[...picked];if(!ids.length)return;setSel(false);startRound(ids,'all');};
+{let t=null,x0=0,y0=0;const ul=$('#lines');
+  ul.addEventListener('pointerdown',e=>{const b=e.target.closest('button.ln');lpDone=false;if(!b||selMode||e.button>0)return;x0=e.clientX;y0=e.clientY;clearTimeout(t);
+    t=setTimeout(()=>{t=null;lpDone=true;const li=b.closest('li');selMode=true;picked.clear();
+      if(li.classList.contains('grp'))(groupsOf().get(li.dataset.g)||[]).forEach(l=>picked.add(l.id));else picked.add(li.dataset.id);
+      renderLines();if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},480);});
+  const cancel=()=>{clearTimeout(t);t=null;};
+  ul.addEventListener('pointermove',e=>{if(t&&Math.hypot(e.clientX-x0,e.clientY-y0)>10)cancel();});
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>ul.addEventListener(ev,cancel));
+  ul.addEventListener('contextmenu',e=>{if(e.target.closest('button.ln')&&(t||lpDone))e.preventDefault();});}
 $('#lines').addEventListener('click',e=>{
+  if(lpDone){lpDone=false;e.preventDefault();return;}
   const b=e.target.closest('button');if(!b)return;
   const gli=b.closest('li.grp');
   if(gli){const g=gli.dataset.g;
+    if(b.dataset.a==='gsel'){selToggle((groupsOf().get(g)||[]).map(l=>l.id));return;}
     if(b.dataset.a==='gtog'){openGroups.has(g)?openGroups.delete(g):openGroups.add(g);saveGroups();renderLines();}
     else if(b.dataset.a==='gdrill'){startRound(groupsOf().get(g).map(l=>l.id),'all');}
     return;}
   const id=b.closest('li').dataset.id,l=lines.find(x=>x.id===id);if(!l)return;
+  if(selMode&&b.dataset.a==='load'){selToggle([id]);return;}
   if(b.dataset.a==='load'){stopDrill(false);line=l.moves.slice();ply=line.length;orient=l.side;sel=null;msg('');render();}
   else if(b.dataset.a==='drill'){startDrill([l]);}
   else if(b.dataset.a==='del'){
