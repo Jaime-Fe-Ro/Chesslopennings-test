@@ -146,17 +146,9 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .side{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #888;margin-right:6px;vertical-align:0}
 .side.w{background:#fff}.side.b{background:#111}
 #lines button.x{padding:0 10px}
-#lines li.sub{--step:18px;padding-left:10px;gap:0}#lines li.sub>button:not(.ln){margin-left:6px}
-@media (max-width:480px){#lines li.sub{--step:15px;padding-left:6px}}
-#lines .tr{display:flex;align-self:stretch;margin:-6px 4px -7px 0;flex:none}
-#lines li.br .tr{margin:-2px 4px -3px 0}
-#lines .tr i{width:var(--step);position:relative;flex:none}
-#lines .tr i.v::before,#lines .tr i.t::before,#lines .tr i.l::before{content:'';position:absolute;left:5px;top:0;bottom:0;border-left:2px solid #8a8683}
-#lines .tr i.l::before{bottom:50%}
-#lines .tr i.t::after,#lines .tr i.l::after{content:'';position:absolute;left:5px;right:0;top:50%;border-top:2px solid #8a8683}
-#lines li.br{padding-top:2px;padding-bottom:2px;background:rgba(129,182,76,.13)}#lines li.br .ln{min-height:32px;padding:2px 4px}
-#lines li.sub.br .ln b{font-size:13px;font-weight:800;color:#d5ebbf}
-#lines li.br .ln b .nm::before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--acc);margin-right:6px;vertical-align:1px}
+#lines li.sub{padding-left:22px}
+#lines .mvs{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:14px;line-height:1.35;white-space:normal;word-break:normal}
+#lines .mvs .sh{color:#6f6c69}#lines .mvs .nw{color:var(--ink);font-weight:700}#lines .mvs .ck{vertical-align:-4px}
 #lines li.sub .ln b{font-weight:600;font-size:14px}
 #lines .gt b{display:flex;align-items:center;gap:6px}
 #lines .gt svg{transform:rotate(-90deg);transition:transform .15s;color:var(--mut);flex:none}
@@ -4146,28 +4138,15 @@ let selMode=false,picked=new Set(),lpDone=false;
    small header, and the lines that split off are indented under it with only their own moves. */
 const cmpMv=(a,b)=>{for(let i=0;;i++){if(a[i]===undefined)return b[i]===undefined?0:-1;if(b[i]===undefined)return 1;if(a[i]!==b[i])return a[i]<b[i]?-1:1;}};
 function pvFrom(m,from){return m.slice(from).map((s,j)=>{const i=from+j;return i%2?(j?s:`${(i+1)/2}...${s}`):`${i/2+1}.${s}`;}).join(' ');}
-/* Tree nodes: a leaf is one line; a branch is moves shared by several lines, with its children. */
-function treeNodes(ls,d){
-  let p=d;while(ls.length>1&&ls.every(l=>l.moves.length>p&&l.moves[p]===ls[0].moves[p]))p++;
-  const m=new Map();
-  for(const l of ls){const k=l.moves.length>p?l.moves[p]:'';if(!m.has(k))m.set(k,[]);m.get(k).push(l);}
-  const kids=[];
-  for(const k of [...m.keys()].sort((a,b)=>a===''?-1:b===''?1:a<b?-1:1)){const g=m.get(k);
-    if(k===''||g.length===1)g.forEach(l=>kids.push({l,from:p}));else kids.push(...treeNodes(g,p));}
-  return p>d&&ls.length>1?[{ls,d,p,kids}]:kids;
-}
-/* ├ └ │ connectors: one cell per level; "v" = ancestor continues below, "t" = has a later sibling, "l" = last child. */
-const conn=c=>`<span class="tr" aria-hidden="true">${c.map(x=>`<i class="${x}"></i>`).join('')}</span>`;
-function treeHtml(nodes,guides){
-  return nodes.map((n,i)=>{const last=i===nodes.length-1,c=guides.map(g=>g?'v':'e').concat(last?'l':'t');
-    if(n.l)return rowHtml(n.l,true,'',n.from,c);
-    const ids=n.ls.map(l=>l.id),k=ids.filter(x=>picked.has(x)).length;
-    return `<li class="sub br" data-ids="${esc(ids.join(' '))}" data-n="${n.p}">${conn(c)}<button class="ln" data-a="bload"${selMode?'':' title="Load this position"'}><b>${selMode?`<span class="ck${k===ids.length?' on':k?' part':''}"></span>`:''}<span class="nm">${esc(pvFrom(n.ls[0].moves.slice(0,n.p),n.d))}</span></b></button></li>`+treeHtml(n.kids,guides.concat(!last));}).join('');
-}
-function rowHtml(l,sub,fam,from=0,c=null){
-  let nm=l.name,tail=preview(l.moves);
-  if(sub){nm=from<l.moves.length?pvFrom(l.moves,from):'End of line';tail='';}
-  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}>${sub&&c?conn(c):''}<button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span></b>${tail?`<small>${esc(tail)}</small>`:''}</button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
+/* Inside an opening, lines are sorted by moves; each row shows all its moves, with the part it
+   shares with the row above dimmed, so the point where it branches off stands out. */
+function rowHtml(l,sub,fam,prev=null){
+  let body;
+  if(sub){let k=0;if(prev)while(k<l.moves.length&&k<prev.length&&l.moves[k]===prev[k])k++;
+    const t=l.moves.map((m,i)=>(i%2?'':(i/2+1)+'.')+m),a=t.slice(0,k).join(' '),b=t.slice(k).join(' ');
+    body=`<span class="mvs">${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${a?`<span class="sh">${esc(a)}</span> `:''}<span class="nw">${esc(b)}</span></span>`;}
+  else body=`<b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}<span class="side ${l.side}"></span><span class="nm">${esc(l.name)}</span></b><small>${esc(preview(l.moves))}</small>`;
+  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}>${body}</button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
 }
 function renderLines(){
   const ul=$('#lines');
@@ -4180,7 +4159,7 @@ function renderLines(){
     if(ls.length===1){h+=rowHtml(ls[0],false,fam);continue;}
     const open=openGroups.has(g);
     h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button>${selMode?(()=>{const k=ls.filter(l=>picked.has(l.id)).length;return `<button class="gck" data-a="gsel" aria-label="Select all lines of this opening"><span class="ck${k===ls.length?' on':k?' part':''}"></span></button>`;})():''}</li>`;
-    if(open)h+=treeHtml(treeNodes(ls,0),[]);
+    if(open)h+=ls.map((l,i)=>rowHtml(l,true,fam,i?ls[i-1].moves:null)).join('');
   }
   ul.innerHTML=h;
   for(const id of [...picked])if(!lines.some(l=>l.id===id))picked.delete(id);
