@@ -4188,6 +4188,7 @@ $('#lines').addEventListener('click',e=>{
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕';}},3000);return;}
     lines=lines.filter(x=>x.id!==id);saveCache();renderLines();
     if(store)store.col.doc(id).delete().catch(()=>{});
+    dropFromRound(id);
   }
 });
 function saveLine(){
@@ -4350,19 +4351,28 @@ $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
 $('#dNext').onclick=()=>nextRun();
 $('#dStop').onclick=()=>stopDrill();
-function drillTarget(){const d=drill;if(!d||!round)return null;if(d.done)return d.completed&&lines.includes(d.completed)?d.completed:null;const c=cands();return c.length===1?c[0]:null;}
+function drillTarget(){const d=drill;if(!d||!round)return null;if(d.done)return d.completed&&lines.find(x=>x.id===d.completed.id)||null;const c=cands();return c.length===1?c[0]:null;}
 $('#dDel').onclick=()=>{const b=$('#dDel'),l=drillTarget();if(!l)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete line';},3000);return;}
   clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete line';
-  const d=drill,wasDone=d.done;
   lines=lines.filter(x=>x.id!==l.id);saveCache();renderLines();if(store)store.col.doc(l.id).delete().catch(()=>{});
-  round.ids=round.ids.filter(i=>i!==l.id);round.total=Math.max(0,round.total-1);
-  if(round.done.has(l.id)){round.done.delete(l.id);if(d.cleanRun)round.clean=Math.max(0,round.clean-1);}
   boardNote(`Line deleted<br><small>${esc(l.name)}</small>`);
-  if(!poolLines().length){stopDrill();return;}
-  if(wasDone){d.completed=null;d.roundOver=!poolLines().some(x=>!round.done.has(x.id));d.k=Math.max(1,d.k-1);d.n=round.total;render();}
-  else nextRun();
+  dropFromRound(l.id);
 };
+/* A saved line was deleted (drill box or list): take it out of the running drill and move on
+   to the next line if it was the one being played, or end the drill if nothing is left. */
+function dropFromRound(id){
+  if(!round||!round.ids.includes(id))return;
+  const d=drill;
+  round.ids=round.ids.filter(i=>i!==id);round.order=round.order.filter(i=>i!==id);round.total=Math.max(0,round.total-1);
+  if(round.done.has(id)){round.done.delete(id);if(d&&d.cleanRun)round.clean=Math.max(0,round.clean-1);if(d)d.k=Math.max(1,d.k-1);}
+  if(!poolLines().length){stopDrill();return;}
+  if(!d){nextRun();return;}
+  d.n=round.total;
+  if(d.done){if(d.completed&&d.completed.id===id)d.completed=null;d.roundOver=!poolLines().some(x=>!round.done.has(x.id));render();return;}
+  if(d.target&&d.target.id!==id&&cands().some(l=>l.id===d.target.id)){render();return;}
+  nextRun();
+}
 function renderDrill(){
   if(!drill)return;
   const d=drill;
