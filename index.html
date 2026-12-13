@@ -159,6 +159,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #treeOv .tbar{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border-bottom:1px solid var(--line)}#treeOv .tbar b{flex:1;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#treeOv .tbar button{min-height:40px;min-width:44px}
 #treeOv .tbody{flex:1;display:flex;flex-direction:column;min-height:0}
 #trPrev{position:absolute;left:10px;top:10px;z-index:3;background:#262421;border:1px solid #4a4845;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45);padding:0 4px 4px;touch-action:none}#trPrev[hidden]{display:none}
+#trPrev .rz{position:absolute;right:0;bottom:0;z-index:3;width:22px;height:22px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
 #trPrev .ph{display:flex;align-items:center;height:26px;cursor:move}#trPrev .grip{flex:1;height:4px;margin:0 30px 0 34px;border-radius:2px;background:#55524e}#trPX{min-height:24px!important;min-width:28px;padding:0;background:transparent;color:var(--mut);font-size:13px}
 #trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move}#trBoard .pc{cursor:move}
 @media (min-width:760px){#trBoard{width:240px}}
@@ -335,7 +336,7 @@ body.drilling #eng{visibility:hidden}
       <ul id="lines"></ul>
       <div id="treeOv" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
-        <div id="trView"><div id="trPrev" hidden><div class="ph"><span class="grip" aria-hidden="true"></span><button id="trPX" aria-label="Close">✕</button></div><div id="trBoard"></div></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div id="trView"><div id="trPrev" hidden><div class="ph"><span class="grip" aria-hidden="true"></span><button id="trPX" aria-label="Close">✕</button></div><div id="trBoard"></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trClr">Clear</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
@@ -4218,7 +4219,7 @@ function trDraw(){
   $('#trTip').textContent=TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
   trXf();if(TR.cur)trPrev(TR.cur);
 }
-function trShow(n){$('#trPrev').hidden=false;trPrev(n);}
+function trShow(n){$('#trPrev').hidden=false;trPrev(n);if(window.trBoardFit)trBoardFit();}
 function trPrev(n){TR.cur=n;const g=new Chess();let last=null;for(const m of n.mv)last=g.move(m);
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
@@ -4236,12 +4237,23 @@ function openTree(g){const ls=prune(groupsOf().get(g)||[]);if(!ls.length)return;
 function closeTree(){$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=closeTree;
 $('#trPX').onclick=e=>{e.stopPropagation();$('#trPrev').hidden=true;};
-{const pv=$('#trPrev');let st=null;
-  pv.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('button'))return;pv.setPointerCapture(e.pointerId);st={x:e.clientX,y:e.clientY,l:pv.offsetLeft,t:pv.offsetTop};});
-  pv.addEventListener('pointermove',e=>{if(!st)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
+{const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
+  const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-16,$('#trView').clientHeight-44));
+  const setW=w=>{w=Math.round(Math.max(100,Math.min(maxW(),w)));bd.style.width=w+'px';ls.set('ot.trBoardW',String(w));keepIn();};
+  const keepIn=()=>{const v=$('#trView');pv.style.left=Math.max(0,Math.min(v.clientWidth-pv.offsetWidth,pv.offsetLeft))+'px';pv.style.top=Math.max(0,Math.min(v.clientHeight-pv.offsetHeight,pv.offsetTop))+'px';};
+  {const w=+ls.get('ot.trBoardW');if(w>=100)bd.style.width=w+'px';}
+  window.trBoardFit=()=>{if(bd.offsetWidth>maxW())setW(maxW());};
+  const dist=()=>{const [a,b]=[...P.values()];return Math.hypot(a.x-b.x,a.y-b.y);};
+  pv.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target.closest('button'))return;pv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(e.target.closest('.rz')){rz={x:e.clientX,y:e.clientY,w:bd.offsetWidth};st=null;return;}
+    if(P.size===2){st=null;pz={d:dist(),w:bd.offsetWidth};}else{pz=null;st={x:e.clientX,y:e.clientY,l:pv.offsetLeft,t:pv.offsetTop};}});
+  pv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(rz){setW(rz.w+Math.max(e.clientX-rz.x,e.clientY-rz.y));return;}
+    if(pz&&P.size===2){setW(pz.w*dist()/pz.d);return;}
+    if(!st)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
     pv.style.left=Math.max(0,Math.min(mx,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(0,Math.min(my,st.t+e.clientY-st.y))+'px';});
-  const end=e=>{st=null;};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
-  pv.addEventListener('wheel',e=>e.stopPropagation());}
+  const end=e=>{P.delete(e.pointerId);rz=null;if(P.size<2)pz=null;st=null;};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
+  pv.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();setW(bd.offsetWidth*Math.exp(-e.deltaY*.0015));},{passive:false});}
 $('#trClr').onclick=()=>{TR.on.clear();trDraw();};
 $('#trGo').onclick=()=>{const ids=[...trPicked()];if(!ids.length)return;closeTree();startRound(ids,'all');};
 const trZoom=(f,cx,cy)=>{const ns=Math.max(.2,Math.min(3,TR.s*f));f=ns/TR.s;TR.x=cx-(cx-TR.x)*f;TR.y=cy-(cy-TR.y)*f;TR.s=ns;trXf();};
