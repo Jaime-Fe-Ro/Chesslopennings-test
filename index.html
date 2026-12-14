@@ -3727,7 +3727,7 @@ class Chess {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key=f=>f.split(' ').slice(0,3).join(' ')+' -';
-const fmt=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
+const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 const CACHE='ot.lines.v1';
 
 let book=null,names={};
@@ -4096,32 +4096,35 @@ const BOOKNOTE='Source: built-in book, 16M Lichess games rated 1600+ plus 2.2M m
 function renderExplorer(){
   const fen=cur().fen(),r=bookRows(fen);
   if(r===null){$('#ex tbody').innerHTML='';drawArrows([]);return;}
-  if(!liAll()){if(!LI.tok){drawRows([],'');if(exOpen)$('#exSrc').innerHTML=`<b>${esc(ELONOTE)}</b> <button id="exConn" class="sm">Connect Lichess</button>`;return;}const c=LI.cache.get(liKey()+'|'+key(fen));if(c){drawRows(c,liveNote());return;}drawRows([],'');if(exOpen)$('#exSrc').textContent='Loading from Lichess…';liveFetch(fen);return;}
-  if(!r.length&&LI.tok&&ply>0){const c=LI.cache.get(liKey()+'|'+key(fen));if(c){drawRows(c,liveNote());return;}drawRows([],'');if(exOpen)$('#exSrc').textContent='Loading from Lichess…';liveFetch(fen);return;}
+  if(!liAll()){if(!LI.tok){drawRows([],'');if(exOpen)$('#exSrc').innerHTML=`<b>${esc(ELONOTE)}</b> <button id="exConn" class="sm">Connect Lichess</button>`;return;}}
+  /* Connected to Lichess: live numbers everywhere (the book shows meanwhile, and stays if Lichess can't be reached). */
+  if(LI.tok){const c=LI.cache.get(liKey()+'|'+key(fen));if(c){drawRows(c,liveNote());return;}
+    if(liAll()&&r.length)drawRows(r,BOOKNOTE);else{drawRows([],'');if(exOpen)$('#exSrc').textContent='Loading from Lichess…';}liveFetch(fen);return;}
   drawRows(r,BOOKNOTE);
 }
-/* ---------- live Lichess explorer (after the built-in book ends) ---------- */
+/* ---------- live Lichess explorer (used whenever Lichess is connected) ---------- */
 const LIVENOTE='Source: Lichess, all rated games, live.';
 const liveNote=()=>liAll()?LIVENOTE:`Source: Lichess, rated games, Elo ${eloAll()?'all':$('#eloSum').textContent}, ${spdAll()?'all modes':spdB.map(x=>SPD_N[x]).join(', ')}, live.`;
 const ELONOTE='Elo/game mode filter is on, but Lichess isn\'t connected, so there is no filtered data. Connect Lichess, or set both filters back to All.';
 $('#exSrc').addEventListener('click',e=>{if(!e.target.closest('#exConn'))return;e.stopPropagation();const gb=$('#gear');if($('#gearMenu').hidden)gb.click();$('#liAsk').hidden=false;});
 const LI_ID='chesslopennings',LI_RED=location.origin+location.pathname;
+function liBack(fen){if(!liAll())return false;const b=bookRows(fen);if(!b||!b.length)return false;if(!drill)drawRows(b,BOOKNOTE);return true;}
 function liveFetch(fen){
   clearTimeout(LI.t);
   LI.t=setTimeout(async()=>{
-    if(Date.now()<LI.until){if(exOpen&&cur().fen()===fen)$('#exSrc').textContent='Lichess says slow down. Try again in a minute.';return;}
+    if(Date.now()<LI.until){if(cur().fen()===fen&&!liBack(fen)&&exOpen)$('#exSrc').textContent='Lichess says slow down. Try again in a minute.';return;}
     if(LI.ctl)LI.ctl.abort();const ctl=LI.ctl=new AbortController();
     try{
       const u='https://explorer.lichess.ovh/lichess?variant=standard&speeds='+spdB.join(',')+'&ratings='+eloB.join(',')+'&moves=30&topGames=0&recentGames=0&fen='+encodeURIComponent(fen);
       const res=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok},signal:ctl.signal});
       if(res.status===401){liSet(null);if(cur().fen()===fen)renderExplorer();boardNote('Lichess sign-in expired.<br><small>Connect again in ⚙</small>');return;}
-      if(res.status===429){LI.until=Date.now()+60000;if(exOpen&&cur().fen()===fen)$('#exSrc').textContent='Lichess says slow down. Try again in a minute.';return;}
+      if(res.status===429){LI.until=Date.now()+60000;if(cur().fen()===fen&&!liBack(fen)&&exOpen)$('#exSrc').textContent='Lichess says slow down. Try again in a minute.';return;}
       if(!res.ok)throw 0;
       const j=await res.json();
       const rows=(j.moves||[]).map(m=>[m.san,m.white+m.draws+m.black,m.white,m.draws,m.black]).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]);
       LI.cache.set(liKey()+'|'+key(fen),rows);if(LI.cache.size>400)LI.cache.delete(LI.cache.keys().next().value);
       if(cur().fen()===fen&&!drill)drawRows(rows,liveNote());
-    }catch(e){if(e&&e.name==='AbortError')return;if(exOpen&&cur().fen()===fen)$('#exSrc').textContent='Could not reach Lichess.';}
+    }catch(e){if(e&&e.name==='AbortError')return;if(cur().fen()===fen&&!liBack(fen)&&exOpen)$('#exSrc').textContent='Could not reach Lichess.';}
   },250);
 }
 function liSet(t){LI.tok=t||null;try{t?localStorage.setItem('ot.liTok',t):localStorage.removeItem('ot.liTok')}catch(e){}liLbl();}
