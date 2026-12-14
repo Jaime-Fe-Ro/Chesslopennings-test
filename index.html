@@ -39,7 +39,7 @@ h1 svg{flex:none}
 .seg{display:flex;background:#1f1e1c;border-radius:8px;padding:3px;gap:3px}
 .seg button{background:transparent;min-height:34px}
 .seg button[aria-pressed=true]{background:#4a4845}
-.wrap{max-width:1180px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 58px),calc(100dvh - 58px))) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;column-gap:24px;row-gap:12px;align-items:start}
+.wrap{max-width:1180px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;display:grid;grid-template-columns:minmax(0,min(720px,calc(100vh - 88px),calc(100dvh - 88px))) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);height:100vh;height:100dvh;column-gap:24px;row-gap:12px;align-items:start}
 .left{grid-column:1;grid-row:1/4}
 #bBack,#bFwd{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:none}
 #nav{grid-column:2;grid-row:2;margin:0;align-self:start}
@@ -225,7 +225,7 @@ button.ic{background:transparent;min-height:32px;padding:0 6px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.tog svg{transition:none}}
 body.drilling #drill{display:block}
 kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px}
-@media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
+@media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}.cap{display:none!important}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
 
 /* phone landscape: page and board static, only the right column scrolls */
 @media(max-height:500px) and (orientation:landscape){
@@ -257,6 +257,8 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 
 /* engine panel */
 #eng{margin:0 0 8px}
+.cap{display:flex;align-items:center;gap:5px;height:15px;margin:2px 0;overflow:hidden;font-size:11px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-5px}
+.cap .g{display:flex}.cap .g i{width:15px;height:15px;background-size:contain;background-repeat:no-repeat;margin-right:-8px}.cap .g i:last-child{margin-right:0}.cap i[class^="b"]{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 #eng[hidden]{display:none}
 body.drilling #eng{visibility:hidden}
 .ebar{position:relative;height:18px;border-radius:4px;background:#403d39;overflow:hidden;margin-bottom:4px}
@@ -308,7 +310,7 @@ body.drilling #eng{visibility:hidden}
   <div class="left">
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
     <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
-    <div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg><div id="bnote" aria-live="polite"></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div>
+    <div class="cap" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg><div id="bnote" aria-live="polite"></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="cap" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
@@ -3790,7 +3792,13 @@ function firePre(d){
   play((ms.find(m=>m.promotion==='q')||ms[0]).san);
   if(drill!==d||d.status!=='ok'||d.done){premoves=[];renderBoard();}
 }
-function renderBoard(){
+/* Captured pieces: above the board what the opponent took, below what you took, plus the material lead. */
+function renderCaps(){const b=cur().board(),N={p:8,n:2,b:2,r:2,q:1},V={p:1,n:3,b:3,r:5,q:9},c={w:{},b:{}},m={w:0,b:0};
+  for(const r of b)for(const x of r)if(x&&x.type!=='k'){c[x.color][x.type]=(c[x.color][x.type]||0)+1;m[x.color]+=V[x.type];}
+  const lost=col=>{let h='';for(const t of 'pnbrq'){const k=Math.max(0,N[t]-(c[col][t]||0));if(k)h+='<span class="g">'+`<i class="${col}${t.toUpperCase()}"></i>`.repeat(k)+'</span>';}return h;};
+  const opp=orient==='w'?'b':'w',d=m[orient]-m[opp];
+  $('#capT').innerHTML=lost(orient)+(d<0?`<b>+${-d}</b>`:'');$('#capB').innerHTML=lost(opp)+(d>0?`<b>+${d}</b>`:'');}
+function renderBoard(){renderCaps();
   const g=cur(),b=g.board(),last=ply?games().hist[ply-1]:null;
   const targets=new Map();
   if(sel) for(const m of g.moves({square:sel,verbose:true})) targets.set(m.to,m);
@@ -4860,7 +4868,7 @@ $('#elines').addEventListener('click',e=>{const b=e.target.closest('.eln');if(!b
 const PORTRAIT=matchMedia('(max-width:900px) and (orientation:portrait),(max-width:560px)');
 function placeBlocks(){
   const sc=$('.side-col'),eng=$('#eng'),acts=$('#acts'),mv=$('#movesSec'),dr=$('#drill');
-  if(PORTRAIT.matches){$('.left').insertBefore(eng,$('.bw'));dr.after(acts);sc.appendChild(mv);}
+  if(PORTRAIT.matches){$('.left').insertBefore(eng,$('#capT'));dr.after(acts);sc.appendChild(mv);}
   else{$('#op2').after(eng);dr.after(mv);mv.querySelector('.hd').appendChild(acts);$('#exSec').before(mv);}
 }
 PORTRAIT.addEventListener?PORTRAIT.addEventListener('change',placeBlocks):PORTRAIT.addListener(placeBlocks);
