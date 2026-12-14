@@ -89,7 +89,7 @@ section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 section:first-child,#drill+section{border-top:0;padding-top:0;margin-top:0}
 body.drilling #drill+section{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
-#moves[hidden]{display:none!important}
+#moves[hidden]{display:none!important}#movesOne .i2,#movesOne[aria-pressed=true] .i1{display:none}#movesOne[aria-pressed=true] .i2{display:inline}#movesTog[aria-expanded=false]~#movesOne{display:none}#moves.one{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;scrollbar-width:none;white-space:nowrap}#moves.one::-webkit-scrollbar{display:none}#moves.one>*{flex:none}
 #moves{display:flex;flex-wrap:wrap;gap:2px 4px;min-height:28px;font-size:15px}
 #moves .n{color:var(--mut);padding:3px 0 3px 4px}
 #moves button{min-height:30px;padding:0 6px;background:transparent;border-radius:4px;font-weight:700}
@@ -234,7 +234,7 @@ html,body{overflow:hidden;height:100%}
 .wrap{--m:clamp(4px,1.6dvh,7px);height:100dvh;max-width:none;padding:max(var(--m),env(safe-area-inset-top)) max(var(--m),env(safe-area-inset-right)) max(var(--m),env(safe-area-inset-bottom)) max(var(--m),env(safe-area-inset-left));grid-template-columns:minmax(0,calc(100dvh - 2 * var(--m))) minmax(0,1fr);column-gap:var(--m);row-gap:var(--m)}
 .board{border-radius:4px}
 .side-col{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:clamp(6px,2dvh,10px) clamp(8px,1.6vw,12px);margin-top:0;font-size:clamp(12px,3.6dvh,14px)}
-.side-col section,.side-col #eng{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
+.side-col section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
 body.drilling #drill+section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
 .op2{margin-bottom:clamp(2px,1dvh,6px);font-size:clamp(12px,3.8dvh,14px)}
 .hd{margin-bottom:clamp(2px,1dvh,6px)}.hd h2{font-size:clamp(12px,3.6dvh,14px)}
@@ -274,9 +274,9 @@ body.drilling #eng{visibility:hidden}
 .eln .pv i{font-style:normal;color:var(--mut);font-weight:500}
 .elines .wait{font-size:12px;color:var(--mut);min-height:26px;display:flex;align-items:center}
 #elines>.eln,#elines>.wait{height:32px;min-height:32px;max-height:32px;box-sizing:border-box}
-.side-col #eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}#drill+#eng,#drill+#eng[hidden]+section{border-top:0;padding-top:0;margin-top:0}body.drilling #drill+#eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.erow{display:flex;align-items:center;gap:6px;margin-bottom:4px}.erow .ebar{flex:1;margin-bottom:0}.engX{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;background:transparent;color:var(--mut);opacity:.55;border-radius:6px}.engX:hover{opacity:1;background:#3c3a37}body.engoff #eng{display:none!important}.engBack{display:none;width:100%;margin-top:14px;min-height:34px;background:transparent;border:1px dashed #55524e;border-radius:8px;color:var(--mut);font-size:13px;font-weight:600}.engBack:hover{color:var(--ink);background:transparent}body.engoff .engBack{display:block}#topCol{display:none}#nav .grip{display:none}@media(max-width:900px) and (orientation:portrait),(max-width:560px){#topCol{display:block}#topCol.none{height:clamp(4px,3dvh,26px)}#topCol:has(section){background:var(--panel);border-radius:8px;padding:12px 16px;margin-bottom:10px}#topCol>:first-child{border-top:0!important;padding-top:0!important;margin-top:0!important}#topCol>#eng{margin:0 0 8px}#topCol:has(section)>#eng{margin:0}#nav .grip{display:inline-flex;flex:none!important;width:26px!important;min-width:0!important;padding:0!important;align-self:center}.side-col #eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.side-col #eng{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.engX{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;background:transparent;color:var(--mut);opacity:.55;border-radius:6px}.engX:hover{opacity:1;background:#3c3a37}#topCol{display:none}@media(max-width:900px) and (orientation:portrait),(max-width:560px){#topCol{display:block}#topCol.none{display:none}#topCol:has(section){background:var(--panel);border-radius:8px;padding:12px 16px;margin-bottom:10px}#topCol>:first-child{border-top:0!important;padding-top:0!important;margin-top:0!important}}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .acts{display:flex;gap:8px;margin-left:auto}
-.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap>#acts #drillPop{top:auto;bottom:calc(100% + 6px)}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}#topCol>#eng:not(:first-child){border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
+.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap>#acts #drillPop{top:auto;bottom:calc(100% + 6px)}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}
 .hd #bSave{margin-left:0}
 #iosHint{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#f0f0f0;color:#262421;border-radius:10px;padding:8px 8px 8px 12px;font-size:13px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.45);width:max-content;max-width:calc(100vw - 20px)}
 #iosHint[hidden]{display:none}#iosHint svg{vertical-align:-3px}#iosHint button{background:transparent;color:#262421;min-height:28px;padding:0 6px;font-size:15px}
@@ -310,7 +310,7 @@ body.drilling #eng{visibility:hidden}
   <div class="left">
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
     <div id="topCol"></div>
-    <div id="eng" hidden><div class="erow"><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><button id="engX" class="engX" aria-label="Hide engine" title="Hide engine"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="elines" id="elines"></div></div>
+    <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
     <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg><div id="bnote" aria-live="polite"></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
@@ -322,7 +322,7 @@ body.drilling #eng{visibility:hidden}
       <button id="bFs" aria-label="Full screen" title="Full screen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsP" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button id="bInst" aria-label="Install app" title="Install app" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
       <span class="sp"></span>
-      <button id="bReset" title="Clear the board and start over">New</button><button class="grip" id="bGrip" aria-label="Drag to move the board" title="Drag to move the board"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
+      <button id="bReset" title="Clear the board and start over">New</button>
     </div>
   <div class="side-col">
     <div id="op2" class="op2"></div>
@@ -339,7 +339,7 @@ body.drilling #eng{visibility:hidden}
       </div>
     </section>
     <section id="movesSec">
-      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><button id="bFind" class="sm" title="Show this position in the tree diagram">On tree</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><button id="bFind" class="sm" title="Show this position in the tree diagram">On tree</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div><button id="movesOne" class="engX" aria-pressed="false" title="Moves on one line" aria-label="Moves on one line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i1" d="M8 3l4 4 4-4M8 21l4-4 4 4M4 12h16"/><path class="i2" d="M8 7l4-4 4 4M8 17l4 4 4-4M4 12h16"/></svg></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
@@ -363,7 +363,6 @@ body.drilling #eng{visibility:hidden}
       </div>
       
     </section>
-    <button id="engBack" class="engBack">+ Engine evaluation &amp; lines</button>
   </div>
 </div>
 <div id="ghost"></div>
@@ -3976,6 +3975,7 @@ function renderMoves(){
   }
   el.innerHTML=h;
   const on=el.querySelector('.on');el.scrollTop=on?Math.max(0,on.offsetTop-el.offsetTop-el.clientHeight+on.offsetHeight+2):0;
+  if(el.classList.contains('one'))el.scrollLeft=on?Math.max(0,on.offsetLeft-el.offsetLeft-el.clientWidth/2+on.offsetWidth/2):0;
 }
 function openingName(){
   const gs=games().games;
@@ -3997,7 +3997,7 @@ const LANG=ls.get('ot.lang')==='es'?'es':'en';
 const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
-'Off':'No','Engine':'Motor','Popular':'Populares','Mixed':'Mixto','My move':'Mi jugada','Their move':'Su jugada','Popular moves Elo':'Elo de movimientos populares','under':'en','Me':'Yo','Them':'Rival','You':'Tú','Opponent':'Rival','What is this?':'¿Qué es esto?','Which players the popular moves come from:':'De qué jugadores salen los movimientos populares:','on your turn,':'en tu turno,','on theirs. Used for the Popular moves list under the board and for Popular arrows.':'en el suyo. Se usa en la lista de Movimientos populares bajo el tablero y en las flechas Populares.','Popular moves come from players in this rating range.':'Los movimientos populares salen de jugadores en este rango de Elo.',': your moves.':': tus jugadas.',': their moves. Applies to the popular moves list and Popular arrows.':': sus jugadas. Se aplica a la lista de movimientos populares y a las flechas Populares.','Popular moves game mode':'Modo de juego de movimientos populares','Classical':'Clásica','Correspondence':'Correspondencia',"Elo/game mode filter is on, but Lichess isn't connected, so there is no filtered data. Connect Lichess, or set both filters back to All.":'El filtro de Elo/modo de juego está activo, pero Lichess no está conectado, así que no hay datos filtrados. Conecta Lichess o vuelve a poner ambos filtros en Todas.','+ Engine evaluation & lines':'+ Evaluación y líneas del motor','Hide engine':'Ocultar motor','Engine hidden':'Motor oculto','Bring it back at the bottom of the panel':'Vuelve a mostrarlo al final del panel','Drag to reorder':'Arrastra para reordenar','Drag to move the board':'Arrastra para mover el tablero','Engine for me, popular for them':'Motor para mí, populares para el rival','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
+'Off':'No','Engine':'Motor','Popular':'Populares','Mixed':'Mixto','My move':'Mi jugada','Their move':'Su jugada','Popular moves Elo':'Elo de movimientos populares','under':'en','Me':'Yo','Them':'Rival','You':'Tú','Opponent':'Rival','What is this?':'¿Qué es esto?','Which players the popular moves come from:':'De qué jugadores salen los movimientos populares:','on your turn,':'en tu turno,','on theirs. Used for the Popular moves list under the board and for Popular arrows.':'en el suyo. Se usa en la lista de Movimientos populares bajo el tablero y en las flechas Populares.','Popular moves come from players in this rating range.':'Los movimientos populares salen de jugadores en este rango de Elo.',': your moves.':': tus jugadas.',': their moves. Applies to the popular moves list and Popular arrows.':': sus jugadas. Se aplica a la lista de movimientos populares y a las flechas Populares.','Popular moves game mode':'Modo de juego de movimientos populares','Classical':'Clásica','Correspondence':'Correspondencia',"Elo/game mode filter is on, but Lichess isn't connected, so there is no filtered data. Connect Lichess, or set both filters back to All.":'El filtro de Elo/modo de juego está activo, pero Lichess no está conectado, así que no hay datos filtrados. Conecta Lichess o vuelve a poner ambos filtros en Todas.','Moves on one line':'Jugadas en una línea','Show all moves':'Mostrar todas las jugadas','Drag to reorder':'Arrastra para reordenar','Engine for me, popular for them':'Motor para mí, populares para el rival','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
 'Drill':'Entrenar','New version ready':'Nueva versión lista','Refresh':'Actualizar','Delete':'Borrar','Analyse':'Analizar','Analysing':'Analizando','Resume drill':'Seguir entrenando','Pause the drill and play any move with the engine on':'Pausa el entrenamiento y juega cualquier jugada con el motor','Open on board':'Abrir en el tablero','Delete all lines of this opening':'Borrar todas las líneas de esta apertura','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Limpiar','Deselect':'Desmarcar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','On tree':'En árbol','Show this position in the tree diagram':'Ver esta posición en el árbol','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
@@ -4222,6 +4222,9 @@ $('#linesTog').onclick=()=>setLinesOpen(!linesOpen);
 let movesOpen=(()=>{try{return localStorage.getItem('ot.movesOpen')!=='0'}catch(e){return true}})();
 function setMovesOpen(v){movesOpen=v;$('#moves').hidden=!v;$('#movesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.movesOpen',v?'1':'0')}catch(e){}}
 $('#movesTog').onclick=()=>setMovesOpen(!movesOpen);setMovesOpen(movesOpen);
+/* One-line move list (separate from hiding the moves): scrolls sideways, keeps the current move in view. */
+function setMovesOne(v){$('#moves').classList.toggle('one',v);$('#movesOne').setAttribute('aria-pressed',v);const t=v?'Show all moves':'Moves on one line';$('#movesOne').title=t;$('#movesOne').setAttribute('aria-label',t);ls.set('ot.movesOne',v?'1':'0');renderMoves();}
+$('#movesOne').onclick=e=>{e.stopPropagation();setMovesOne(!$('#moves').classList.contains('one'));};
 setLinesOpen(linesOpen);
 function saveGroups(){try{localStorage.setItem('ot.groups',JSON.stringify([...openGroups]));}catch(e){}}
 function groupsOf(){
@@ -4679,7 +4682,7 @@ function drillStep(){
     setTimeout(()=>{if(drill!==d)return;const c2=cands(),l=c2.includes(d.target)&&d.target.moves.length>ply?d.target:pick(c2.filter(x=>x.moves.length>ply));line.push(l.moves[ply]);ply++;d.busy=false;render();drillStep();firePre(d);},450);
   }else render();
 }
-function boardNote(html){const n=$('#bnote');n.innerHTML=html;n.classList.remove('on');void n.offsetWidth;n.classList.add('on');clearTimeout(n.t);n.t=setTimeout(()=>n.classList.remove('on'),1450);}
+function boardNote(html,ms){const n=$('#bnote');n.innerHTML=html;n.classList.remove('on');n.style.animationDuration=ms?ms/1000+'s':'';void n.offsetWidth;n.classList.add('on');clearTimeout(n.t);n.t=setTimeout(()=>n.classList.remove('on'),(ms||1400)+50);}
 function drillUser(san){
   const d=drill,c=cands();
   if(c.some(l=>l.moves[ply]===san)){if(!(c.includes(d.target)&&d.target.moves[ply]===san)){const ok=c.filter(l=>l.moves[ply]===san);d.target=round.order.map(id=>ok.find(l=>l.id===id)).find(Boolean)||ok[0];}line.push(san);ply++;d.status='ok';d.hint=null;d.pieceSq=null;drillStep();return;}
@@ -4872,15 +4875,16 @@ $('#elines').addEventListener('click',e=>{const b=e.target.closest('.eln');if(!b
 const PORTRAIT=matchMedia('(max-width:900px) and (orientation:portrait),(max-width:560px)'),LAND=matchMedia('(max-height:500px) and (orientation:landscape)');
 function placeBlocks(){
   const acts=$('#acts'),mv=$('#movesSec'),dr=$('#drill');
-  if(PORTRAIT.matches){dr.after(acts);}
-  else if(LAND.matches){mv.querySelector('.hd').insertBefore(acts,mv.querySelector('.hd .grip'));}
-  else $('#nav').after(acts);/* PC: the main actions get their own row under the board controls */
+  const eng=$('#eng');
+  if(PORTRAIT.matches){dr.after(acts);$('#topCol').after(eng);}
+  else{$('#op2').after(eng);if(LAND.matches){mv.querySelector('.hd').insertBefore(acts,mv.querySelector('.hd .grip'));}
+    else $('#nav').after(acts);}/* PC: the main actions get their own row under the board controls */
   blkApply();
 }
 /* Reorderable blocks: drag a ≡ grip. Phone portrait also orders the board itself (blocks above it go in #topCol).
    Each layout keeps its own order. */
 const blkKey=()=>'ot.order.'+(PORTRAIT.matches?'p':'d');
-const blkIds=()=>PORTRAIT.matches?['eng','board','exSec','linesSec','movesSec']:['eng','movesSec','exSec','linesSec'];
+const blkIds=()=>PORTRAIT.matches?['board','exSec','linesSec','movesSec']:['movesSec','exSec','linesSec'];
 function blkOrder(){const d=blkIds(),v=[];for(const x of (ls.get(blkKey())||'').split(','))if(d.includes(x)&&!v.includes(x))v.push(x);
   d.forEach((x,k)=>{if(!v.includes(x))v.splice(Math.min(k,v.length),0,x);});return v;}
 const blkBoardEls=()=>{const t=$('#topCol'),a=[];for(let e=t.nextElementSibling;e;e=e.nextElementSibling)a.push(e);a.push($('#nav'));return a;};
@@ -4890,11 +4894,6 @@ function blkApply(){const o=blkOrder(),tc=$('#topCol');
   else $('#drill').after(...o.map(id=>document.getElementById(id)));
   blkGap();}
 function blkGap(){const tc=$('#topCol');tc.classList.toggle('none',![...tc.children].some(e=>e.offsetParent!==null));}
-/* Engine block can be hidden (✕) and brought back from the button at the bottom of the panel. */
-function engShow(v){document.body.classList.toggle('engoff',!v);ls.set('ot.engOff',v?'0':'1');blkGap();}
-document.body.classList.toggle('engoff',ls.get('ot.engOff')==='1');
-$('#engX').onclick=e=>{e.stopPropagation();engShow(false);boardNote('Engine hidden<br><small>Bring it back at the bottom of the panel</small>');};
-$('#engBack').onclick=()=>{engShow(true);const e=$('#eng');setTimeout(()=>{try{e.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(err){}},30);};
 {let D=null;const sc=$('.side-col');
   const scroller=()=>!PORTRAIT.matches&&sc.scrollHeight>sc.clientHeight+2?sc:null;
   const scrollTop=()=>{const s=scroller();return s?s.scrollTop:window.scrollY;};
@@ -4909,7 +4908,7 @@ $('#engBack').onclick=()=>{engShow(true);const e=$('#eng');setTimeout(()=>{try{e
     if(D.y<r.top+E)v=-Math.ceil((r.top+E-D.y)/5);else if(D.y>r.bottom-E)v=Math.ceil((D.y-r.bottom+E)/5);
     if(v){if(s)s.scrollTop+=v;else window.scrollBy(0,v);layout();}D.raf=requestAnimationFrame(tick);};
   document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||D||e.button>0)return;
-    const id=g.id==='bGrip'?'board':(g.closest('#eng,#movesSec,#exSec,#linesSec')||{}).id;if(!id||!blkIds().includes(id))return;
+    const id=(g.closest('#movesSec,#exSec,#linesSec')||{}).id;if(!id||!blkIds().includes(id))return;
     const it=blkOrder().map(x=>({id:x,els:blkEls(x)})).filter(x=>x.els[0]&&x.els[0].offsetParent!==null&&getComputedStyle(x.els[0]).display!=='none');
     const i=it.findIndex(x=>x.id===id);if(i<0||it.length<2)return;e.preventDefault();
     const bx=it.map(x=>box(x.els)),t=bx.map(b=>b[0]),h=bx.map(b=>b[1]);
@@ -4924,7 +4923,7 @@ $('#engBack').onclick=()=>{engShow(true);const e=$('#eng');setTimeout(()=>{try{e
     const vis=d.ord.map(k=>d.it[k].id),full=blkOrder(),nw=[];let v=0;for(const id of full)nw.push(vis.includes(id)?vis[v++]:id);
     ls.set(blkKey(),nw.join(','));blkApply();
     all.forEach((x,k)=>{const dy=before[k]-x.getBoundingClientRect().top;x.style.transform=dy?`translateY(${dy}px)`:'';});
-    drg.forEach(x=>{x.classList.remove('blk-drag');x.classList.add('blk-drop');x.style.boxShadow=x.matches('section,#eng')?'0 10px 28px rgba(0,0,0,.45)':'';});void document.body.offsetHeight;
+    drg.forEach(x=>{x.classList.remove('blk-drag');x.classList.add('blk-drop');x.style.boxShadow=x.matches('section')?'0 10px 28px rgba(0,0,0,.45)':'';});void document.body.offsetHeight;
     all.forEach(x=>{x.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s';x.style.transform='';});drg.forEach(x=>{if(x.style.boxShadow)x.style.boxShadow='0 0 0 rgba(0,0,0,0)';});
     setTimeout(()=>{all.forEach(x=>{x.style.transition='';});drg.forEach(x=>{x.style.boxShadow='';x.classList.remove('blk-drop');});},280);};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
@@ -4933,7 +4932,7 @@ placeBlocks();
 
 {const [k,d]=dedupe(loadCache());lines=k;if(d.length)saveCache();}
 try{const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');if(p&&Array.isArray(p.line)){const g=new Chess();for(const m of p.line)g.move(m);line=p.line.slice();ply=Math.max(0,Math.min(line.length,p.ply|0));if(p.orient==='b')orient='b';}}catch(e){line=[];ply=0;}
-render();renderLines();
+render();renderLines();setMovesOne(ls.get('ot.movesOne')==='1');
 engInit();
 {const gm=$('#gearMenu'),gb=$('#gear'),put=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
  const close=()=>{gm.hidden=true;gb.setAttribute('aria-expanded','false');};
