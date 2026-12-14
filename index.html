@@ -234,7 +234,7 @@ html,body{overflow:hidden;height:100%}
 .wrap{--m:clamp(4px,1.6dvh,7px);height:100dvh;max-width:none;padding:max(var(--m),env(safe-area-inset-top)) max(var(--m),env(safe-area-inset-right)) max(var(--m),env(safe-area-inset-bottom)) max(var(--m),env(safe-area-inset-left));grid-template-columns:minmax(0,calc(100dvh - 2 * var(--m))) minmax(0,1fr);column-gap:var(--m);row-gap:var(--m)}
 .board{border-radius:4px}
 .side-col{position:relative;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:clamp(6px,2dvh,10px) clamp(8px,1.6vw,12px);margin-top:0;font-size:clamp(12px,3.6dvh,14px)}
-.side-col section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
+.side-col section,.side-col #eng{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
 body.drilling #drill+section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(5px,1.8dvh,8px)}
 .op2{margin-bottom:clamp(2px,1dvh,6px);font-size:clamp(12px,3.8dvh,14px)}
 .hd{margin-bottom:clamp(2px,1dvh,6px)}.hd h2{font-size:clamp(12px,3.6dvh,14px)}
@@ -274,7 +274,7 @@ body.drilling #eng{visibility:hidden}
 .eln .pv i{font-style:normal;color:var(--mut);font-weight:500}
 .elines .wait{font-size:12px;color:var(--mut);min-height:26px;display:flex;align-items:center}
 #elines>.eln,#elines>.wait{height:32px;min-height:32px;max-height:32px;box-sizing:border-box}
-.side-col #eng{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.side-col #eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}#drill+#eng,#drill+#eng[hidden]+section{border-top:0;padding-top:0;margin-top:0}body.drilling #drill+#eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.erow{display:flex;align-items:center;gap:6px;margin-bottom:4px}.erow .ebar{flex:1;margin-bottom:0}.left #eng .grip{display:none}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .acts{display:flex;gap:8px;margin-left:auto}
 .side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}
 .hd #bSave{margin-left:0}
@@ -309,7 +309,7 @@ body.drilling #eng{visibility:hidden}
 <div class="wrap">
   <div class="left">
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
-    <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
+    <div id="eng" hidden><div class="erow"><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div><div class="elines" id="elines"></div></div>
     <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg><div id="bnote" aria-live="polite"></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
@@ -338,17 +338,17 @@ body.drilling #eng{visibility:hidden}
       </div>
     </section>
     <section id="movesSec">
-      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><button id="bFind" class="sm" title="Show this position in the tree diagram">On tree</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div></div>
+      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm">Save line</button><button id="bFind" class="sm" title="Show this position in the tree diagram">On tree</button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false">Drill</button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
     <section id="exSec">
-      <div class="hd"><button id="exTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2 id="exHead">Popular moves</h2></button></div>
+      <div class="hd"><button id="exTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2 id="exHead">Popular moves</h2></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <table id="ex"><tbody></tbody></table>
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section id="linesSec">
-      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button></div>
+      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
@@ -4871,8 +4871,44 @@ const PORTRAIT=matchMedia('(max-width:900px) and (orientation:portrait),(max-wid
 function placeBlocks(){
   const sc=$('.side-col'),eng=$('#eng'),acts=$('#acts'),mv=$('#movesSec'),dr=$('#drill');
   if(PORTRAIT.matches){$('.left').insertBefore(eng,$('#capT'));dr.after(acts);sc.appendChild(mv);}
-  else{$('#op2').after(eng);dr.after(mv);mv.querySelector('.hd').appendChild(acts);$('#exSec').before(mv);}
+  else{dr.after(eng);eng.after(mv);mv.querySelector('.hd').insertBefore(acts,mv.querySelector('.hd .grip'));$('#exSec').before(mv);}
+  blkApply();
 }
+/* Reorderable panel blocks: drag the ≡ grip. Phone portrait (engine sits above the board) and wide layouts keep their own order. */
+const blkKey=()=>'ot.order.'+(PORTRAIT.matches?'p':'d');
+const blkIds=()=>PORTRAIT.matches?['exSec','linesSec','movesSec']:['eng','movesSec','exSec','linesSec'];
+function blkOrder(){const d=blkIds(),v=(ls.get(blkKey())||'').split(',').filter(x=>d.includes(x));return v.length===d.length&&new Set(v).size===d.length?v:d;}
+function blkApply(){const a=PORTRAIT.matches?$('#acts'):$('#drill');a.after(...blkOrder().map(id=>document.getElementById(id)));}
+{let D=null;const sc=$('.side-col');
+  const scroller=()=>sc.scrollHeight>sc.clientHeight+2&&getComputedStyle(sc).overflowY!=='visible'?sc:null;
+  const scrollTop=()=>{const s=scroller();return s?s.scrollTop:window.scrollY;};
+  const layout=()=>{const dy=D.y-D.y0+scrollTop()-D.s0,c=D.t[D.i]+D.h[D.i]/2+dy;
+    const rest=D.els.map((e,k)=>k).filter(k=>k!==D.i);let at=rest.filter(k=>D.t[k]+D.h[k]/2<c).length;
+    const ord=rest.slice();ord.splice(at,0,D.i);D.ord=ord;let y=D.t[0];
+    ord.forEach(k=>{if(k!==D.i)D.els[k].style.transform=`translateY(${y-D.t[k]}px)`;y+=D.st[k];});
+    D.els[D.i].style.transform=`translateY(${dy}px) scale(1.015)`;};
+  const tick=()=>{if(!D)return;const s=scroller(),r=s?s.getBoundingClientRect():{top:0,bottom:innerHeight},E=50;let v=0;
+    if(D.y<r.top+E)v=-Math.ceil((r.top+E-D.y)/5);else if(D.y>r.bottom-E)v=Math.ceil((D.y-r.bottom+E)/5);
+    if(v){if(s)s.scrollTop+=v;else window.scrollBy(0,v);layout();}D.raf=requestAnimationFrame(tick);};
+  document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||D||e.button>0)return;const el=g.closest('#eng,#movesSec,#exSec,#linesSec');if(!el||!sc.contains(el))return;
+    e.preventDefault();const els=blkOrder().map(id=>document.getElementById(id)).filter(x=>x.offsetParent!==null);if(els.length<2)return;
+    const t=els.map(x=>x.getBoundingClientRect().top),h=els.map(x=>x.getBoundingClientRect().height);
+    D={el,els,i:els.indexOf(el),t,h,st:els.map((x,k)=>k<els.length-1?t[k+1]-t[k]:h[k]+(els.length>1?(t[1]-t[0]-h[0]):0)),y0:e.clientY,y:e.clientY,s0:scrollTop(),id:e.pointerId,ord:null};
+    try{g.setPointerCapture(e.pointerId);}catch(err){}
+    els.forEach(x=>{if(x!==el)x.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';});
+    el.classList.add('blk-drag');document.body.classList.add('blk-dragging');layout();D.raf=requestAnimationFrame(tick);});
+  document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;e.preventDefault();D.y=e.clientY;layout();},{passive:false});
+  const end=e=>{if(!D||e.pointerId!==D.id)return;cancelAnimationFrame(D.raf);const d=D;D=null;document.body.classList.remove('blk-dragging');
+    const before=d.els.map(x=>x.getBoundingClientRect().top);
+    d.els.forEach(x=>{x.style.transition='none';x.style.transform='';});
+    const vis=d.ord.map(k=>d.els[k].id),all=blkOrder(),hid=all.filter(id=>!vis.includes(id));
+    const nw=[];let v=0;for(const id of all)nw.push(hid.includes(id)?id:vis[v++]);
+    ls.set(blkKey(),nw.join(','));blkApply();
+    d.els.forEach((x,k)=>{const dy=before[k]-x.getBoundingClientRect().top;x.style.transform=dy?`translateY(${dy}px)${x===d.el?' scale(1.015)':''}`:'';});
+    d.el.classList.remove('blk-drag');d.el.classList.add('blk-drop');d.el.style.boxShadow='0 10px 28px rgba(0,0,0,.45)';void sc.offsetHeight;
+    d.els.forEach(x=>{x.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s';x.style.transform='';});d.el.style.boxShadow='0 0 0 rgba(0,0,0,0)';
+    setTimeout(()=>{d.els.forEach(x=>{x.style.transition='';});d.el.style.boxShadow='';d.el.classList.remove('blk-drop');},280);};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
 PORTRAIT.addEventListener?PORTRAIT.addEventListener('change',placeBlocks):PORTRAIT.addListener(placeBlocks);
 placeBlocks();
 
