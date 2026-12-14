@@ -4369,7 +4369,7 @@ function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);i
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}${TR.sel===sq?' sel':''}" data-s="${sq}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
-  $('#trBoard').innerHTML=h;$('#trSave').hidden=!TR.ghost;$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
+  $('#trBoard').innerHTML=h;$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
   document.querySelectorAll('#trG .tn').forEach(e=>e.classList.toggle('cur',+e.dataset.n===n.id));}
 function trXf(){$('#trG').setAttribute('transform',`translate(${TR.x} ${TR.y}) scale(${TR.s})`);}
 function trFitIn(x0,y0,W,H,mid){const minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx,h=Math.max(...TR.all.map(n=>n.y+n.h));
@@ -4454,7 +4454,7 @@ $('#trSave').onclick=e=>{e.stopPropagation();if(pvArm!=='trSave'||!TR.ghost)retu
   const fam=family(l),inTree=side+'|'+fam===TR.g;
   boardNote(inTree?`Saved ✓<br><small>${esc(l.name)}</small>`:`Saved ✓<br><small>under ${esc(fam)}</small>`);
   if(inTree){trRebuild();const nn=trFind(moves);TR.cur=null;trDraw();if(nn)trPrev(nn,moves.length);}
-  else{TR.ghost=null;if(trRebuild()){TR.cur=null;trDraw();$('#trPrev').hidden=true;}}};
+  else{/* saved under another opening: keep this board open where it is */TR.ghost=moves;trRebuild();const nn=trFind(moves);TR.cur=null;trDraw();if(nn)trPrev(nn,moves.length);else $('#trPrev').hidden=true;}};
 $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$('#trPrev').hidden=true;TR.sel=null;if(TR.ghost&&prune(groupsOf().get(TR.g)||[]).length){TR.ghost=null;trRebuild();TR.cur=null;trDraw();}};
 {const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
   /* Largest board that still leaves room for the panel's own controls (step row, buttons) inside the view. */
