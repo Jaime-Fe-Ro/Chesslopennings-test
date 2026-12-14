@@ -4208,7 +4208,6 @@ function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');r
 function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(lines));}catch(e){}}
 const famCache=new Map();
 function family(l){
-  if(typeof l.fam==='string'&&l.fam)return l.fam;/* pinned when saved from a tree, so the line stays in that tree */
   const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))return famCache.get(k);
   let nm=null;try{const g=new Chess();for(const m of l.moves){g.move(m);const n=names[key(g.fen())];if(n)nm=n[1];}}catch(e){}
   const f=(nm||l.name).split(':')[0].trim();if(nm)famCache.set(k,f);return f;
@@ -4394,7 +4393,6 @@ $('#trSave').onclick=e=>{e.stopPropagation();if(pvArm!=='trSave'||!TR.ghost)retu
   if(lines.some(l=>l.side===side&&l.moves.join(' ')===moves.join(' ')))return;
   const base=nameFor(moves)||'Custom line';let name=base,k=2;while(lines.some(l=>l.name===name))name=`${base} (${k++})`;
   const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.slice(0,80),side,moves,created:Date.now()};
-  {const f=TR.g.slice(2);if(family(l)!==f&&prune(groupsOf().get(TR.g)||[]).some(x=>x.moves[0]===moves[0]))l.fam=f;}
   if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;
   lines.push(l);saveCache();renderLines();TR.ghost=null;
   const fam=family(l),inTree=side+'|'+fam===TR.g;
@@ -4534,9 +4532,7 @@ $('#bSave').onclick=saveLine;
 $('#bFind').onclick=()=>{const path=line.slice(0,ply);if(!path.length){boardNote('Play some moves first.');return;}
   const G=groupsOf(),has=(g,n)=>prune(G.get(g)||[]).some(l=>n.every((m,i)=>l.moves[i]===m));
   let g=[...G.keys()].find(k=>k[0]===orient&&has(k,path));
-  /* Not saved yet: branch it off the tree that shares the most moves with it (its own family breaks ties). */
-  if(!g){const f=orient+'|'+family({side:orient,moves:path,name:'Custom line'}),sh=k=>Math.max(0,...prune(G.get(k)||[]).map(l=>{let i=0;while(i<path.length&&l.moves[i]===path[i])i++;return i;}));
-    let bs=0;g=f;for(const k of G.keys())if(k[0]===orient){const v=sh(k);if(v>bs||(v===bs&&v&&k===f)){bs=v;g=k;}}}
+  if(!g){g=orient+'|'+family({side:orient,moves:path,name:'Custom line'});}
   openTree(g,has(g,path)?null:path);const n=trFind(path);if(!n)return;
   TR.home=n;$('#trPrev').hidden=false;if(window.trBoardMini)trBoardMini();trPrev(n,path.length);trSee(n,true);};
 /* mistakes: key = side + moves, value = list of plies missed */
