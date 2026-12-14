@@ -4259,7 +4259,7 @@ const TR={g:null,root:null,on:new Set(),s:1,x:0,y:0};
 /* The tree's lines plus, when you are trying moves on the preview board, a provisional "ghost" line. */
 const GH='__ghost';
 function trLines(){const ls=prune(groupsOf().get(TR.g)||[]);return TR.ghost?ls.concat([{id:GH,moves:TR.ghost,side:TR.g[0]}]):ls;}
-function trRebuild(){TR.root=trBuild(trLines());TR.all=trLayout(TR.root);}
+function trRebuild(){const ls=trLines();if(!ls.length){closeTree();return false;}TR.root=trBuild(ls);TR.all=trLayout(TR.root);return true;}
 function trFind(path){const k=path.length;if(!k)return TR.root;return TR.all.filter(x=>x.d<k&&k<=x.p&&path.every((m,i)=>x.mv[i]===m)).sort((a,b)=>b.d-a.d)[0]||null;}
 const isGhost=n=>n.ids.every(i=>i===GH);
 function trBuild(ls){
@@ -4398,8 +4398,8 @@ $('#trSave').onclick=e=>{e.stopPropagation();if(pvArm!=='trSave'||!TR.ghost)retu
   const fam=family(l),inTree=side+'|'+fam===TR.g;
   boardNote(inTree?`Saved ✓<br><small>${esc(l.name)}</small>`:`Saved ✓<br><small>under ${esc(fam)}</small>`);
   if(inTree){trRebuild();const nn=trFind(moves);TR.cur=null;trDraw();if(nn)trPrev(nn,moves.length);}
-  else{TR.ghost=null;trRebuild();TR.cur=null;trDraw();$('#trPrev').hidden=true;}};
-$('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$('#trPrev').hidden=true;TR.sel=null;if(TR.ghost){TR.ghost=null;trRebuild();TR.cur=null;trDraw();}};
+  else{TR.ghost=null;if(trRebuild()){TR.cur=null;trDraw();$('#trPrev').hidden=true;}}};
+$('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$('#trPrev').hidden=true;TR.sel=null;if(TR.ghost&&prune(groupsOf().get(TR.g)||[]).length){TR.ghost=null;trRebuild();TR.cur=null;trDraw();}};
 {const pv=$('#trPrev'),bd=$('#trBoard'),P=new Map();let st=null,pz=null,rz=null;
   const maxW=()=>Math.max(120,Math.min(640,$('#trView').clientWidth-36,$('#trView').clientHeight-40));
   const setW=w=>{w=Math.round(Math.max(100,Math.min(maxW(),w)));bd.style.width=w+'px';ls.set('ot.trBoardW',String(w));keepIn();};
