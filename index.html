@@ -372,7 +372,7 @@ body.drilling #eng{visibility:hidden}
 <div class="pzb"><div class="pzbw"><div id="pzBoard"></div></div><div class="pzside">
 <div class="pzm"><select id="pzMode" aria-label="Mode"></select><button id="pzDelRun" class="sm" hidden>Delete save</button></div><div id="pzNew" class="pzf" hidden><label>Start at <select id="pzStart"></select></label><select id="pzNTh" aria-label="Theme"></select><select id="pzNOp" aria-label="Opening"></select><button id="pzGo" class="pri sm">Go</button></div><div id="pzProg" hidden></div><div class="pzf" id="pzFree"><label>Elo <select id="pzLo"></select> – <select id="pzHi"></select></label><select id="pzTh" aria-label="Theme"></select><select id="pzOp" aria-label="Opening"></select></div>
 <div id="pzMsg">Loading puzzles…</div>
-<div id="pzEng" hidden><div class="ebar"><div class="pzEW"></div><span class="pzET"></span></div><div class="elines"></div></div><div class="pzbtn"><button id="pzHint">Hint</button><button id="pzSol">Solution</button><button id="pzAPrv" aria-label="Previous move" hidden>‹</button><button id="pzANxt" aria-label="Next move" hidden>›</button><button id="pzAn">Analyse</button><button id="pzNext" class="pri">Next</button></div>
+<div id="pzEng" hidden><div class="ebar"><div class="pzEW"></div><span class="pzET"></span></div><div class="elines"></div></div><div class="pzbtn"><button id="pzHint">Hint</button><button id="pzSol">Solution</button><button id="pzAPrv" aria-label="Previous move" hidden>‹</button><button id="pzANxt" aria-label="Next move" hidden>›</button><button id="pzAn" hidden>Analyse</button><button id="pzNext" class="pri">Next</button></div>
 <div id="pzInfo"></div><div id="pzCnt"></div></div></div></div>
 <script type="module">
 /* chess.js 1.4.0, (c) Jeff Hlywa, BSD-2-Clause license, https://github.com/jhlywa/chess.js */
@@ -5086,7 +5086,7 @@ engInit();
   function rate(win){if(PZ.rated)return;PZ.rated=true;const K=pzN<20?40:20,e=1/(1+Math.pow(10,(PZ.p.r-pzR)/400)),d=K*((win?1:0)-e);pzR=Math.max(100,pzR+d);pzN++;
     ls.set('ot.pzR',String(Math.round(pzR)));ls.set('ot.pzN',String(pzN));showR(d);}
   function info(){const p=PZ.p;$('#pzInfo').innerHTML=`${L('Puzzle rating','Puntuación del puzle')} <b>${p.r}</b> · ${p.th.map(nice).map(esc).join(', ')}${p.op?`<br>${esc(p.op)}`:''}<br><a href="https://lichess.org/training/${esc(p.id)}" target="_blank" rel="noopener">lichess.org/training/${esc(p.id)}</a>`;}
-  function finish(){PZ.done=true;PZ.sel=null;PZ.hint=null;if(!PZ.failed)rate(true);if(!PZ.counted)runResult(!PZ.failed);msg(PZ.failed?'Solved, with help.':'Solved! ✓','ok');info();draw();}
+  function finish(){PZ.done=true;PZ.sel=null;PZ.hint=null;if(!PZ.failed)rate(true);if(!PZ.counted)runResult(!PZ.failed);msg(PZ.failed?'Solved, with help.':'Solved! ✓','ok');info();draw();anUI();}
   function theirs(){if(PZ.step>=PZ.p.mv.length){finish();return;}PZ.busy=true;setTimeout(()=>{apply(PZ.p.mv[PZ.step++]);PZ.busy=false;draw();
     if(PZ.step>=PZ.p.mv.length)finish();else if(!PZ.done)msg((LANG==='es'?`Te toca (${PZ.me==='w'?'blancas':'negras'})`:`Your move (${PZ.me==='w'?'White':'Black'})`));},380);}
   function tryMove(from,to){if(PZ.an){const ms=PZ.g.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!ms.length)return false;anMove(ms.find(x=>!x.promotion||x.promotion==='q')||ms[0]);return true;}
@@ -5100,7 +5100,7 @@ engInit();
     try{const r=run();if(r){for(const w of [25,60,120,250]){p=await pick({lo:r.elo-w,hi:r.elo+w,th:r.th,op:r.op});if(p)break;}}else p=await pick();}catch(e){msg('Could not load puzzles. Check your connection.','bad');PZ.busy=false;return;}
     if(!p){msg(run()?'No puzzles left near this level for this theme/opening.':'No puzzles match these filters.','bad');PZ.busy=false;return;}
     seen.push(p.id);if(seen.length>800)seen.splice(0,seen.length-800);ls.set('ot.pzSeen',JSON.stringify(seen));
-    PZ.p=p;PZ.g=new Chess(p.fen);PZ.me=PZ.g.turn()==='w'?'b':'w';PZ.step=0;PZ.sel=null;PZ.failed=false;PZ.rated=false;PZ.hint=null;PZ.bad=null;PZ.last=null;draw();
+    PZ.p=p;PZ.g=new Chess(p.fen);PZ.me=PZ.g.turn()==='w'?'b':'w';PZ.step=0;PZ.sel=null;PZ.failed=false;PZ.rated=false;PZ.hint=null;PZ.bad=null;PZ.last=null;draw();anUI();
     msg((LANG==='es'?`Juegan ${PZ.me==='w'?'blancas':'negras'}`:`${PZ.me==='w'?'White':'Black'} to play`));setTimeout(()=>{apply(p.mv[PZ.step++]);PZ.busy=false;draw();msg((LANG==='es'?`Te toca (${PZ.me==='w'?'blancas':'negras'})`:`Your move (${PZ.me==='w'?'White':'Black'})`));},500);}
   /* Analysis: free moves from the current puzzle position, with its own engine (2 lines). Opening it before solving counts as a miss. */
   const PE={w:null,fen:'',lines:[],busy:false,skip:0,raf:0};
@@ -5121,7 +5121,7 @@ engInit();
     bar(ls[0],evTxt(ls[0]));}
   $('#pzEng').addEventListener('click',e=>{const b=e.target.closest('.eln');if(!b||!PZ.an)return;const u=b.dataset.u;tryMove(u.slice(0,2),u.slice(2,4));});
   const anMsg=()=>msg(LANG==='es'?`Análisis · juegan ${PZ.g.turn()==='w'?'blancas':'negras'}`:`Analysis · ${PZ.g.turn()==='w'?'White':'Black'} to move`);
-  function anUI(){const a=!!PZ.an;ov.classList.toggle('an',a);$('#pzHint').hidden=a;$('#pzSol').hidden=a;$('#pzAPrv').hidden=!a;$('#pzANxt').hidden=!a;
+  function anUI(){const a=!!PZ.an;ov.classList.toggle('an',a);$('#pzHint').hidden=a;$('#pzSol').hidden=a;$('#pzAPrv').hidden=!a;$('#pzANxt').hidden=!a;$('#pzAn').hidden=!a&&!PZ.done;
     $('#pzAn').textContent=a?L('Back to puzzle','Volver al puzle'):L('Analyse','Analizar');if(a){$('#pzAPrv').disabled=PZ.an.i<=0;$('#pzANxt').disabled=PZ.an.i>=PZ.an.mv.length;}peDraw();}
   function anSet(i){const a=PZ.an;a.i=Math.max(0,Math.min(a.mv.length,i));const g=new Chess(a.fen0);let m=null;for(let k=0;k<a.i;k++)m=g.move(a.mv[k]);
     PZ.g=g;PZ.last=m?[m.from,m.to]:a.last;PZ.sel=null;draw();anUI();anMsg();peGo();}
