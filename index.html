@@ -274,9 +274,9 @@ body.drilling #eng{visibility:hidden}
 .eln .pv i{font-style:normal;color:var(--mut);font-weight:500}
 .elines .wait{font-size:12px;color:var(--mut);min-height:26px;display:flex;align-items:center}
 #elines>.eln,#elines>.wait{height:32px;min-height:32px;max-height:32px;box-sizing:border-box}
-.side-col #eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}#drill+#eng,#drill+#eng[hidden]+section{border-top:0;padding-top:0;margin-top:0}body.drilling #drill+#eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.erow{display:flex;align-items:center;gap:6px;margin-bottom:4px}.erow .ebar{flex:1;margin-bottom:0}.left #eng .grip{display:none}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
+.side-col #eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}#drill+#eng,#drill+#eng[hidden]+section{border-top:0;padding-top:0;margin-top:0}body.drilling #drill+#eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}.erow{display:flex;align-items:center;gap:6px;margin-bottom:4px}.erow .ebar{flex:1;margin-bottom:0}.engX{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;background:transparent;color:var(--mut);opacity:.55;border-radius:6px}.engX:hover{opacity:1;background:#3c3a37}body.engoff #eng{display:none!important}.engBack{display:none;width:100%;margin-top:14px;min-height:34px;background:transparent;border:1px dashed #55524e;border-radius:8px;color:var(--mut);font-size:13px;font-weight:600}.engBack:hover{color:var(--ink);background:transparent}body.engoff .engBack{display:block}#topCol{display:none}#nav .grip{display:none}@media(max-width:900px) and (orientation:portrait),(max-width:560px){#topCol{display:block}#topCol.none{height:clamp(4px,3dvh,26px)}#topCol:has(section){background:var(--panel);border-radius:8px;padding:12px 16px;margin-bottom:10px}#topCol>:first-child{border-top:0!important;padding-top:0!important;margin-top:0!important}#topCol>#eng{margin:0 0 8px}#topCol:has(section)>#eng{margin:0}#nav .grip{display:inline-flex;flex:none!important;width:26px!important;min-width:0!important;padding:0!important;align-self:center}.side-col #eng{border-top:1px solid var(--line);padding-top:14px;margin-top:16px}}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .acts{display:flex;gap:8px;margin-left:auto}
-.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}
+.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap>#acts #drillPop{top:auto;bottom:calc(100% + 6px)}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}#topCol>#eng:not(:first-child){border-top:1px solid var(--line);padding-top:14px;margin-top:16px}
 .hd #bSave{margin-left:0}
 #iosHint{position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;background:#f0f0f0;color:#262421;border-radius:10px;padding:8px 8px 8px 12px;font-size:13px;line-height:1.3;box-shadow:0 8px 24px rgba(0,0,0,.45);width:max-content;max-width:calc(100vw - 20px)}
 #iosHint[hidden]{display:none}#iosHint svg{vertical-align:-3px}#iosHint button{background:transparent;color:#262421;min-height:28px;padding:0 6px;font-size:15px}
@@ -309,7 +309,8 @@ body.drilling #eng{visibility:hidden}
 <div class="wrap">
   <div class="left">
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
-    <div id="eng" hidden><div class="erow"><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div><div class="elines" id="elines"></div></div>
+    <div id="topCol"></div>
+    <div id="eng" hidden><div class="erow"><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button><button id="engX" class="engX" aria-label="Hide engine" title="Hide engine"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="elines" id="elines"></div></div>
     <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g></svg><div id="bnote" aria-live="polite"></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
@@ -321,7 +322,7 @@ body.drilling #eng{visibility:hidden}
       <button id="bFs" aria-label="Full screen" title="Full screen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsP" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button id="bInst" aria-label="Install app" title="Install app" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
       <span class="sp"></span>
-      <button id="bReset" title="Clear the board and start over">New</button>
+      <button id="bReset" title="Clear the board and start over">New</button><button class="grip" id="bGrip" aria-label="Drag to move the board" title="Drag to move the board"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
     </div>
   <div class="side-col">
     <div id="op2" class="op2"></div>
@@ -362,6 +363,7 @@ body.drilling #eng{visibility:hidden}
       </div>
       
     </section>
+    <button id="engBack" class="engBack">+ Engine evaluation &amp; lines</button>
   </div>
 </div>
 <div id="ghost"></div>
@@ -3995,7 +3997,7 @@ const LANG=ls.get('ot.lang')==='es'?'es':'en';
 const SIDE={White:'Blancas',Black:'Negras'};
 const D={
 'Sound':'Sonido','Show legal moves':'Mostrar movimientos legales','Arrows':'Flechas','Popular moves':'Movimientos populares','Engine lines':'Líneas del motor','Coordinates':'Coordenadas','Language':'Idioma',
-'Off':'No','Engine':'Motor','Popular':'Populares','Mixed':'Mixto','My move':'Mi jugada','Their move':'Su jugada','Popular moves Elo':'Elo de movimientos populares','under':'en','Me':'Yo','Them':'Rival','You':'Tú','Opponent':'Rival','What is this?':'¿Qué es esto?','Which players the popular moves come from:':'De qué jugadores salen los movimientos populares:','on your turn,':'en tu turno,','on theirs. Used for the Popular moves list under the board and for Popular arrows.':'en el suyo. Se usa en la lista de Movimientos populares bajo el tablero y en las flechas Populares.','Popular moves come from players in this rating range.':'Los movimientos populares salen de jugadores en este rango de Elo.',': your moves.':': tus jugadas.',': their moves. Applies to the popular moves list and Popular arrows.':': sus jugadas. Se aplica a la lista de movimientos populares y a las flechas Populares.','Popular moves game mode':'Modo de juego de movimientos populares','Classical':'Clásica','Correspondence':'Correspondencia',"Elo/game mode filter is on, but Lichess isn't connected, so there is no filtered data. Connect Lichess, or set both filters back to All.":'El filtro de Elo/modo de juego está activo, pero Lichess no está conectado, así que no hay datos filtrados. Conecta Lichess o vuelve a poner ambos filtros en Todas.','Engine for me, popular for them':'Motor para mí, populares para el rival','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
+'Off':'No','Engine':'Motor','Popular':'Populares','Mixed':'Mixto','My move':'Mi jugada','Their move':'Su jugada','Popular moves Elo':'Elo de movimientos populares','under':'en','Me':'Yo','Them':'Rival','You':'Tú','Opponent':'Rival','What is this?':'¿Qué es esto?','Which players the popular moves come from:':'De qué jugadores salen los movimientos populares:','on your turn,':'en tu turno,','on theirs. Used for the Popular moves list under the board and for Popular arrows.':'en el suyo. Se usa en la lista de Movimientos populares bajo el tablero y en las flechas Populares.','Popular moves come from players in this rating range.':'Los movimientos populares salen de jugadores en este rango de Elo.',': your moves.':': tus jugadas.',': their moves. Applies to the popular moves list and Popular arrows.':': sus jugadas. Se aplica a la lista de movimientos populares y a las flechas Populares.','Popular moves game mode':'Modo de juego de movimientos populares','Classical':'Clásica','Correspondence':'Correspondencia',"Elo/game mode filter is on, but Lichess isn't connected, so there is no filtered data. Connect Lichess, or set both filters back to All.":'El filtro de Elo/modo de juego está activo, pero Lichess no está conectado, así que no hay datos filtrados. Conecta Lichess o vuelve a poner ambos filtros en Todas.','+ Engine evaluation & lines':'+ Evaluación y líneas del motor','Hide engine':'Ocultar motor','Engine hidden':'Motor oculto','Bring it back at the bottom of the panel':'Vuelve a mostrarlo al final del panel','Drag to reorder':'Arrastra para reordenar','Drag to move the board':'Arrastra para mover el tablero','Engine for me, popular for them':'Motor para mí, populares para el rival','Connect Lichess':'Conectar Lichess','Disconnect Lichess':'Desconectar Lichess','Export lines':'Exportar líneas','Import lines':'Importar líneas','Credits':'Créditos',
 'Drill':'Entrenar','New version ready':'Nueva versión lista','Refresh':'Actualizar','Delete':'Borrar','Analyse':'Analizar','Analysing':'Analizando','Resume drill':'Seguir entrenando','Pause the drill and play any move with the engine on':'Pausa el entrenamiento y juega cualquier jugada con el motor','Open on board':'Abrir en el tablero','Delete all lines of this opening':'Borrar todas las líneas de esta apertura','Tree of this opening':'Árbol de esta apertura','Picking: tap to add or remove · Drag/pinch: move/zoom':'Eligiendo: toca para añadir o quitar · Arrastra/pellizca: mover/zoom','Picking: click to add or remove · Drag/scroll: move/zoom':'Eligiendo: clic para añadir o quitar · Arrastra/rueda: mover/zoom','Tap: show position · Hold: pick for drill · Drag/pinch: move/zoom':'Toca: ver posición · Mantén: elegir para entrenar · Arrastra/pellizca: mover/zoom','Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom':'Clic: ver posición · Doble clic: elegir para entrenar · Arrastra/rueda: mover/zoom','Clear':'Limpiar','Deselect':'Desmarcar','Fit':'Ajustar','Close':'Cerrar','Zoom in':'Acercar','Zoom out':'Alejar','Start':'Inicio','Select':'Seleccionar','All':'Todas','None':'Ninguna','Pick lines to drill. Tip: long-press a line.':'Elige líneas para entrenar. Truco: mantén pulsada una línea.','Select all lines of this opening':'Seleccionar todas las líneas de esta apertura','Save line':'Guardar línea','On tree':'En árbol','Show this position in the tree diagram':'Ver esta posición en el árbol','Hint':'Pista','Show move':'Ver jugada','Next line':'Siguiente línea','Again':'Otra vez','New round':'Nueva ronda','Stop drilling':'Dejar de entrenar','New':'Nueva',
 'Moves':'Movimientos','Saved lines':'Líneas guardadas','Starting position':'Posición inicial','Make a move on the board.':'Haz una jugada en el tablero.',
 'Nothing saved yet. Play a line, then press Save.':'Aún no hay nada guardado. Juega una línea y pulsa Guardar.',
@@ -4821,7 +4823,7 @@ function engInit(){
   ENG.w.onerror=()=>engHide();
   ENG.w.onmessage=e=>engMsg(String(e.data));
   ENG.w.postMessage('uci');ENG.w.postMessage('setoption name MultiPV value 3');ENG.w.postMessage('isready');
-  $('#eng').hidden=false;engDraw();
+  $('#eng').hidden=false;blkGap();engDraw();
 }
 function engMsg(t){
   if(t==='readyok'&&!ENG.ok){ENG.ok=true;engPos();return;}
@@ -4866,50 +4868,67 @@ function engBar(l,txt){
   $('#ebarW').style.width=Math.max(2,Math.min(98,p))+'%';const t=$('#ebarT');t.textContent=txt.replace('−','-');t.classList.toggle('blk',p<50);
 }
 $('#elines').addEventListener('click',e=>{const b=e.target.closest('.eln');if(!b||drill)return;const u=b.dataset.u;try{const m=new Chess(cur().fen()).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m)play(m.san);}catch(err){}});
-/* layout: phone portrait puts engine above the board, actions on top, moves at the bottom */
-const PORTRAIT=matchMedia('(max-width:900px) and (orientation:portrait),(max-width:560px)');
+/* layout: phone portrait stacks blocks above/below the board; wide layouts keep them in the side panel */
+const PORTRAIT=matchMedia('(max-width:900px) and (orientation:portrait),(max-width:560px)'),LAND=matchMedia('(max-height:500px) and (orientation:landscape)');
 function placeBlocks(){
-  const sc=$('.side-col'),eng=$('#eng'),acts=$('#acts'),mv=$('#movesSec'),dr=$('#drill');
-  if(PORTRAIT.matches){$('.left').insertBefore(eng,$('#capT'));dr.after(acts);sc.appendChild(mv);}
-  else{dr.after(eng);eng.after(mv);mv.querySelector('.hd').insertBefore(acts,mv.querySelector('.hd .grip'));$('#exSec').before(mv);}
+  const acts=$('#acts'),mv=$('#movesSec'),dr=$('#drill');
+  if(PORTRAIT.matches){dr.after(acts);}
+  else if(LAND.matches){mv.querySelector('.hd').insertBefore(acts,mv.querySelector('.hd .grip'));}
+  else $('#nav').after(acts);/* PC: the main actions get their own row under the board controls */
   blkApply();
 }
-/* Reorderable panel blocks: drag the ≡ grip. Phone portrait (engine sits above the board) and wide layouts keep their own order. */
+/* Reorderable blocks: drag a ≡ grip. Phone portrait also orders the board itself (blocks above it go in #topCol).
+   Each layout keeps its own order. */
 const blkKey=()=>'ot.order.'+(PORTRAIT.matches?'p':'d');
-const blkIds=()=>PORTRAIT.matches?['exSec','linesSec','movesSec']:['eng','movesSec','exSec','linesSec'];
-function blkOrder(){const d=blkIds(),v=(ls.get(blkKey())||'').split(',').filter(x=>d.includes(x));return v.length===d.length&&new Set(v).size===d.length?v:d;}
-function blkApply(){const a=PORTRAIT.matches?$('#acts'):$('#drill');a.after(...blkOrder().map(id=>document.getElementById(id)));}
+const blkIds=()=>PORTRAIT.matches?['eng','board','exSec','linesSec','movesSec']:['eng','movesSec','exSec','linesSec'];
+function blkOrder(){const d=blkIds(),v=[];for(const x of (ls.get(blkKey())||'').split(','))if(d.includes(x)&&!v.includes(x))v.push(x);
+  d.forEach((x,k)=>{if(!v.includes(x))v.splice(Math.min(k,v.length),0,x);});return v;}
+const blkBoardEls=()=>{const t=$('#topCol'),a=[];for(let e=t.nextElementSibling;e;e=e.nextElementSibling)a.push(e);a.push($('#nav'));return a;};
+const blkEls=id=>id==='board'?blkBoardEls():[document.getElementById(id)];
+function blkApply(){const o=blkOrder(),tc=$('#topCol');
+  if(PORTRAIT.matches){const b=o.indexOf('board');tc.append(...o.slice(0,b).map(id=>document.getElementById(id)));$('#acts').after(...o.slice(b+1).map(id=>document.getElementById(id)));}
+  else $('#drill').after(...o.map(id=>document.getElementById(id)));
+  blkGap();}
+function blkGap(){const tc=$('#topCol');tc.classList.toggle('none',![...tc.children].some(e=>e.offsetParent!==null));}
+/* Engine block can be hidden (✕) and brought back from the button at the bottom of the panel. */
+function engShow(v){document.body.classList.toggle('engoff',!v);ls.set('ot.engOff',v?'0':'1');blkGap();}
+document.body.classList.toggle('engoff',ls.get('ot.engOff')==='1');
+$('#engX').onclick=e=>{e.stopPropagation();engShow(false);boardNote('Engine hidden<br><small>Bring it back at the bottom of the panel</small>');};
+$('#engBack').onclick=()=>{engShow(true);const e=$('#eng');setTimeout(()=>{try{e.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(err){}},30);};
 {let D=null;const sc=$('.side-col');
-  const scroller=()=>sc.scrollHeight>sc.clientHeight+2&&getComputedStyle(sc).overflowY!=='visible'?sc:null;
+  const scroller=()=>!PORTRAIT.matches&&sc.scrollHeight>sc.clientHeight+2?sc:null;
   const scrollTop=()=>{const s=scroller();return s?s.scrollTop:window.scrollY;};
+  const box=els=>{let t=1e9,b=-1e9;for(const e of els){const r=e.getBoundingClientRect();if(r.height||r.width){t=Math.min(t,r.top);b=Math.max(b,r.bottom);}}return [t,b-t];};
+  const setT=(k,v)=>D.it[k].els.forEach(e=>e.style.transform=v);
   const layout=()=>{const dy=D.y-D.y0+scrollTop()-D.s0,c=D.t[D.i]+D.h[D.i]/2+dy;
-    const rest=D.els.map((e,k)=>k).filter(k=>k!==D.i);let at=rest.filter(k=>D.t[k]+D.h[k]/2<c).length;
+    const rest=D.it.map((e,k)=>k).filter(k=>k!==D.i),at=rest.filter(k=>D.t[k]+D.h[k]/2<c).length;
     const ord=rest.slice();ord.splice(at,0,D.i);D.ord=ord;let y=D.t[0];
-    ord.forEach(k=>{if(k!==D.i)D.els[k].style.transform=`translateY(${y-D.t[k]}px)`;y+=D.st[k];});
-    D.els[D.i].style.transform=`translateY(${dy}px) scale(1.015)`;};
+    ord.forEach(k=>{if(k!==D.i)setT(k,`translateY(${y-D.t[k]}px)`);y+=D.st[k];});
+    setT(D.i,`translateY(${dy}px)${D.it[D.i].id==='board'?'':' scale(1.015)'}`);};
   const tick=()=>{if(!D)return;const s=scroller(),r=s?s.getBoundingClientRect():{top:0,bottom:innerHeight},E=50;let v=0;
     if(D.y<r.top+E)v=-Math.ceil((r.top+E-D.y)/5);else if(D.y>r.bottom-E)v=Math.ceil((D.y-r.bottom+E)/5);
     if(v){if(s)s.scrollTop+=v;else window.scrollBy(0,v);layout();}D.raf=requestAnimationFrame(tick);};
-  document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||D||e.button>0)return;const el=g.closest('#eng,#movesSec,#exSec,#linesSec');if(!el||!sc.contains(el))return;
-    e.preventDefault();const els=blkOrder().map(id=>document.getElementById(id)).filter(x=>x.offsetParent!==null);if(els.length<2)return;
-    const t=els.map(x=>x.getBoundingClientRect().top),h=els.map(x=>x.getBoundingClientRect().height);
-    D={el,els,i:els.indexOf(el),t,h,st:els.map((x,k)=>k<els.length-1?t[k+1]-t[k]:h[k]+(els.length>1?(t[1]-t[0]-h[0]):0)),y0:e.clientY,y:e.clientY,s0:scrollTop(),id:e.pointerId,ord:null};
+  document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||D||e.button>0)return;
+    const id=g.id==='bGrip'?'board':(g.closest('#eng,#movesSec,#exSec,#linesSec')||{}).id;if(!id||!blkIds().includes(id))return;
+    const it=blkOrder().map(x=>({id:x,els:blkEls(x)})).filter(x=>x.els[0]&&x.els[0].offsetParent!==null&&getComputedStyle(x.els[0]).display!=='none');
+    const i=it.findIndex(x=>x.id===id);if(i<0||it.length<2)return;e.preventDefault();
+    const bx=it.map(x=>box(x.els)),t=bx.map(b=>b[0]),h=bx.map(b=>b[1]);
+    D={it,i,t,h,st:it.map((x,k)=>k<it.length-1?t[k+1]-t[k]:h[k]+12),y0:e.clientY,y:e.clientY,s0:scrollTop(),id:e.pointerId,ord:null};
     try{g.setPointerCapture(e.pointerId);}catch(err){}
-    els.forEach(x=>{if(x!==el)x.style.transition='transform .22s cubic-bezier(.2,.8,.2,1)';});
-    el.classList.add('blk-drag');document.body.classList.add('blk-dragging');layout();D.raf=requestAnimationFrame(tick);});
+    it.forEach((x,k)=>x.els.forEach(el=>{el.style.transition=k===i?'none':'transform .22s cubic-bezier(.2,.8,.2,1)';}));
+    it[i].els.forEach(el=>el.classList.add('blk-drag'));document.body.classList.add('blk-dragging');layout();D.raf=requestAnimationFrame(tick);});
   document.addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;e.preventDefault();D.y=e.clientY;layout();},{passive:false});
   const end=e=>{if(!D||e.pointerId!==D.id)return;cancelAnimationFrame(D.raf);const d=D;D=null;document.body.classList.remove('blk-dragging');
-    const before=d.els.map(x=>x.getBoundingClientRect().top);
-    d.els.forEach(x=>{x.style.transition='none';x.style.transform='';});
-    const vis=d.ord.map(k=>d.els[k].id),all=blkOrder(),hid=all.filter(id=>!vis.includes(id));
-    const nw=[];let v=0;for(const id of all)nw.push(hid.includes(id)?id:vis[v++]);
+    const all=d.it.flatMap(x=>x.els),before=all.map(x=>x.getBoundingClientRect().top),drg=d.it[d.i].els;
+    all.forEach(x=>{x.style.transition='none';x.style.transform='';});
+    const vis=d.ord.map(k=>d.it[k].id),full=blkOrder(),nw=[];let v=0;for(const id of full)nw.push(vis.includes(id)?vis[v++]:id);
     ls.set(blkKey(),nw.join(','));blkApply();
-    d.els.forEach((x,k)=>{const dy=before[k]-x.getBoundingClientRect().top;x.style.transform=dy?`translateY(${dy}px)${x===d.el?' scale(1.015)':''}`:'';});
-    d.el.classList.remove('blk-drag');d.el.classList.add('blk-drop');d.el.style.boxShadow='0 10px 28px rgba(0,0,0,.45)';void sc.offsetHeight;
-    d.els.forEach(x=>{x.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s';x.style.transform='';});d.el.style.boxShadow='0 0 0 rgba(0,0,0,0)';
-    setTimeout(()=>{d.els.forEach(x=>{x.style.transition='';});d.el.style.boxShadow='';d.el.classList.remove('blk-drop');},280);};
+    all.forEach((x,k)=>{const dy=before[k]-x.getBoundingClientRect().top;x.style.transform=dy?`translateY(${dy}px)`:'';});
+    drg.forEach(x=>{x.classList.remove('blk-drag');x.classList.add('blk-drop');x.style.boxShadow=x.matches('section,#eng')?'0 10px 28px rgba(0,0,0,.45)':'';});void document.body.offsetHeight;
+    all.forEach(x=>{x.style.transition='transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s';x.style.transform='';});drg.forEach(x=>{if(x.style.boxShadow)x.style.boxShadow='0 0 0 rgba(0,0,0,0)';});
+    setTimeout(()=>{all.forEach(x=>{x.style.transition='';});drg.forEach(x=>{x.style.boxShadow='';x.classList.remove('blk-drop');});},280);};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);}
-PORTRAIT.addEventListener?PORTRAIT.addEventListener('change',placeBlocks):PORTRAIT.addListener(placeBlocks);
+for(const q of [PORTRAIT,LAND])q.addEventListener?q.addEventListener('change',placeBlocks):q.addListener(placeBlocks);
 placeBlocks();
 
 {const [k,d]=dedupe(loadCache());lines=k;if(d.length)saveCache();}
