@@ -4144,7 +4144,7 @@ const spdAll=()=>spdB.length===SPD_ALL.length,liAll=fen=>!LI.tok||(eloAll(fen)&&
 function spdUI(){document.querySelectorAll('.spdB').forEach(c=>c.checked=spdB.includes(c.value));$('#spdSum').textContent=spdAll()?'All':spdB.length<=2?spdB.map(x=>SPD_N[x]).join(', '):`${spdB.length} modes`;}
 document.querySelectorAll('.spdB').forEach(c=>c.onchange=()=>{const n=SPD_ALL.filter(x=>x===c.value?c.checked:spdB.includes(x));if(!n.length){c.checked=true;return;}spdB=n;ls.set('ot.spd',spdB.join(','));spdUI();renderExplorer();});
 $('#spdTog').onclick=e=>{const o=$('#spdOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);};spdUI();
-$('#eloTog').onclick=e=>{const o=$('#eloOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);};eloUI();
+$('#eloTog').onclick=e=>{const o=$('#eloOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);if(o.hidden){$('#eloInfo').hidden=true;$('#eloI').setAttribute('aria-expanded','false');}};eloUI();
 $('#arrTog').onclick=e=>{const o=$('#arrOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);};arrUI();
 $('#exTog').onclick=()=>{exOpen=!exOpen;ls.set('ot.exOpen',exOpen?'1':'0');$('#exTog').setAttribute('aria-expanded',exOpen);drawRows(lastRows,lastNote);};
 const NS=128,SH=new Map(),SHP=new Map();
