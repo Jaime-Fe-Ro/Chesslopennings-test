@@ -4465,6 +4465,7 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
   const M=14,keepIn=()=>{fill();const v=$('#trView');pv.style.left=Math.max(0,Math.min(v.clientWidth-pv.offsetWidth-M,pv.offsetLeft))+'px';pv.style.top=Math.max(M,Math.min(v.clientHeight-pv.offsetHeight-M,pv.offsetTop))+'px';};
   {const w=+ls.get('ot.trBoardW');if(w>=100)bd.style.width=w+'px';}
   window.trKeep=keepIn;
+  if(window.ResizeObserver)new ResizeObserver(()=>{if(!pv.hidden)fill();}).observe(pv);
   window.trBoardMini=()=>{bd.style.width=Math.min(150,maxW())+'px';pv.style.left='0px';pv.style.top=M+'px';keepIn();};
   window.trBoardFit=()=>{if(bd.offsetWidth>maxW())setW(maxW());};
   window.trBoardPlace=()=>{const v=$('#trView'),vw=v.clientWidth,vh=v.clientHeight,ex=pv.offsetHeight-bd.offsetWidth,exW=pv.offsetWidth-bd.offsetWidth,G=8,MIN=170;
