@@ -4420,8 +4420,10 @@ $('#trClose').onclick=closeTree;
    whatever is now under it, which used to hit Open on board and leave the tree. Panel buttons only act if the
    press also started on them. */
 let pvArm=null;
-$('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;if(TR.cut){trCutOff(true);return;}const n=TR.cur;if(!n)return;const l=lines.find(x=>n.ids.includes(x.id));if(!l)return;
-  const k=TR.k||(n.up?n.d+1:n.p);closeTree();stopDrill(false);line=l.moves.slice();ply=k;orient=l.side;sel=null;msg('');render();
+$('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;if(TR.cut){trCutOff(true);return;}const n=TR.cur;if(!n)return;const l=lines.find(x=>(n.ids||[]).includes(x.id));
+  /* an unsaved branch (moves played on this board) has no saved line yet: open its own moves */
+  const mv=l?l.moves:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
+  const k=Math.min(mv.length,TR.k||(n.up?n.d+1:n.p));closeTree();stopDrill(false);line=mv.slice();ply=k;orient=l?l.side:TR.g[0];sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
 function trMin(n){return n.up?n.d+1:Math.min(1,n.p);}
 function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
