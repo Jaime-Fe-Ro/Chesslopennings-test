@@ -5265,14 +5265,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   let cdT=0;function start(){clearTimeout(cdT);cancelAnimationFrame(raf);G={t0:0,score:0,tries:0,done:false,task:null,cd:3};G.task=task();fl={};$('#viTime i').style.width='100%';$('#viSec').textContent='0:30';$('#viSec').classList.remove('low');draw();ui();
     const step=()=>{if(!G||G.done)return;G.cd--;if(G.cd>0){draw();cdT=setTimeout(step,1000);return;}G.cd=0;G.t0=performance.now();draw();ui();tick();};cdT=setTimeout(step,1000);}
   function flash(sq,c){const f=fl[sq]={c,t:performance.now()};setTimeout(()=>{if(fl[sq]===f)delete fl[sq];},460);}
-  function answer(sq){if(!G||G.done||G.cd||!sq)return;G.tries++;if(sq===G.task.ans){G.score++;flash(sq,'ok');try{sfx('move')}catch(e){}}else{flash(sq,'no');flash(G.task.ans,'ok');try{sfx('wrong')}catch(e){}}G.task=task();draw();ui();}
+  function answer(sq,noPiece){if(!G||G.done||G.cd||!sq)return;G.tries++;if(sq===G.task.ans&&!noPiece){G.score++;flash(sq,'ok');try{sfx('move')}catch(e){}}else{flash(sq,'no');flash(G.task.ans,'ok');try{sfx('wrong')}catch(e){}}G.task=task();draw();ui();}
   const sqAt=(x,y)=>{const r=bd.getBoundingClientRect(),c=Math.floor((x-r.left)/r.width*8),rw=Math.floor((y-r.top)/r.height*8);if(c<0||c>7||rw<0||rw>7)return null;const o=orient();return o==='w'?F[c]+(8-rw):F[7-c]+(rw+1);};
   let dn=null;
   bd.addEventListener('pointerdown',e=>{if(!G||G.done)return;const sq=sqAt(e.clientX,e.clientY);if(!sq)return;e.preventDefault();
     if(G.task.kind!=='m'){answer(sq);return;}
-    /* moves: pick up the piece (tap or drag), then the square you put it on is the answer; taps elsewhere before that do nothing */
+    /* moves: pick up the piece (tap or drag), then the square you put it on is the answer; tapping any other square first is a miss */
     if(sq===G.task.from){if(G.cd)return;const was=!!G.sel;G.sel=true;draw();dn={sq,id:e.pointerId,x:e.clientX,y:e.clientY,was,moved:false,el:bd.querySelector(`[data-s="${sq}"] .pc`)};try{bd.setPointerCapture(e.pointerId);}catch(err){}return;}
-    if(G.sel){G.sel=false;answer(sq);}});
+    if(G.cd)return;const had=G.sel;G.sel=false;answer(sq,!had);});
   bd.addEventListener('pointermove',e=>{if(!dn||e.pointerId!==dn.id)return;const dx=e.clientX-dn.x,dy=e.clientY-dn.y;if(!dn.moved&&Math.hypot(dx,dy)<6)return;dn.moved=true;if(dn.el){dn.el.style.zIndex=10;dn.el.style.transform=`translate(${dx}px,${dy}px)`;}});
   const up=e=>{if(!dn||e.pointerId!==dn.id)return;const d=dn;dn=null;const sq=e.type==='pointerup'?sqAt(e.clientX,e.clientY):null;
     if(d.moved){if(sq&&sq!==d.sq){G.sel=false;answer(sq);}else draw();return;}if(d.was){G.sel=false;draw();}};
