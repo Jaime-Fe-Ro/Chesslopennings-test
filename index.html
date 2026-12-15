@@ -5219,7 +5219,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   $('#pzSol').onclick=()=>{if(!PZ.p||PZ.done||PZ.busy)return;PZ.failed=true;rate(false);PZ.busy=true;PZ.sel=null;PZ.hint=null;
     const go=()=>{if(PZ.step>=PZ.p.mv.length){PZ.busy=false;finish();return;}apply(PZ.p.mv[PZ.step++]);draw();setTimeout(go,550);};go();};
   $('#pzNext').onclick=()=>next();
-  /* Progress mode: save slots like a game. Each clean solve moves the level up; a miss (or skip) keeps it and resets the streak.
+  /* Progress mode: save slots like a game. Each clean solve moves the level up, a miss (help, skip) moves it down the same amount, so it settles where you solve about half.
      All themes and openings, puzzles picked close to the current level. */
   let runs=(()=>{try{const a=JSON.parse(ls.get('ot.pzRuns')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})(),runId=ls.get('ot.pzRun')||'';
   const saveRuns=()=>{ls.set('ot.pzRuns',JSON.stringify(runs));ls.set('ot.pzRun',runId);};
@@ -5227,13 +5227,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const run=()=>runs.find(r=>r.id===runId)||null;
   const STEP=15;
   function runResult(ok){const r=run();PZ.counted=true;if(!r||!PZ.p)return;
-    if(ok){r.elo+=STEP;r.solved++;r.streak++;r.bestStreak=Math.max(r.bestStreak,r.streak);r.best=Math.max(r.best,r.elo);}else{r.failed++;r.streak=0;}
+    const e0=r.elo;if(ok){r.elo+=STEP;r.solved++;r.streak++;r.bestStreak=Math.max(r.bestStreak,r.streak);r.best=Math.max(r.best,r.elo);}else{r.elo=Math.max(400,r.elo-STEP);r.failed++;r.streak=0;}r.d=r.elo-e0;
     r.log.push([PZ.p.id,PZ.p.r,ok?1:0]);if(r.log.length>200)r.log.splice(0,r.log.length-200);r.upd=Date.now();saveRuns();progUI();}
   const runName=(r,i)=>{const ix=PZ.ix,t=[];if(ix&&r.th!=='')t.push(nice(ix.themes[+r.th]||''));if(ix&&r.op!=='')t.push(ix.openings[+r.op]||'');return `${L('Progress','Progreso')} ${i+1}: ${t.length?t.join(', '):L('All themes','Todos los temas')} · ${L('level','nivel')} ${r.elo}`;};
   function modeUI(){const m=$('#pzMode');m.innerHTML='<option value="">Free practice</option>'+runs.map((r,i)=>`<option value="${esc(r.id)}">${esc(runName(r,i))}</option>`).join('')+(runs.length<9?'<option value="+">+ New progress…</option>':'');
     m.value=run()?runId:'';$('#pzDelRun').hidden=!run();$('#pzFree').hidden=!!run();progUI();}
   function progUI(){const r=run(),el=$('#pzProg');el.hidden=!r;if(!r)return;const n=r.solved+r.failed,pc=n?Math.round(r.solved/n*100):0,span=Math.max(1,r.best-r.start);
-    el.innerHTML=`<div><span class="lv">${r.elo}</span> ${L('level · started at','nivel · empezaste en')} ${r.start}</div><div class="bar"><i style="width:${Math.min(100,(r.elo-r.start)/Math.max(span,300)*100)}%"></i></div>`+
+    el.innerHTML=`<div><span class="lv">${r.elo}</span>${r.d?` <b style="color:${r.d>0?'#81b64c':'#e05a4a'}">${r.d>0?'+':'−'}${Math.abs(r.d)}</b>`:''} ${L('level · started at','nivel · empezaste en')} ${r.start}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,(r.elo-r.start)/Math.max(span,300)*100))}%"></i></div>`+
       `${L('Solved','Resueltos')} <b>${r.solved}</b> · ${L('Failed','Fallados')} <b>${r.failed}</b> · ${pc}%<br>${L('Streak','Racha')} <b>${r.streak}</b> (${L('best','mejor')} ${r.bestStreak}) · ${L('Best level','Mejor nivel')} <b>${r.best}</b>`;
     const o=$('#pzMode').querySelector(`option[value="${CSS.escape(r.id)}"]`);if(o)o.textContent=runName(r,runs.indexOf(r));}
   {let o='';for(let e=400;e<=3000;e+=100)o+=`<option value="${e}">${e}</option>`;$('#pzStart').innerHTML=o;$('#pzStart').value=String(Math.max(400,Math.min(3000,Math.round(pzR/100)*100)));}
