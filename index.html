@@ -81,7 +81,7 @@ h1 svg{flex:none}
 #promo button{width:72px;height:72px;padding:0;background-color:var(--lt);background-size:84%;background-repeat:no-repeat;background-position:center}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
-.nav .sp{flex:0 0 8px;min-width:0}
+.nav .sp{flex:0 0 8px;min-width:0}#nav.drilling{justify-content:center}#nav.drilling .sp,#nav #bReset[hidden]{display:none!important}
 #nav button{min-width:0}
 .nav button[hidden]{display:none}
 @media(max-width:480px){.nav button{min-width:0;padding:0 4px}.nav .sp{flex-basis:2px}#bReset{flex:1.3}}
@@ -4850,7 +4850,7 @@ function render(){
   $('#bFlip').disabled=!!locked;
   $('#bStart').disabled=$('#bBack').disabled=locked||ply===0;
   $('#bFwd').disabled=$('#bEnd').disabled=locked||ply===line.length;
-  $('#bSave').disabled=!ply;$('#bFind').disabled=!ply||!!locked;updDrillBtn();noteUI();
+  $('#bReset').hidden=!!drill;$('#nav').classList.toggle('drilling',!!drill);$('#bSave').disabled=!ply;$('#bFind').disabled=!ply||!!locked;updDrillBtn();noteUI();
   if(!drill){try{localStorage.setItem('ot.pos.v1',JSON.stringify({line,ply,orient}));}catch(e){}}
 }
 
