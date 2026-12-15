@@ -5227,7 +5227,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const open=async()=>{pcLay();ov.hidden=false;document.body.style.overflow='hidden';showR();if(!PZ.p){try{await loadIx();}catch(e){msg('Could not load puzzles. Check your connection.','bad');return;}modeUI();next();}};
   const close=()=>{if(PZ.an)anExit();peStop();ov.hidden=true;document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
   $('#bPuzzles').onclick=open;$('#pzClose').onclick=()=>{if(PZ.an)anExit();else close();};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden)close();});}
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(G&&!G.done)end(true);else close();}});}
 
 /* ---------- vision: find squares (coordinates) and play notation moves (one piece on an empty board), 30 s per round ---------- */
 {const ov=$('#viOv'),bd=$('#viBoard'),F='abcdefgh',T=30000,L=(e,x)=>LANG==='es'?x:e;
@@ -5286,7 +5286,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   window.addEventListener('resize',()=>{if(!ov.hidden)lay();});
   const open=()=>{ov.hidden=false;document.body.style.overflow='hidden';G=null;fl={};$('#viTime i').style.width='100%';draw();ui();};
   const close=()=>{if(G&&!G.done)end(true);G=null;ov.hidden=true;document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
-  $('#bVision').onclick=open;$('#viClose').onclick=close;
+  $('#bVision').onclick=open;$('#viClose').onclick=()=>{if(G&&!G.done)end(true);else close();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(PZ.an)anExit();else close();}});}
 
 }
