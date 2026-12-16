@@ -4576,7 +4576,17 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
     if(pz&&P.size===2){pzMove();return;}
     if(!st||st.piece)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
     pv.style.left=Math.max(0,Math.min(mx-M,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(M,Math.min(my-M,st.t+e.clientY-st.y))+'px';});
-  const end=e=>{if(st&&st.piece&&e.type==='pointerup'){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq'),to=sq&&sq.dataset.s;
+  /* double tap / double click on the board: zoom it to the biggest size, again: back to the size before */
+  let lastTap=null,preZ=0;
+  const dbl=e=>{if(e.type!=='pointerup'||!st||pz||Math.hypot(e.clientX-st.x,e.clientY-st.y)>=8)return false;const t=Date.now();
+    if(lastTap&&t-lastTap.t<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;const mx=maxW();
+      if(bd.offsetWidth<mx*.9){preZ=bd.offsetWidth;const r=pv.getBoundingClientRect(),v=$('#trView').getBoundingClientRect();setW(mx);
+        pv.style.left=((v.width-pv.offsetWidth)/2)+'px';pv.style.top=((v.height-pv.offsetHeight)/2)+'px';keepIn();}
+      else{setW(preZ&&preZ<mx*.9?preZ:Math.min(170,mx));}
+      return true;}
+    lastTap={t,x:e.clientX,y:e.clientY};return false;};
+  const end=e=>{if(dbl(e)){/* the 2nd tap of a double tap zooms; undo the 1st tap's piece pick */if(st&&st.piece&&TR.sel===st.piece){TR.sel=null;trPrev(TR.cur,TR.k);}P.delete(e.pointerId);rz=null;if(P.size<2)pz=null;st=null;return;}
+    if(st&&st.piece&&e.type==='pointerup'){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq'),to=sq&&sq.dataset.s;
       if(to===st.piece||!to||Math.hypot(e.clientX-st.x,e.clientY-st.y)<8)trTap(st.piece);else{if(TR.sel!==st.piece){TR.sel=st.piece;}trTap(to);}}
     else if(st&&!st.noTap&&e.type==='pointerup'&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<7){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq');if(sq)trTap(sq.dataset.s);}P.delete(e.pointerId);rz=null;const was=pz;if(P.size<2)pz=null;st=null;
     if(was&&P.size===1){const [q]=[...P.values()];st={x:q.x,y:q.y,l:pv.offsetLeft,t:pv.offsetTop,noTap:true};}};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
