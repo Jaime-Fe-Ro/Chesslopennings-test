@@ -254,10 +254,10 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #linesSec.sel #lines li:not(.grp) button:not(.ln),#linesSec.sel #lines button[data-a=gdrill],#linesSec.sel #lines button[data-a=gdel]{display:none}
 #selDock{position:sticky;bottom:0;z-index:5;display:flex;gap:6px;padding:8px 0;background:var(--panel)}#selDock[hidden]{display:none}#selDock .pri{flex:1}#selDock button{min-height:40px}#selDock button:disabled{opacity:.45}
 .dm{position:relative}
-#drillPop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:230px;display:flex;flex-direction:column;gap:8px}
+#drillPop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:min(290px,86vw);display:flex;flex-direction:column;gap:8px}
 #drillPop[hidden]{display:none}
 #drillPop p{margin:0 0 2px;font-size:13px;line-height:1.35;color:var(--mut)}
-#drillPop button{width:100%;min-height:38px}
+#drillPop button{width:100%;min-height:40px}#drillPop .dOp{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px solid #55524e}#drillPop .dOp small{color:var(--mut);font-weight:700}#drillPop select{width:100%;min-height:40px;font-size:15px}#drillPop .dRow{display:flex;gap:6px}#drillPop .dOne{font-weight:800;padding:4px 0}
 #drillPop button:disabled{opacity:.4;cursor:default}
 #drill{display:none;border-radius:8px;padding:14px;background:var(--panel2);border:1px solid var(--line)}
 #drill .t{font-weight:800;margin-bottom:4px}
@@ -409,7 +409,7 @@ body.drilling #eng{visibility:hidden}
       </div>
     </section>
     <section id="movesSec">
-      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save line</span></button><button id="bFind" class="sm" title="Show this position in the tree diagram"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6fb3e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h4a4 4 0 0 0 4-4V7M14 12h2"/></svg><span>On tree</span></button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e07a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg><span>Drill</span></button><div id="drillPop" role="menu" hidden><p>Practice your saved lines in random order, or only the missed ones: lines where you made a mistake or used Hint or Show move.</p><button role="menuitem" id="dAll" class="pri"></button><button role="menuitem" id="dMiss"></button></div></div><button id="bNote" class="sm" title="Note for this position"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd54a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h5"/></svg><span>Note</span></button></div><button id="movesOne" class="engX" aria-pressed="false" title="Moves on one line" aria-label="Moves on one line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i1" d="M8 3l4 4 4-4M8 21l4-4 4 4M4 12h16"/><path class="i2" d="M8 7l4-4 4 4M8 17l4 4 4-4M4 12h16"/></svg></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+      <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save line</span></button><button id="bFind" class="sm" title="Show this position in the tree diagram"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6fb3e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 7v10M6 12h4a4 4 0 0 0 4-4V7M14 12h2"/></svg><span>On tree</span></button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e07a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg><span>Drill</span></button><div id="drillPop" role="menu" hidden translate="no" class="notranslate"></div></div><button id="bNote" class="sm" title="Note for this position"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd54a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h5"/></svg><span>Note</span></button></div><button id="movesOne" class="engX" aria-pressed="false" title="Moves on one line" aria-label="Moves on one line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i1" d="M8 3l4 4 4-4M8 21l4-4 4 4M4 12h16"/><path class="i2" d="M8 7l4-4 4 4M8 17l4 4 4-4M4 12h16"/></svg></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
@@ -4595,13 +4595,11 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
     if(pz&&P.size===2){pzMove();return;}
     if(!st||st.piece)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
     pv.style.left=Math.max(0,Math.min(mx-M,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(M,Math.min(my-M,st.t+e.clientY-st.y))+'px';});
-  /* double tap / double click on the board: zoom it to the biggest size, again: back to the size before */
-  let lastTap=null,preZ=0;
+  /* double tap / double click on the board: leave the tree and open this position on the main board */
+  let lastTap=null;
   const dbl=e=>{if(e.type!=='pointerup'||!st||pz||Math.hypot(e.clientX-st.x,e.clientY-st.y)>=8)return false;const t=Date.now();
-    if(lastTap&&t-lastTap.t<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;const mx=maxW();
-      if(bd.offsetWidth<mx*.9){preZ=bd.offsetWidth;const r=pv.getBoundingClientRect(),v=$('#trView').getBoundingClientRect();setW(mx);
-        pv.style.left=((v.width-pv.offsetWidth)/2)+'px';pv.style.top=((v.height-pv.offsetHeight)/2)+'px';keepIn();}
-      else{setW(preZ&&preZ<mx*.9?preZ:Math.min(170,mx));}
+    if(lastTap&&t-lastTap.t<350&&Math.hypot(e.clientX-lastTap.x,e.clientY-lastTap.y)<40){lastTap=null;
+      setTimeout(()=>{TR.sel=null;pvArm='trOpen';$('#trOpen').onclick({stopPropagation(){}});},0);
       return true;}
     lastTap={t,x:e.clientX,y:e.clientY};return false;};
   const end=e=>{if(dbl(e)){/* the 2nd tap of a double tap zooms; undo the 1st tap's piece pick */if(st&&st.piece&&TR.sel===st.piece){TR.sel=null;trPrev(TR.cur,TR.k);}P.delete(e.pointerId);rz=null;if(P.size<2)pz=null;st=null;return;}
@@ -4736,12 +4734,31 @@ function addMiss(l,p){const k=mkey(l),a=Array.isArray(miss[k])?miss[k]:[];if(!a.
 function clearMiss(l){if(miss[mkey(l)]){delete miss[mkey(l)];saveMiss();}}
 const isMissed=l=>Array.isArray(miss[mkey(l)])&&miss[mkey(l)].length>0;
 const pop=$('#drillPop');
-function updDrillBtn(){const n=prune(lines).length,m=prune(lines.filter(isMissed)).length;$('#bDrill').disabled=!n||!!(drill&&!drill.done);$('#dAll').textContent=`All lines (${n})`;$('#dMiss').textContent=`Missed lines (${m})`;$('#dMiss').disabled=!m;$('#dAll').disabled=!n;}
+function updDrillBtn(){const n=prune(lines).length;$('#bDrill').disabled=(!n&&!ply)||!!(drill&&!drill.done);}
+/* Drill menu: one opening (the one you saved to last comes first), the line on the board, or every line from this position */
+let dGrp=null;
+function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[...G.keys()];
+  const fams=new Map();for(const k of keys){const f=k.slice(2);fams.set(f,(fams.get(f)||0)+1);}
+  const name=k=>k.slice(2)+(fams.get(k.slice(2))>1?(k[0]==='w'?T(' (White)',' (Blancas)'):T(' (Black)',' (Negras)')):'');
+  if(!dGrp||!G.has(dGrp)){let best=null;for(const l of lines)if(!best||(l.created||0)>=(best.created||0))best=l;dGrp=best?best.side+'|'+family(best):null;}
+  const gl=dGrp?prune(G.get(dGrp)||[]):[],gm=gl.filter(isMissed);
+  const mv=line.slice(0,ply),exact=ply?lines.find(l=>l.side===orient&&l.moves.join(' ')===mv.join(' ')):null;
+  const thru=ply?prune(lines.filter(l=>l.side===orient&&l.moves.length>=mv.length&&mv.every((m,i)=>l.moves[i]===m))):[];
+  let h='';
+  if(keys.length){h+=`<div class="dOp"><small>${T('Opening','Apertura')}</small>`+(keys.length>1?`<select id="dSel">${keys.sort((a,b)=>name(a).localeCompare(name(b))).map(k=>`<option value="${esc(k)}"${k===dGrp?' selected':''}>${esc(name(k))} (${prune(G.get(k)).length})</option>`).join('')}</select>`:`<div class="dOne">${esc(name(keys[0]))} (${gl.length})</div>`)+
+    `<div class="dRow"><button id="dAll" class="pri">${T('Drill','Entrenar')}</button><button id="dMiss"${gm.length?'':' disabled'}>${T('Missed','Fallos')} (${gm.length})</button></div></div>`;}
+  if(ply){if(exact)h+=`<button id="dLine">${T('Drill this line','Entrenar esta línea')}</button>`;
+    else if(!thru.length)h+=`<button id="dLine" data-save="1">${T('Save & drill this line','Guardar y entrenar esta línea')}</button>`;
+    if(thru.length>1||(thru.length===1&&!exact))h+=`<button id="dHere">${T('Drill from here','Entrenar desde aquí')} (${thru.length})</button>`;}
+  pop.innerHTML=h;
+  if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();};
+  if($('#dAll'))$('#dAll').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'all');};
+  if($('#dMiss'))$('#dMiss').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'missed');};
+  if($('#dLine'))$('#dLine').onclick=e=>{closePop();let l=exact;if(e.currentTarget.dataset.save){saveLine();l=lines.find(x=>x.side===orient&&x.moves.join(' ')===mv.join(' '));}if(l)startRound([l.id],'single');};
+  if($('#dHere'))$('#dHere').onclick=()=>{closePop();startRound(thru.map(l=>l.id),'all',mv);};}
 function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','false');}
-$('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);};
+$('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();if(pop.hidden){dGrp=null;drillPopUI();}pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);};
 document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.dm'))closePop();});
-$('#dAll').onclick=()=>{closePop();startRound(null,'all');};
-$('#dMiss').onclick=()=>{closePop();startRound(null,'missed');};
 function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
 const menu=$('#moreMenu');
 function gearClose(){$('#impBox').hidden=true;$('#liAsk').hidden=true;$('#gearMenu').hidden=true;$('#gear').setAttribute('aria-expanded','false');menu.classList.remove('info');}
@@ -4830,10 +4847,10 @@ function treeOrder(set){
     return shuffle(end).concat(...shuffle([...m.values()]).map(g=>walk(g,d+1)));};
   return [].concat(...shuffle(['w','b']).map(sd=>walk(set.filter(l=>l.side===sd),0)));
 }
-function startRound(ids,mode){
+function startRound(ids,mode,from){
   let pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l)));if(mode!=='single')pool=prune(pool);
   if(!pool.length){stopDrill();if(mode==='missed')msg('No missed lines. Nice.');return;}
-  round={ids:pool.map(l=>l.id),mode,done:new Set(),clean:0,total:pool.length,order:treeOrder(pool).map(l=>l.id)};
+  round={ids:pool.map(l=>l.id),mode,from:from&&from.length?from.slice():null,done:new Set(),clean:0,total:pool.length,order:treeOrder(pool).map(l=>l.id)};
   nextRun();
 }
 const poolLines=()=>round?lines.filter(l=>round.ids.includes(l.id)):[];
@@ -4844,7 +4861,7 @@ function nextRun(){
   if(!rem.length){if(drill){drill.roundOver=true;render();}else stopDrill();return;}
   const ord=round.order.map(id=>rem.find(l=>l.id===id)).filter(Boolean),target=ord[0]||pick(rem),side=target.side;
   MKT={};drill={target,side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total};
-  line=[];ply=0;orient=side;sel=null;premoves=[];
+  line=round.from?round.from.slice():[];ply=line.length;orient=side;sel=null;premoves=[];
   document.body.classList.add('drilling');
   render();drillStep();
 }
@@ -4895,7 +4912,7 @@ function drillUser(san){
 }
 $('#dPiece').onclick=()=>{if(!drill||drill.done)return;let c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;if(c.includes(drill.target))c=[drill.target];const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';drill.peek.push(ply);render();};
 $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=(c.includes(drill.target)?drill.target:pick(c)).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
-$('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode);};
+$('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode,round.from);};
 $('#dNext').onclick=()=>nextRun();
 $('#dStop').onclick=()=>stopDrill();
 function drillTarget(){const d=drill;if(!d||!round)return null;if(d.done)return d.completed&&lines.find(x=>x.id===d.completed.id)||null;const c=cands();return c.length===1?c[0]:null;}
