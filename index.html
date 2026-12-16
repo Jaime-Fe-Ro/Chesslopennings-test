@@ -5644,14 +5644,15 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function xChat(o){if(!G||!o.text||!o.username)return;const meN=(me&&(me.username||me.id)||'').toLowerCase();if(o.username.toLowerCase()===meN)return;
     if(o.text.includes('[ot-ok]')){G.xAck=true;return;}
     const m=/\[ot:(\{.*\})\]/.exec(o.text);if(m&&!G.x){try{const y=JSON.parse(m[1]),v=p=>p&&okT(p.t)&&okS(p.i,60)&&okS(p.d,30);if(v(y.me)&&v(y.op))xStart(G.id,{me:{...y.op,d:0},op:{...y.me,d:0}},false);}catch(e){}}}
-  function startGame(id){if(G&&G.id===id)return;stopGame(true);PM=[];sl=null;seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
-    G={id,col:'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};sl=null;gCtl=new AbortController();draw();ui();lay();
+  function startGame(id,keep,col){if(G&&G.id===id)return;stopGame(true);if(!keep){PM=[];sl=null;}seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
+    /* a reconnect keeps the board as it was (side, position, clocks) until Lichess sends the game again */
+    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};sl=null;gCtl=new AbortController();draw();ui();lay();
     NET.game(id,o=>{if(!G||G.id!==id)return;
       if(o.type==='gameFull'){const myId=(me&&me.id||'').toLowerCase();G.col=(o.black&&o.black.id||'').toLowerCase()===myId?'b':'w';G.w=o.white;G.b=o.black;G.clock=o.clock;G.speed=o.speed;G.rated=o.rated;
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
       else if(o.type==='gameState')applyState(o);
       else if(o.type==='opponentGone'){G.gone=o.gone;ui();}
-      else if(o.type==='chatLine')xChat(o);},gCtl.signal).catch(()=>{}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect */setTimeout(()=>{if(G&&G.id===id&&!G.over&&!ov.hidden){const k=G;G=null;startGame(id);}},1500);}});
+      else if(o.type==='chatLine')xChat(o);},gCtl.signal).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect */setTimeout(()=>{if(G&&G.id===id&&!G.over&&!ov.hidden){const k=G;G=null;startGame(id,k);}},1500);}});
     clearInterval(tick);tick=setInterval(clockUI,250);}
   function stopGame(clear){if(gCtl){gCtl.abort();gCtl=null;}clearInterval(tick);if(clear){G=null;}}
   const pl=c=>{if(!G)return null;const p=c==='w'?G.w:G.b;return p?(p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'))+(p.rating?' ('+p.rating+')':''):'…';};
@@ -5727,7 +5728,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   async function loadFriends(){try{const a=await NET.following();const st=await NET.status(a.map(u=>u.id));const m=new Map(st.map(s=>[s.id,s]));
     friends=a.map(u=>({name:u.username||u.id,on:!!(m.get(u.id)||{}).online,playing:!!(m.get(u.id)||{}).playing})).sort((x,y)=>(y.on-x.on)||x.name.localeCompare(y.name));}catch(e){friends=[];}if(!G)ui();}
   function listen(){if(evCtl)return;evCtl=new AbortController();const s=evCtl.signal;
-    NET.events(o=>{if(o.type==='gameStart'&&o.game){chOut=null;const gid=o.game.gameId||o.game.id;startGame(gid);if(pendOdds){const x=pendOdds;pendOdds=null;xStart(gid,x,true);}}
+    NET.events(o=>{if(o.type==='gameStart'&&o.game){chOut=null;const gid=o.game.gameId||o.game.id;startGame(gid,null,o.game.color==='black'?'b':o.game.color==='white'?'w':null);if(pendOdds){const x=pendOdds;pendOdds=null;xStart(gid,x,true);}}
       else if(o.type==='gameFinish'){/* the game stream ends it */}
       else if(o.type==='challenge'&&o.challenge){const c=o.challenge;if(c.challenger&&me&&c.challenger.id===me.id)return;if(!chIn.some(x=>x.id===c.id))chIn.push(c);if(!G)ui();}
       else if((o.type==='challengeCanceled'||o.type==='challengeDeclined')&&o.challenge){chIn=chIn.filter(x=>x.id!==o.challenge.id);if(chOut&&chOut.id===o.challenge.id){chOut=null;say(L('Challenge declined','Desafío rechazado'));}if(!G)ui();}},s)
