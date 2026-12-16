@@ -81,7 +81,7 @@ h1 svg{flex:none}
 #promo button{width:72px;height:72px;padding:0;background-color:var(--lt);background-size:84%;background-repeat:no-repeat;background-position:center}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
-.nav .sp{flex:0 0 8px;min-width:0}#nav #bFlag{flex:0 0 32px;background:transparent;color:#6e6b67;box-shadow:none;border:0}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
+.nav .sp{flex:0 0 8px;min-width:0}#nav #bFlag{flex:0 0 32px;background:transparent;color:#c9c6c1;box-shadow:none;border:0}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
 #menuW{position:absolute;top:max(2px,env(safe-area-inset-top));right:calc(max(2px,env(safe-area-inset-right)) + 32px);z-index:41}
 #menuB{width:34px;height:30px;min-height:0;padding:0;display:grid;place-items:center;background:#3c3a37;color:#e8e6e3;border-radius:6px}
 #menuP{position:absolute;right:0;top:100%;margin-top:4px;background:#3c3a37;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px;min-width:190px}#menuP[hidden]{display:none}
@@ -4676,8 +4676,8 @@ $('#bSave').onclick=saveLine;
 let FLAGS={};try{const o=JSON.parse(localStorage.getItem('ot.flags')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))FLAGS=o;}catch(e){}
 const flKey=(side,mv)=>side+'|'+mv.join(' ');
 const lineFlagged=l=>Object.keys(FLAGS).some(k=>{const [sd,m]=[k[0],k.slice(2)];return sd===l.side&&m&&(l.moves.join(' ')+' ').startsWith(m+' ');});
-function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0&&!!FLAGS[flKey(orient,line.slice(0,ply))]);b.disabled=!ply;}
-$('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
+function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0&&!!FLAGS[flKey(orient,line.slice(0,ply))]);}
+$('#bFlag').onclick=()=>{if(!ply){boardNote(LANG==='es'?'Haz una jugada primero.':'Make a move first.');return;}const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
 let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}
 const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
 function noteUI(){const t=NOTES[noteKey()],has=!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
