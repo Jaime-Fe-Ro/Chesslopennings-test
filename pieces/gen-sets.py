@@ -134,3 +134,32 @@ def zombie(c,sh,k,eye):
   return d
 for side,(c,sh,k,eye) in {'w':('#c9d6a3','#a9b886','#1f2618','#f4f1d8'),'b':('#4b5a3a','#35422a','#0b0f08','#f2e14a')}.items():
   for n,b in zombie(c,sh,k,eye).items():save('zombie',side+n,b,k)
+
+# ================= CHRISTMAS: snowman pawn, chimney rook, elf-hat bishop, reindeer knight, tree queen, Santa king =================
+def xmas(side):
+  W=side=='w'
+  m='#f7f4ee' if W else '#2b2b30'      # main body: snow white / coal
+  k='#3b1416' if W else '#000'
+  red='#d42a2a' if W else '#9c1b1b'; grn='#2e8c43' if W else '#1d5a2c'; gold='#f3c24a'; skin='#f1c7a4'
+  snow='#ffffff' if W else '#cdd8e0'; brown='#c99a6b' if W else '#4b2f1e'
+  st=f'stroke="{k}" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round"'
+  base=f'<path d="M9.5,40 L35.5,40 L34,35.5 L11,35.5Z" fill="{m}" {st}/><path d="M11,37.7 H34" stroke="{red}" stroke-width="1.4"/>'
+  d={}
+  d['P']=base+f'<circle cx="22.5" cy="28.5" r="7.2" fill="{m}" {st}/><circle cx="22.5" cy="16.5" r="5.3" fill="{m}" {st}/><rect x="18" y="20.6" width="9" height="2.6" rx="1.2" fill="{red}" {st}/><path d="M25,22.5 l1.2,5 l2,-.4 l-1.2,-4.6z" fill="{red}" {st}/><rect x="17.5" y="10.2" width="10" height="1.8" fill="{"#1b1b1b" if W else red}" {st}/><rect x="19" y="4.5" width="7" height="6" fill="{"#1b1b1b" if W else red}" {st}/><circle cx="20.7" cy="15.6" r=".8" fill="{"#111" if W else snow}"/><circle cx="24.3" cy="15.6" r=".8" fill="{"#111" if W else snow}"/><path d="M22.5,17 L27.5,18 L22.5,18.6Z" fill="#ee8a2a" stroke="{k}" stroke-width=".6"/>'+''.join(f'<circle cx="22.5" cy="{y}" r=".9" fill="{k if W else snow}"/>' for y in (26,29.5,33))
+  bricks=''.join(f'<path d="M14,{y} H31" stroke="{k}" stroke-width=".6"/>' for y in (19,23,27,31))+''.join(f'<path d="M{x},{y} v4" stroke="{k}" stroke-width=".6"/>' for i,y in enumerate((15,19,23,27,31)) for x in ((18,24,29) if i%2 else (16,21,27)))
+  d['R']=base+f'<rect x="14" y="15" width="17" height="20.5" fill="{red if W else "#5a2620"}" {st}/>'+bricks+f'<rect x="12" y="11" width="21" height="5" fill="{red if W else "#5a2620"}" {st}/><path d="M11,12 C12,8 15,9 16,10 C17,7.5 21,7.5 22,9.5 C23.5,7 28,7.5 29,10 C30.5,8.5 34,9.5 34,12.5 C33,14 31,13 30,14.5 C29,13 27,13.5 26,15 C24.5,13.5 21,13.5 20,15.5 C18.5,13.5 15,14 14,15 C13,13.5 11,14 11,12Z" fill="{snow}" {st}/>'
+  d['B']=base+f'<path d="M15,30 C16,20 20,10 30,3 C27,12 28,22 30,30Z" fill="{m}" {st}/><path d="M30,3 C27,12 28,22 30,30 L25,30 C24,21 25,12 30,3Z" fill="{grn}" stroke="none"/><path d="M15,30 C16,20 20,10 30,3 C27,12 28,22 30,30Z" fill="none" {st}/>'+''.join(f'<path d="M{17+i*1.5},{26-i*4.5} l{6-i*.9},{-1.5}" stroke="{red}" stroke-width="2"/>' for i in range(4))+f'<rect x="13" y="29" width="19" height="6.5" rx="3" fill="{snow}" {st}/><circle cx="30.5" cy="3.5" r="2.6" fill="{gold}" {st}/>'
+  d['N']=base+f'<path d="M14,35.5 L32,35.5 C32,27 31,20 27,15 C25,12.5 21,12 18,13 L11,19 C10,21 11,23.5 13,23.5 L19,22 C16,26 14,30 14,35.5Z" fill="{brown}" {st}/>'+f'<path d="M22,13 C20,8 18,6 15,4.5 M18.5,8.2 L15,8.5 M25,13.5 C27,8 30,6 33,5 M28.8,8.1 L32,9.5 M27,9.5 L27.5,6" fill="none" stroke="{"#8a5a32" if W else "#c49a6c"}" stroke-width="2.2" stroke-linecap="round"/><circle cx="11.5" cy="20.8" r="2.4" fill="#e0242b" {st}/><circle cx="19.5" cy="16.5" r="1.3" fill="{k}"/><path d="M14,33 C16,28 20,24 25,22" fill="none" stroke="{red}" stroke-width="2.4"/><circle cx="21" cy="25" r="1.6" fill="{gold}" {st}/>'
+  d['Q']=base+f'<rect x="20" y="31" width="5" height="4.5" fill="{"#7a4a2a"}" {st}/><path d="M22.5,6 L30,15 L27,15 L33,23 L29.5,23 L35,31.5 L10,31.5 L15.5,23 L12,23 L18,15 L15,15Z" fill="{m if W else grn}" {st}/>'+(f'<path d="M15,15 L18,15 M27,15 L30,15 M12,23 L15.5,23 M29.5,23 L33,23" stroke="{grn}" stroke-width="1"/>' if W else '')+''.join(f'<circle cx="{x}" cy="{y}" r="1.5" fill="{c}" {st}/>' for x,y,c in [(19,19,red),(26,20,gold),(17,28,gold),(23,26,red),(29,28.5,red),(22.5,13,red)])+f'<path d="M14,25 Q22.5,29 32,24" fill="none" stroke="{gold}" stroke-width="1"/>'+'<path d="M'+' L'.join(f"{22.5+(3.6 if i%2==0 else 1.5)*math.sin(i*0.6283):.2f},{4.2-(3.6 if i%2==0 else 1.5)*math.cos(i*0.6283):.2f}" for i in range(10))+f'Z" fill="{gold}" {st}/>'
+  d['K']=base+f'<path d="M13,35.5 L32,35.5 L29.5,22 L15.5,22Z" fill="{red}" {st}/><path d="M22.5,22 V35.5" stroke="{snow}" stroke-width="3"/><rect x="14" y="28" width="17" height="2.6" fill="#1b1b1b" {st}/><rect x="20.5" y="27.5" width="4" height="3.6" fill="{gold}" {st}/>'+f'<circle cx="22.5" cy="15" r="5.2" fill="{skin}" {st}/><path d="M16.5,15.5 C16,21 19,24.5 22.5,24.5 C26,24.5 29,21 28.5,15.5 C27,18 25,17.5 22.5,18 C20,17.5 18,18 16.5,15.5Z" fill="{snow}" {st}/><path d="M16,11 C16,4 24,2 30,5 L33,10 L29,8.5 C28,9 28,10 28.5,11Z" fill="{red}" {st}/><rect x="15" y="10" width="14.5" height="3.2" rx="1.6" fill="{snow}" {st}/><circle cx="33" cy="10.5" r="2.2" fill="{snow}" {st}/><circle cx="20.6" cy="15" r=".7" fill="#111"/><circle cx="24.4" cy="15" r=".7" fill="#111"/>'
+  return d
+for side in 'wb':
+  for n,b in xmas(side).items():save('xmas',side+n,b,'')
+
+# ================= WORDS: the piece is its name =================
+NM={'K':'KING','Q':'QUEEN','R':'ROOK','B':'BISHOP','N':'KNIGHT','P':'PAWN'}
+for side in 'wb':
+  W=side=='w';fill='#ffffff' if W else '#1a1a1a';out='#1a1a1a' if W else '#e8e6e0'
+  for n,t in NM.items():
+    tl={4:30,5:36,6:40}[len(t)]
+    save('words',side+n,f'<text x="22.5" y="27" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="11" textLength="{tl}" lengthAdjust="spacingAndGlyphs" fill="{fill}" stroke="{out}" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">{t}</text>','')
