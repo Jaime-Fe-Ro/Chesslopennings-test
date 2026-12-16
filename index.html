@@ -3856,7 +3856,7 @@ const pieceAt=(g,s)=>preMode()?vBoard(g).get(s):g.get(s);
 const preMode=()=>drill&&drill.busy&&!drill.done;
 const mover=g=>canMove(g)?g.turn():preMode()?drill.side:null;
 function preShape(g,f,t){ // piece geometry only, like Lichess premoves
-  const vb=vBoard(g),p=vb.get(f),q=vb.get(t);if(!p||f===t||(q&&q.color===p.color))return false;
+  const vb=vBoard(g),p=vb.get(f);if(!p||f===t)return false; /* a square with your own piece is allowed: it may be taken first */
   const dx=t.charCodeAt(0)-f.charCodeAt(0),dy=t[1]-f[1],ax=Math.abs(dx),ay=Math.abs(dy),dir=p.color==='w'?1:-1;
   switch(p.type){
     case 'n':return ax*ay===2;case 'b':return ax===ay;case 'r':return !ax||!ay;case 'q':return ax===ay||!ax||!ay;
@@ -5573,14 +5573,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const canPre=()=>G&&!G.over&&G.g.turn()!==G.col;
   const sqRC=q=>[8-+q[1],'abcdefgh'.indexOf(q[0])];
   function vBd(){const b=(G?G.g:new Chess()).board().map(r=>r.slice());for(const m of PM){const [fr,fc]=sqRC(m.from),[tr,tc]=sqRC(m.to),p=b[fr][fc];if(!p)continue;
-      b[tr][tc]=p;b[fr][fc]=null;if(p.type==='k'&&Math.abs(tc-fc)===2){const rc=tc>fc?7:0,nc=tc>fc?5:3;b[tr][nc]=b[tr][rc];b[tr][rc]=null;}}return b;}
+      b[tr][tc]=p.type==='p'&&(tr===0||tr===7)?{type:'q',color:p.color}:p;b[fr][fc]=null;if(p.type==='k'&&Math.abs(tc-fc)===2){const rc=tc>fc?7:0,nc=tc>fc?5:3;b[tr][nc]=b[tr][rc];b[tr][rc]=null;}}return b;}
   /* could this piece ever make this move (ignoring what is in the way)? */
-  function preOk(from,to){const b=vBd(),[fr,fc]=sqRC(from),[tr,tc]=sqRC(to),p=b[fr][fc];if(!p||p.color!==G.col||from===to)return false;const q=b[tr][tc];if(q&&q.color===G.col&&!(p.type==='k'&&q.type==='r'))return false;
-    const dr=tr-fr,dc=tc-fc,ar=Math.abs(dr),ac=Math.abs(dc);
+  function preOk(from,to){const b=vBd(),[fr,fc]=sqRC(from),[tr,tc]=sqRC(to),p=b[fr][fc];if(!p||p.color!==G.col||from===to)return false;    const dr=tr-fr,dc=tc-fc,ar=Math.abs(dr),ac=Math.abs(dc);
     switch(p.type){case 'n':return ar*ac===2;case 'b':return ar===ac;case 'r':return !dr||!dc;case 'q':return ar===ac||!dr||!dc;
       case 'k':return (ar<=1&&ac<=1)||(!dr&&ac===2&&fr===(G.col==='w'?7:0)&&fc===4);
       case 'p':{const f=G.col==='w'?-1:1;if(ac===0)return dr===f||(dr===2*f&&fr===(G.col==='w'?6:1));return ac===1&&dr===f;}}return false;}
-  function addPre(f,t){if(!preOk(f,t))return false;PM.push({from:f,to:t});sl=null;draw();return true;}
+  /* king onto its own corner rook = castle that side */
+  function castleTo(f,t){const b=vBd(),[fr,fc]=sqRC(f),[tr,tc]=sqRC(t),p=b[fr][fc],q=b[tr][tc];
+    if(p&&p.type==='k'&&q&&q.type==='r'&&q.color===p.color&&fr===tr&&fc===4&&(tc===0||tc===7)&&fr===(p.color==='w'?7:0))return 'abcdefgh'[tc?6:2]+t[1];return t;}
+  function addPre(f,t){t=castleTo(f,t);if(!preOk(f,t))return false;PM.push({from:f,to:t});sl=null;draw();return true;}
   function clearPre(){if(PM.length){PM=[];draw();}}
   function runPre(){if(!PM.length||!myTurn())return;const m=PM.shift(),ms=G.g.moves({square:m.from,verbose:true}).filter(x=>x.to===m.to);
     if(!ms.length){PM=[];draw();return;}tryMove(m.from,m.to);}
@@ -5619,7 +5621,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   bd.addEventListener('pointerdown',e=>{if(!live())return;if(e.button===2){sl=null;clearPre();return;}
     if(canPre()){const sq=sqAt(e.clientX,e.clientY);if(!sq)return;const [r,c]=sqRC(sq),p=vBd()[r][c];
       const sp=sl?vBd()[sqRC(sl)[0]][sqRC(sl)[1]]:null;
-      if(sl&&sl!==sq&&!(p&&p.color===G.col&&!(sp&&sp.type==='k'&&p.type==='r'))){if(!addPre(sl,sq)){sl=null;draw();}return;}
+      if(sl&&sl!==sq&&(preOk(sl,castleTo(sl,sq))||!(p&&p.color===G.col))){if(!addPre(sl,sq)){sl=null;draw();}return;}
       if(p&&p.color===G.col){const was=sl===sq;sl=sq;draw();dr={sq,el:bd.querySelector(`[data-s="${sq}"] .pc`),x:e.clientX,y:e.clientY,moved:false,was,id:e.pointerId,pre:true};try{bd.setPointerCapture(e.pointerId);}catch(err){}}
       else{sl=null;clearPre();draw();}return;}
     if(!myTurn())return;const sq=sqAt(e.clientX,e.clientY);if(!sq)return;const p=G.g.get(sq);
