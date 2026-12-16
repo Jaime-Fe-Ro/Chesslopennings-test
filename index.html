@@ -5615,7 +5615,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     /* opponent gets a bigger bonus: add the difference to their clock after each of their moves */
     if(G.x&&n&&m&&m.color!==G.col&&(!s.status||s.status==='started')){const b=xBase(G.x),sec=G.x.op.i-b.i;if(sec>0)owe(G.id,sec);}
     /* the extra start time was refused before the clocks ran: try again once both sides have moved */
-    if(G.startOwe&&mv.length>=2&&(!s.status||s.status==='started')){const v=G.startOwe;G.startOwe=0;giveTime(G.id,v).catch(e=>say(L('Could not give the opponent extra time','No se pudo dar tiempo extra al rival')+': '+e.message));}
+    fixStart();
     if(s.status&&s.status!=='started'&&s.status!=='created'){G.over=true;PM=[];stopGame(false);}draw();ui();
     if(n&&m&&m.color!==G.col&&PM.length)setTimeout(runPre,0);}
   /* ---- separate clocks on Lichess: base clock = the smaller time and bonus; each app adds the extras to ITS opponent:
@@ -5627,15 +5627,25 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* small amounts (under 5 s) wait until they add up to 5 */
   function owe(gid,sec){if(!G||G.id!==gid)return;G.owe=(G.owe||0)+sec;if(G.owe>=5){const v=G.owe;G.owe=0;giveTime(gid,v).catch(e=>{say(L('Could not give the opponent extra time','No se pudo dar tiempo extra al rival')+': '+e.message);});}}
   function xStart(gid,x,mine){if(!G||G.id!==gid)return;G.x=x;const b=xBase(x),sec=Math.round((x.op.t-b.t)*60);
-    if(sec>0)giveTime(gid,sec).catch(e=>{if(G&&G.id===gid)G.startOwe=sec;say(L('Extra time will be added after the first moves','El tiempo extra se añadirá tras las primeras jugadas'));});
+    xKeep(gid,x);fixStart();
     if(mine){const need=x.me.t>b.t||x.me.i>b.i;if(need){NET.chat(gid,'⏱ '+xPart(x.me)+' vs '+xPart(x.op)+' [ot:'+JSON.stringify(x)+']').catch(()=>{});
         G.xWait=setTimeout(()=>{if(G&&G.id===gid&&!G.xAck)say(L('Your own extra time only works if your friend also uses this app.','Tu tiempo extra solo funciona si tu amigo también usa esta app.'));},9000);}}
     else{G.xAck=true;NET.chat(gid,'[ot-ok]').catch(()=>{});}}
+  /* remember each game's separate times, so a dropped connection or a reload keeps them */
+  function xKeep(gid,x){try{const m=JSON.parse(ls.get('ot.xg')||'{}');m[gid]=x;const k=Object.keys(m);for(const o of k.slice(0,Math.max(0,k.length-20)))delete m[o];ls.set('ot.xg',JSON.stringify(m));}catch(e){}}
+  const xLoad=gid=>{try{return JSON.parse(ls.get('ot.xg')||'{}')[gid]||null;}catch(e){return null;}};
+  /* extra start time: check the opponent's real clock and add what is missing (5-60 s per request), until it matches.
+     Clocks only start after both first moves, so until then the clock shown is exact. */
+  function fixStart(){if(!G||!G.x||G.over||G.giving||G.wt==null||G.moves.length>2)return;
+    /* after giving, wait for a clock reading from Lichess taken later, so the same time is never given twice */
+    if(G.givenAt&&G.at<G.givenAt+1000)return;
+    const opT=G.col==='w'?G.bt:G.wt,d=Math.floor((G.x.op.t*60000-opT)/1000);if(d<5)return;const id=G.id,g=G;g.giving=true;
+    giveTime(id,d).catch(e=>say(L('Could not give the opponent extra time','No se pudo dar tiempo extra al rival')+': '+e.message)).finally(()=>{g.giving=false;g.givenAt=Date.now();});}
   function xChat(o){if(!G||!o.text||!o.username)return;const meN=(me&&(me.username||me.id)||'').toLowerCase();if(o.username.toLowerCase()===meN)return;
     if(o.text.includes('[ot-ok]')){G.xAck=true;return;}
     const m=/\[ot:(\{.*\})\]/.exec(o.text);if(m&&!G.x){try{const y=JSON.parse(m[1]),v=p=>p&&okT(p.t)&&okS(p.i,60)&&okS(p.d,30);if(v(y.me)&&v(y.op))xStart(G.id,{me:{...y.op,d:0},op:{...y.me,d:0}},false);}catch(e){}}}
   function startGame(id){if(G&&G.id===id)return;stopGame(true);PM=[];sl=null;seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
-    G={id,col:'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false};sl=null;gCtl=new AbortController();draw();ui();lay();
+    G={id,col:'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};sl=null;gCtl=new AbortController();draw();ui();lay();
     NET.game(id,o=>{if(!G||G.id!==id)return;
       if(o.type==='gameFull'){const myId=(me&&me.id||'').toLowerCase();G.col=(o.black&&o.black.id||'').toLowerCase()===myId?'b':'w';G.w=o.white;G.b=o.black;G.clock=o.clock;G.speed=o.speed;G.rated=o.rated;
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
