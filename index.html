@@ -221,7 +221,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #trOpen{display:block;width:100%;margin-top:4px;min-height:30px!important;font-size:13px;padding:0 8px}
 #trPrev .rz{position:absolute;right:-15px;bottom:-15px;z-index:3;width:20px;height:20px;cursor:nwse-resize;background:linear-gradient(135deg,transparent 0 55%,#8a8683 55% 62%,transparent 62% 72%,#8a8683 72% 79%,transparent 79%)}
 #trPX{position:absolute;top:-13px;right:-13px;border:1px solid #55524e!important;z-index:3;min-height:24px!important;min-width:24px;width:24px;height:24px;padding:0;border-radius:50%;background:rgba(20,19,18,.75);color:#fff;font-size:12px;line-height:24px}
-#trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:grab}#trBoard .pc{cursor:grab}#trBoard:active,#trBoard:active .pc{cursor:grabbing}
+#trBoard{width:min(42vw,180px);aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:3px;overflow:hidden;cursor:move;position:relative}#trBoard .pc{cursor:move}#trBoard .pc.mv{cursor:grab}
 @media (min-width:760px){#trBoard{width:240px}}
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
 #treeOv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -267,7 +267,7 @@ button.ic{background:transparent;min-height:32px;padding:0 6px;color:var(--mut)}
 .chk{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mut);cursor:pointer;user-select:none}
 .chk input{width:18px;height:18px;min-height:0;accent-color:var(--acc);margin:0}
 #arrows.rep{visibility:hidden}
-.board .sq.mk-r,#onBoard .sq.mk-r{background-image:linear-gradient(rgba(235,97,80,.8),rgba(235,97,80,.8))}.board .sq.mk-g,#onBoard .sq.mk-g{background-image:linear-gradient(rgba(172,206,89,.8),rgba(172,206,89,.8))}.board .sq.mk-y,#onBoard .sq.mk-y{background-image:linear-gradient(rgba(255,170,0,.8),rgba(255,170,0,.8))}.board .sq.mk-b,#onBoard .sq.mk-b{background-image:linear-gradient(rgba(82,176,220,.8),rgba(82,176,220,.8))}#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.board .sq.mk-r,#onBoard .sq.mk-r,#trBoard .sq.mk-r{background-image:linear-gradient(rgba(235,97,80,.8),rgba(235,97,80,.8))}.board .sq.mk-g,#onBoard .sq.mk-g,#trBoard .sq.mk-g{background-image:linear-gradient(rgba(172,206,89,.8),rgba(172,206,89,.8))}.board .sq.mk-y,#onBoard .sq.mk-y,#trBoard .sq.mk-y{background-image:linear-gradient(rgba(255,170,0,.8),rgba(255,170,0,.8))}.board .sq.mk-b,#onBoard .sq.mk-b,#trBoard .sq.mk-b{background-image:linear-gradient(rgba(82,176,220,.8),rgba(82,176,220,.8))}#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 @media (prefers-reduced-motion:reduce){.tog svg{transition:none}}
 body.drilling #drill{display:block}
 kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px}
@@ -4473,8 +4473,8 @@ function trShow(n){TR.home=n;$('#trPrev').hidden=false;trPrev(n);if(window.trBoa
 function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;if(!TR.drawing&&TR.drawn!==[n.id,k].join()){trDraw();return;}const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
-    h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}${TR.sel===sq?' sel':''}" data-s="${sq}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}"></div>`:''}</div>`;}
-  $('#trBoard').innerHTML=h;$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
+    h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}${TR.sel===sq?' sel':''}" data-s="${sq}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}${p.color===g.turn()?' mv':''}"></div>`:''}</div>`;}
+  $('#trBoard').innerHTML=h;trMk();$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
   document.querySelectorAll('#trG .tn').forEach(e=>e.classList.toggle('cur',+e.dataset.n===n.id));}
 function trXf(){$('#trG').setAttribute('transform',`translate(${TR.x} ${TR.y}) scale(${TR.s})`);}
 function trFitIn(x0,y0,W,H,mid){const minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx,h=Math.max(...TR.all.map(n=>n.y+n.h));
@@ -4626,6 +4626,21 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
     else if(st&&!st.noTap&&e.type==='pointerup'&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<7){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq');if(sq)trTap(sq.dataset.s);}P.delete(e.pointerId);rz=null;const was=pz;if(P.size<2)pz=null;st=null;
     if(was&&P.size===1){const [q]=[...P.values()];st={x:q.x,y:q.y,l:pv.offsetLeft,t:pv.offsetTop,noTap:true};}};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
   pv.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();setW(bd.offsetWidth*Math.exp(-e.deltaY*.0015));},{passive:false});}
+/* tree board: right-click marks squares, right-drag draws arrows (Shift, Alt, Ctrl change the colour); a left click clears them.
+   They belong to the position shown and go away when it changes. */
+let TMK={a:[],s:[],k:''},tod=null;
+const trMkKey=()=>TR.cur?TR.cur.mv.slice(0,TR.k).join(' '):'';
+function trSqAt(x,y){const r=$('#trBoard').getBoundingClientRect(),c=Math.floor((x-r.left)/r.width*8),w=Math.floor((y-r.top)/r.height*8);if(c<0||c>7||w<0||w>7)return null;return TR.g&&TR.g[0]==='b'?'abcdefgh'[7-c]+(w+1):'abcdefgh'[c]+(8-w);}
+function trMk(){const bd=$('#trBoard'),k=trMkKey();if(TMK.k!==k)TMK={a:[],s:[],k};
+  bd.querySelectorAll('.sq').forEach(q=>{q.className=q.className.replace(/ ?mk-\w/g,'');const m=TMK.s.find(x=>x[0]===q.dataset.s);if(m)q.classList.add('mk-'+m[1]);});
+  let sv=bd.querySelector('.onArr');if(!sv){bd.insertAdjacentHTML('beforeend','<svg class="onArr" viewBox="0 0 8 8" aria-hidden="true"></svg>');sv=bd.querySelector('.onArr');}
+  const o=TR.g?TR.g[0]:'w';let h=TMK.a.map(a=>mkArrowSvg(a[0],a[1],a[2],o)).join('');if(tod&&tod.to!==tod.from)h+=mkArrowSvg(tod.from,tod.to,tod.c,o);sv.innerHTML=h;}
+$('#trBoard').addEventListener('pointerdown',e=>{if(e.button===0&&(TMK.a.length||TMK.s.length)){TMK.a=[];TMK.s=[];trMk();}
+  if(e.button!==2)return;const q=trSqAt(e.clientX,e.clientY);e.stopPropagation();e.preventDefault();if(!q)return;tod={from:q,to:q,id:e.pointerId,c:mkCol(e,true)};},true);
+addEventListener('pointermove',e=>{if(!tod||e.pointerId!==tod.id)return;const q=trSqAt(e.clientX,e.clientY)||tod.to;tod.c=mkCol(e,true);if(q!==tod.to){tod.to=q;trMk();}});
+addEventListener('pointerup',e=>{if(!tod||e.pointerId!==tod.id)return;const d=tod;tod=null;e.stopPropagation();const t=trSqAt(e.clientX,e.clientY)||d.to,c=mkCol(e,t!==d.from),f=d.from;
+  if(f===t){const i=TMK.s.findIndex(x=>x[0]===f);if(i>=0&&TMK.s[i][1]===c)TMK.s.splice(i,1);else if(i>=0)TMK.s[i]=[f,c];else TMK.s.push([f,c]);}
+  else{const i=TMK.a.findIndex(x=>x[0]===f&&x[1]===t);if(i>=0&&TMK.a[i][2]===c)TMK.a.splice(i,1);else if(i>=0)TMK.a[i]=[f,t,c];else TMK.a.push([f,t,c]);}trMk();},true);
 /* Delete the picked branches: removes the saved lines that run through them (two taps to confirm). */
 $('#trDel').onclick=()=>{const b=$('#trDel'),ids=trPicked();if(!ids.size)return;
   if(!b.classList.contains('sure')){TR.del={ids,sig:[...ids].sort().join()};b.classList.add('sure');b.textContent='Confirm delete';clearTimeout(b.t);trDraw();return;}
