@@ -5649,7 +5649,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const m=/\[ot:(\{.*\})\]/.exec(o.text);if(m&&!G.x){try{const y=JSON.parse(m[1]),v=p=>p&&okT(p.t)&&okS(p.i,60)&&okS(p.d,30);if(v(y.me)&&v(y.op))xStart(G.id,{me:{...y.op,d:0},op:{...y.me,d:0}},false);}catch(e){}}}
   function startGame(id,keep,col){if(G&&G.id===id)return;stopGame(true);if(!keep){PM=[];sl=null;}seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
     /* a reconnect keeps the board as it was (side, position, clocks) until Lichess sends the game again */
-    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};sl=null;gCtl=new AbortController();draw();ui();lay();
+    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};gCtl=new AbortController();draw();ui();lay();
     NET.game(id,o=>{if(!G||G.id!==id)return;
       if(o.type==='gameFull'){const myId=(me&&me.id||'').toLowerCase();G.col=(o.black&&o.black.id||'').toLowerCase()===myId?'b':'w';G.w=o.white;G.b=o.black;G.clock=o.clock;G.speed=o.speed;G.rated=o.rated;
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
