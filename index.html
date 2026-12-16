@@ -5219,7 +5219,7 @@ function gmParse(t){t=String(t||'').trim();if(!t)return null;const g=new Chess()
     if(!m)return out.length?{san:out,bad:w}:null;out.push(m.san);}
   return out.length?{san:out}:null;}
 let gmT='p';function gmList(){const a=gmAll().filter(r=>(r.src==='import')===(gmT==='i')),L=(e,x)=>LANG==='es'?x:e,esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-  const src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada')};
+  const src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')};
   /* won / lost / draw badge, from your side */
   const wl=r=>{if(gmT==='i')return '';if(r.src==='import'||!r.res||r.res==='*')return '<i class="gmW n"></i>';const w=r.res==='1-0'?'w':r.res==='0-1'?'b':null;return w?(w===r.col?'<i class="gmW win">+</i>':'<i class="gmW loss">−</i>'):'<i class="gmW draw">=</i>';};
   $('#gmList').innerHTML=a.length?a.map((r,i)=>`<div class="gmR">${wl(r)}<button data-gi="${i}"><b>${r.w||r.b?esc(r.w||'?')+' – '+esc(r.b||'?'):L('Imported game','Partida importada')}${r.res&&r.res!=='*'?' · '+esc(r.res):''}</b><small>${new Date(r.t).toLocaleDateString()} · ${src[r.src]||''}${r.tc?' · '+esc(r.tc):''} · ${Math.ceil(r.san.length/2)} ${Math.ceil(r.san.length/2)===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></button><button class="x" data-gx="${i}" aria-label="Delete">✕</button></div>`).join(''):`<div class="e">${L('No games yet.','Aún no hay partidas.')}</div>`;
@@ -5280,10 +5280,15 @@ function botInit(){if(BOT.w||typeof Worker==='undefined')return;try{BOT.w=new Wo
   BOT.w.postMessage('uci');BOT.w.postMessage('isready');}
 function botUI(){window.BOT_ON=BOT.on;$('#botBar').hidden=!BOT.on;document.body.classList.toggle('botOn',BOT.on);$('#botL').textContent=BOT.lv;$('#botT').textContent=(LANG==='es'?'Nivel':'Level');$('#botX').textContent=LANG==='es'?'Parar':'Stop';}
 function botTick(){if(!BOT.on)return;if(drill){botStop();return;}const g=cur(),side=orient==='w'?'b':'w';
+  if(ply===line.length&&line.length&&endAt(ply))botSave(g);
   if(ply!==line.length||g.isGameOver()||endAt(ply)||g.turn()!==side)return;if(BOT.busy&&BOT.fen===g.fen())return;
   botInit();if(!BOT.w)return;const [sk,dp,mt]=BLV[BOT.lv-1];if(BOT.busy)BOT.w.postMessage('stop');
   BOT.fen=g.fen();BOT.busy=true;BOT.w.postMessage('setoption name Skill Level value '+sk);BOT.w.postMessage('position fen '+BOT.fen);
   const t0=Date.now(),fen=BOT.fen;setTimeout(()=>{if(BOT.on&&BOT.fen===fen&&cur().fen()===fen)BOT.w.postMessage('go depth '+dp+' movetime '+mt);},Math.max(0,350-(Date.now()-t0)));}
+/* a finished game against the computer goes to Games (once per game) */
+function botSave(g){const k=line.join(' ');if(BOT.saved===k)return;BOT.saved=k;const me=orient,why=endAt(ply).replace(/\.$/,'');
+  const res=g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½-½',you=prGet().name||(LANG==='es'?'Tú':'You'),bot=(LANG==='es'?'Computadora':'Computer')+' '+BOT.lv;
+  gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',w:me==='w'?you:bot,b:me==='w'?bot:you,res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
 function botStart(fresh){if(drill)stopDrill(false);if(fresh){line=[];ply=0;sel=null;orient='w';}BOT.on=true;botUI();render();}
 function botStop(){BOT.on=false;if(BOT.w&&BOT.busy)BOT.w.postMessage('stop');BOT.busy=false;botUI();render();}
 {const r0=render;render=function(){r0.apply(this,arguments);if(BOT.on)setTimeout(botTick,0);};}
