@@ -4761,7 +4761,10 @@ function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','f
 $('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();if(pop.hidden){dGrp=null;drillPopUI();}pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);if(!pop.hidden)popFit();};
 /* keep the menu fully on screen (it hangs from the Drill button, which can sit near the left edge) */
 function popFit(){pop.style.right='0px';const r=pop.getBoundingClientRect(),W=document.documentElement.clientWidth;if(r.left<8)pop.style.right=(r.left-8)+'px';else if(r.right>W-8)pop.style.right=(r.right-W+8)+'px';}
-document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.dm'))closePop();});
+/* while the Drill menu is open, a touch anywhere else only closes it (nothing behind it moves or opens) */
+{let eat=0;const out=e=>!pop.hidden&&!e.target.closest('.dm');
+  for(const t of ['pointerdown','mousedown','touchstart'])document.addEventListener(t,e=>{if(out(e)){e.stopPropagation();if(e.cancelable)e.preventDefault();eat=Date.now();if(t==='pointerdown')closePop();}},{capture:true,passive:false});
+  for(const t of ['click','pointerup','mouseup','touchend'])document.addEventListener(t,e=>{if(eat&&Date.now()-eat<800&&!e.target.closest('.dm')){e.stopPropagation();if(e.cancelable)e.preventDefault();if(t==='click')eat=0;}},{capture:true,passive:false});}
 function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
 const menu=$('#moreMenu');
 function gearClose(){$('#impBox').hidden=true;$('#liAsk').hidden=true;$('#gearMenu').hidden=true;$('#gear').setAttribute('aria-expanded','false');menu.classList.remove('info');}
