@@ -257,7 +257,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #drillPop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:min(290px,86vw);display:flex;flex-direction:column;gap:8px}
 #drillPop[hidden]{display:none}
 #drillPop p{margin:0 0 2px;font-size:13px;line-height:1.35;color:var(--mut)}
-#drillPop button{width:100%;min-height:40px}#drillPop button:not(.pri){background:#4a4845}#drillPop .dOp{display:flex;flex-direction:column;gap:6px;padding-bottom:8px;border-bottom:1px solid #55524e}#drillPop .dOp small{color:var(--mut);font-weight:700}#drillPop select{width:100%;min-height:40px;font-size:15px}#drillPop .dRow{display:flex;flex-direction:column;gap:6px}#drillPop .dOne{font-weight:800;padding:4px 0}
+#drillPop button{width:100%;min-height:40px}#drillPop button:not(.pri){background:#4a4845}#drillPop .dOp{display:flex;flex-direction:column;gap:6px}#drillPop .dOp:not(:first-child){padding-top:8px;border-top:1px solid #55524e}#drillPop .dOp small{color:var(--mut);font-weight:700}#drillPop select{width:100%;min-height:40px;font-size:15px}#drillPop .dRow{display:flex;gap:6px}#drillPop .dRow button{flex:1 1 0;min-width:0;min-height:32px;font-size:13px;padding:0 6px}#drillPop .dOne{font-weight:800;padding:4px 0}
 #drillPop button:disabled{opacity:.4;cursor:default}
 #drill{display:none;border-radius:8px;padding:14px;background:var(--panel2);border:1px solid var(--line)}
 #drill .t{font-weight:800;margin-bottom:4px}
@@ -4758,12 +4758,12 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   const mv=line.slice(0,ply),exact=ply?lines.find(l=>l.side===orient&&l.moves.join(' ')===mv.join(' ')):null;
   const thru=ply?prune(lines.filter(l=>l.side===orient&&l.moves.length>=mv.length&&mv.every((m,i)=>l.moves[i]===m))):[];
   const here=ply&&(thru.length>1||(thru.length===1&&!exact));
-  let h=here?`<button id="dHere" class="pri">${T('Drill from here','Entrenar desde aquí')} (${thru.length})</button>`:'';
+  /* the line on the board first, then every line from this position, then the whole opening */
+  const lineB=ply&&(exact||!thru.length);
+  let h=lineB?(exact?`<button id="dLine" class="pri">${T('Drill this line','Entrenar esta línea')}</button>`:`<button id="dLine" class="pri" data-save="1">${T('Save & drill this line','Guardar y entrenar esta línea')}</button>`):'';
+  if(here)h+=`<button id="dHere"${lineB?'':' class="pri"'}>${T('Drill from here','Entrenar desde aquí')} (${thru.length})</button>`;
   if(keys.length){h+=`<div class="dOp"><small>${T('Opening','Apertura')}</small>`+(keys.length>1?`<select id="dSel">${keys.sort((a,b)=>name(a).localeCompare(name(b))).map(k=>`<option value="${esc(k)}"${k===dGrp?' selected':''}>${esc(name(k))} (${prune(G.get(k)).length})</option>`).join('')}</select>`:`<div class="dOne">${esc(name(keys[0]))} (${gl.length})</div>`)+
-    `<div class="dRow"><button id="dAll"${here?'':' class="pri"'}>${T('Drill all','Entrenar todas')} (${gl.length})</button><button id="dMiss" class="pri"${gm.length?'':' disabled'}>${T('Drill missed','Entrenar fallos')} (${gm.length})</button></div></div>`;}
-  if(ply){if(exact)h+=`<button id="dLine">${T('Drill this line','Entrenar esta línea')}</button>`;
-    else if(!thru.length)h+=`<button id="dLine" data-save="1">${T('Save & drill this line','Guardar y entrenar esta línea')}</button>`;
-}
+    `<div class="dRow"><button id="dAll">${T('Drill all','Entrenar todas')} (${gl.length})</button><button id="dMiss" class="pri"${gm.length?'':' disabled'}>${T('Drill missed','Entrenar fallos')} (${gm.length})</button></div></div>`;}
   pop.innerHTML=h;
   if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();};
   if($('#dAll'))$('#dAll').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'all');};
