@@ -4757,7 +4757,9 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   if($('#dLine'))$('#dLine').onclick=e=>{closePop();let l=exact;if(e.currentTarget.dataset.save){saveLine();l=lines.find(x=>x.side===orient&&x.moves.join(' ')===mv.join(' '));}if(l)startRound([l.id],'single');};
   if($('#dHere'))$('#dHere').onclick=()=>{closePop();startRound(thru.map(l=>l.id),'all',mv);};}
 function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','false');}
-$('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();if(pop.hidden){dGrp=null;drillPopUI();}pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);};
+$('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();if(pop.hidden){dGrp=null;drillPopUI();}pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);if(!pop.hidden)popFit();};
+/* keep the menu fully on screen (it hangs from the Drill button, which can sit near the left edge) */
+function popFit(){pop.style.right='0px';const r=pop.getBoundingClientRect(),W=document.documentElement.clientWidth;if(r.left<8)pop.style.right=(r.left-8)+'px';else if(r.right>W-8)pop.style.right=(r.right-W+8)+'px';}
 document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.dm'))closePop();});
 function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
 const menu=$('#moreMenu');
