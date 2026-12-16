@@ -5562,7 +5562,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const myTurn=()=>G&&!G.over&&G.g.turn()===G.col;
   /* ---- pre-moves: queue any number while it's their turn; shown as if played, squares in dark red.
      After each of their moves the first one is played if it is legal, else the whole queue is dropped. ---- */
-  let PM=[];
+  let PM=[];const SND={};
   const canPre=()=>G&&!G.over&&G.g.turn()!==G.col;
   const sqRC=q=>[8-+q[1],'abcdefgh'.indexOf(q[0])];
   function vBd(){const b=(G?G.g:new Chess()).board().map(r=>r.slice());for(const m of PM){const [fr,fc]=sqRC(m.from),[tr,tc]=sqRC(m.to),p=b[fr][fc];if(!p)continue;
@@ -5579,6 +5579,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!ms.length){PM=[];draw();return;}tryMove(m.from,m.to);}
   function draw(){const g=G?G.g:new Chess(),o=G?G.col:'w',b=PM.length?vBd():g.board(),_pm=pcMap(bd);let h='';const pmSq=new Set(PM.flatMap(m=>[m.from,m.to]));
     const tg=new Map();if(sl&&myTurn())for(const m of g.moves({square:sl,verbose:true}))tg.set(m.to,m);
+    /* picking a pre-move: show every square that piece could go to */
+    else if(sl&&canPre())for(let r=0;r<8;r++)for(let c=0;c<8;c++){const q='abcdefgh'[c]+(8-r);if(preOk(sl,q))tg.set(q,{flags:''});}
     let chk=null;if(g.inCheck())for(let r=0;r<8;r++)for(let c=0;c<8;c++){const p=b[r][c];if(p&&p.type==='k'&&p.color===g.turn())chk='abcdefgh'[c]+(8-r);}
     const last=G&&G.last;
     for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];const cl=['sq'];
@@ -5611,7 +5613,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function applyState(s){const mv=(s.moves||'').split(' ').filter(Boolean);const g=new Chess(G.fen0);let m=null;for(const u of mv)m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
     const n=mv.length>G.moves.length&&G.moves.length===mv.length-1&&mv.slice(0,-1).join()===G.moves.join();
     G.g=g;G.moves=mv;G.last=m?[m.from,m.to]:null;G.wt=s.wtime;G.bt=s.btime;G.at=Date.now();G.status=s.status;G.winner=s.winner;G.wdraw=s.wdraw;G.bdraw=s.bdraw;
-    if(n&&m&&m.color!==G.col)try{sfx(m.captured?'capture':'move');}catch(e){}
+    /* each move makes its sound once, even if the connection restarts */
+    if(n&&m&&m.color!==G.col&&mv.length>(SND[G.id]||0))try{sfx(m.captured?'capture':'move');}catch(e){}if(mv.length>(SND[G.id]||0))SND[G.id]=mv.length;
     /* opponent gets a bigger bonus: add the difference to their clock after each of their moves */
     if(G.x&&n&&m&&m.color!==G.col&&(!s.status||s.status==='started')){const b=xBase(G.x),sec=G.x.op.i-b.i;if(sec>0)owe(G.id,sec);}
     /* the extra start time was refused before the clocks ran: try again once both sides have moved */
@@ -5652,7 +5655,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
       else if(o.type==='gameState')applyState(o);
       else if(o.type==='opponentGone'){G.gone=o.gone;ui();}
-      else if(o.type==='chatLine')xChat(o);},gCtl.signal).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect */setTimeout(()=>{if(G&&G.id===id&&!G.over&&!ov.hidden){const k=G;G=null;startGame(id,k);}},1500);}});
+      else if(o.type==='chatLine')xChat(o);},gCtl.signal).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect. Lichess closes the older connection when the same game is opened again from the same browser,
+        so many drops in a row mean another tab or app has this game open: say so and wait longer, so the two stop knocking each other off */
+        const now=Date.now(),g=G;g.dropT=(g.dropT||[]).filter(t=>now-t<20000);g.dropT.push(now);const many=g.dropT.length>=3;
+        if(many)say(L('This game is open in another tab or app. Close it.','Esta partida está abierta en otra pestaña o app. Ciérrala.'));
+        setTimeout(()=>{if(G&&G.id===id&&!G.over&&!ov.hidden){const k=G;G=null;startGame(id,k);}},many?10000:1500);}});
     clearInterval(tick);tick=setInterval(clockUI,250);}
   function stopGame(clear){if(gCtl){gCtl.abort();gCtl=null;}clearInterval(tick);if(clear){G=null;}}
   const pl=c=>{if(!G)return null;const p=c==='w'?G.w:G.b;return p?(p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'))+(p.rating?' ('+p.rating+')':''):'…';};
