@@ -5519,16 +5519,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
    cancel) and swap it in: the screen below does not change. */
 {const L=(e,x)=>LANG==='es'?x:e,API='https://lichess.org';
   const tok=()=>LI.tok,H=()=>({Authorization:'Bearer '+tok()});
-  async function nd(url,opt,on,sig){const r=await fetch(API+url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok){if(r.status===401)throw 401;let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw m||r.status;}
-    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
+  async function nd(url,opt,on,sig,beat){const r=await fetch(API+url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok){if(r.status===401)throw 401;let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw m||r.status;}
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;if(beat)beat();buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l)try{on(JSON.parse(l));}catch(e){}}}}
   const post=async(url,body)=>{const r=await fetch(API+url,{method:'POST',headers:{...H(),...(body?{'Content-Type':'application/x-www-form-urlencoded'}:{})},body:body?new URLSearchParams(body):undefined});
     if(!r.ok){let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw new Error(m||String(r.status));}try{return await r.json();}catch(e){return {};}};
   const NET={
     me:async()=>{const r=await fetch(API+'/api/account',{headers:H()});if(!r.ok)throw r.status;return r.json();},
-    events:(on,sig)=>nd('/api/stream/event',null,on,sig),
+    events:(on,sig,beat)=>nd('/api/stream/event',null,on,sig,beat),chShow:id=>fetch(API+'/api/challenge/'+id+'/show',{headers:H()}).then(r=>r.ok?r.json():null),
     seek:(c,sig)=>nd('/api/board/seek',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(c.days?{days:String(c.days),rated:String(!!c.rated)}:{time:String(c.t),increment:String(c.inc),rated:String(!!c.rated)})},()=>{},sig),
-    game:(id,on,sig)=>nd('/api/board/game/stream/'+id,null,on,sig),
+    game:(id,on,sig,beat)=>nd('/api/board/game/stream/'+id,null,on,sig,beat),
     move:(id,u)=>post(`/api/board/game/${id}/move/${u}`),resign:id=>post(`/api/board/game/${id}/resign`),abort:id=>post(`/api/board/game/${id}/abort`),
     draw:(id,yes)=>post(`/api/board/game/${id}/draw/${yes?'yes':'no'}`),
     following:async()=>{const a=[];await nd('/api/rel/following',null,u=>a.push(u));return a;},
@@ -5669,13 +5669,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const m=/\[ot:(\{.*\})\]/.exec(o.text);if(m&&!G.x){try{const y=JSON.parse(m[1]),v=p=>p&&okT(p.t)&&okS(p.i,60)&&okS(p.d,30);if(v(y.me)&&v(y.op))xStart(G.id,{me:{...y.op,d:0},op:{...y.me,d:0}},false);}catch(e){}}}
   function startGame(id,keep,col){if(G&&G.id===id)return;stopGame(true);if(!keep){PM=[];sl=null;vp=null;OMK={a:[],s:[]};}seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
     /* a reconnect keeps the board as it was (side, position, clocks) until Lichess sends the game again */
-    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};gCtl=new AbortController();draw();ui();lay();
+    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};gCtl=new AbortController();G.beat=Date.now();draw();ui();lay();
     NET.game(id,o=>{if(!G||G.id!==id)return;
       if(o.type==='gameFull'){const myId=(me&&me.id||'').toLowerCase();G.col=(o.black&&o.black.id||'').toLowerCase()===myId?'b':'w';G.w=o.white;G.b=o.black;G.clock=o.clock;G.speed=o.speed;G.rated=o.rated;
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
       else if(o.type==='gameState')applyState(o);
       else if(o.type==='opponentGone'){G.gone=o.gone;ui();}
-      else if(o.type==='chatLine')xChat(o);},gCtl.signal).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect. Lichess closes the older connection when the same game is opened again from the same browser,
+      else if(o.type==='chatLine')xChat(o);},gCtl.signal,()=>{if(G&&G.id===id)G.beat=Date.now();}).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect. Lichess closes the older connection when the same game is opened again from the same browser,
         so many drops in a row mean another tab or app has this game open: say so and wait longer, so the two stop knocking each other off */
         const now=Date.now(),g=G;g.dropT=(g.dropT||[]).filter(t=>now-t<20000);g.dropT.push(now);const many=g.dropT.length>=3;
         if(many)say(L('This game is open in another tab or app. Close it.','Esta partida está abierta en otra pestaña o app. Ciérrala.'));
@@ -5758,11 +5758,21 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       NET.follow(u).then(()=>{say(L('Added','Añadido')+' '+u);loadFriends();}).catch(e=>say(L('Could not add','No se pudo añadir')+' '+u+(e.message?': '+e.message:'')));};}
   async function loadFriends(){try{const a=await NET.following();const st=await NET.status(a.map(u=>u.id));const m=new Map(st.map(s=>[s.id,s]));
     friends=a.map(u=>({name:u.username||u.id,on:!!(m.get(u.id)||{}).online,playing:!!(m.get(u.id)||{}).playing})).sort((x,y)=>(y.on-x.on)||x.name.localeCompare(y.name));}catch(e){friends=[];}if(!G)ui();}
-  function listen(){if(evCtl)return;evCtl=new AbortController();const s=evCtl.signal;
-    NET.events(o=>{if(o.type==='gameStart'&&o.game){chOut=null;const gid=o.game.gameId||o.game.id;startGame(gid,null,o.game.color==='black'?'b':o.game.color==='white'?'w':null);if(pendOdds){const x=pendOdds;pendOdds=null;xStart(gid,x,true);}}
+  /* a game began: show it (from the event stream or from checking the challenge) */
+  function begin(gid,col){if(chOut&&chOut.id===gid)chOut=null;if(G&&G.id===gid)return;chOut=null;startGame(gid,null,col);if(pendOdds){const x=pendOdds;pendOdds=null;xStart(gid,x,true);}}
+  /* Lichess sends a keep-alive every 7 s: a connection silent for 20 s is dead, so open a new one.
+     While a challenge waits, also ask Lichess about it every 2 s, so an accepted challenge always opens the board. */
+  let evBeat=0;setInterval(()=>{if(ov.hidden||!tok())return;
+    if(evCtl&&evBeat&&Date.now()-evBeat>20000){evBeat=0;evCtl.abort();}
+    if(G&&gCtl&&!G.over&&G.beat&&Date.now()-G.beat>20000){G.beat=0;gCtl.abort();}},5000);
+  setInterval(()=>{if(ov.hidden||!chOut||!chOut.id||(G&&!G.over))return;const k=chOut;NET.chShow(k.id).then(j=>{j=j&&(j.challenge||j);if(!j||chOut!==k)return;
+    if(j.status==='accepted')begin(k.id,j.finalColor==='black'||j.color==='black'?'b':j.finalColor==='white'||j.color==='white'?'w':null);
+    else if(j.status==='declined'||j.status==='canceled'||j.status==='offline'){chOut=null;say(L('Challenge declined','Desafío rechazado'));ui();}}).catch(()=>{});},2000);
+  function listen(){if(evCtl)return;evCtl=new AbortController();const s=evCtl.signal;evBeat=Date.now();
+    NET.events(o=>{evBeat=Date.now();if(o.type==='gameStart'&&o.game){begin(o.game.gameId||o.game.id,o.game.color==='black'?'b':o.game.color==='white'?'w':null);}
       else if(o.type==='gameFinish'){/* the game stream ends it */}
       else if(o.type==='challenge'&&o.challenge){const c=o.challenge;if(c.challenger&&me&&c.challenger.id===me.id)return;if(!chIn.some(x=>x.id===c.id))chIn.push(c);if(!G)ui();}
-      else if((o.type==='challengeCanceled'||o.type==='challengeDeclined')&&o.challenge){chIn=chIn.filter(x=>x.id!==o.challenge.id);if(chOut&&chOut.id===o.challenge.id){chOut=null;say(L('Challenge declined','Desafío rechazado'));}if(!G)ui();}},s)
+      else if((o.type==='challengeCanceled'||o.type==='challengeDeclined')&&o.challenge){chIn=chIn.filter(x=>x.id!==o.challenge.id);if(chOut&&chOut.id===o.challenge.id){chOut=null;say(L('Challenge declined','Desafío rechazado'));}if(!G)ui();}},s,()=>{evBeat=Date.now();})
       .catch(e=>{if(e===401){liSet(null);ui();}}).finally(()=>{if(evCtl&&evCtl.signal===s){evCtl=null;if(!ov.hidden)setTimeout(()=>{if(!ov.hidden)listen();},3000);}});}
   function lay(){if(G)ovLay(ov);else{ov.classList.remove('pzPc','pzLand');for(const e of [ov.querySelector('.tbar'),ov.querySelector('.pzbw'),ov.querySelector('.pzside')])e.removeAttribute('style');}}
   window.addEventListener('resize',()=>{if(!ov.hidden){lay();setTimeout(()=>{if(!ov.hidden)lay();},350);}});
