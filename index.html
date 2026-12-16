@@ -4561,13 +4561,18 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
     const m=mid();pv.style.left=(m.x-pz.fx*pv.offsetWidth)+'px';pv.style.top=(m.y-pz.fy*pv.offsetHeight)+'px';keepIn();};
   pv.addEventListener('pointerdown',e=>{e.stopPropagation();{const bt=e.target.closest('button');pvArm=bt?bt.id:null;if(bt)return;}pv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(e.target.closest('.rz')){rz={x:e.clientX,y:e.clientY,w:bd.offsetWidth};st=null;return;}
-    if(P.size===2){st=null;pz=pzStart();}else{pz=null;st={x:e.clientX,y:e.clientY,l:pv.offsetLeft,t:pv.offsetTop};}});
+    if(P.size===2){st=null;pz=pzStart();}else{pz=null;st={x:e.clientX,y:e.clientY,l:pv.offsetLeft,t:pv.offsetTop};
+      /* touching a piece you can move (or a square it can go to): the panel stays put, the touch is a move */
+      const q=e.target.closest('#trBoard .sq');if(q&&TR.cur){const g=new Chess();try{for(const m of TR.cur.mv.slice(0,TR.k))g.move(m);}catch(err){}const pc=g.get(q.dataset.s);
+        if((pc&&pc.color===g.turn())||(TR.sel&&g.moves({square:TR.sel,verbose:true}).some(m=>m.to===q.dataset.s)))st.piece=q.dataset.s;}}});
   pv.addEventListener('pointermove',e=>{if(!P.has(e.pointerId))return;P.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(rz){setW(rz.w+Math.max(e.clientX-rz.x,e.clientY-rz.y));return;}
     if(pz&&P.size===2){pzMove();return;}
-    if(!st)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
+    if(!st||st.piece)return;const v=$('#trView'),mx=v.clientWidth-pv.offsetWidth,my=v.clientHeight-pv.offsetHeight;
     pv.style.left=Math.max(0,Math.min(mx-M,st.l+e.clientX-st.x))+'px';pv.style.top=Math.max(M,Math.min(my-M,st.t+e.clientY-st.y))+'px';});
-  const end=e=>{if(st&&!st.noTap&&e.type==='pointerup'&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<7){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq');if(sq)trTap(sq.dataset.s);}P.delete(e.pointerId);rz=null;const was=pz;if(P.size<2)pz=null;st=null;
+  const end=e=>{if(st&&st.piece&&e.type==='pointerup'){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq'),to=sq&&sq.dataset.s;
+      if(to===st.piece||!to||Math.hypot(e.clientX-st.x,e.clientY-st.y)<8)trTap(st.piece);else{if(TR.sel!==st.piece){TR.sel=st.piece;}trTap(to);}}
+    else if(st&&!st.noTap&&e.type==='pointerup'&&Math.hypot(e.clientX-st.x,e.clientY-st.y)<7){const q=document.elementFromPoint(e.clientX,e.clientY),sq=q&&q.closest('#trBoard .sq');if(sq)trTap(sq.dataset.s);}P.delete(e.pointerId);rz=null;const was=pz;if(P.size<2)pz=null;st=null;
     if(was&&P.size===1){const [q]=[...P.values()];st={x:q.x,y:q.y,l:pv.offsetLeft,t:pv.offsetTop,noTap:true};}};pv.addEventListener('pointerup',end);pv.addEventListener('pointercancel',end);
   pv.addEventListener('wheel',e=>{e.stopPropagation();e.preventDefault();setW(bd.offsetWidth*Math.exp(-e.deltaY*.0015));},{passive:false});}
 /* Delete the picked branches: removes the saved lines that run through them (two taps to confirm). */
