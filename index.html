@@ -193,6 +193,11 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .onBox{background:var(--panel2,#262421);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}.onBox p{margin:0;color:var(--mut)}.onH{font-weight:800;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 .tcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tcs .tc{min-height:48px;padding:0;font-size:16px}.tcs .tc.on{box-shadow:inset 0 0 0 3px var(--acc);color:#fff}
 .onBk{display:flex;align-items:center;gap:8px}.onBk b{flex:1;text-align:center;font-size:17px;margin-right:44px}.onBkB{width:44px;min-height:40px;padding:0;display:grid;place-items:center;background:transparent;color:var(--mut)}
+.tcMore{background:transparent;color:var(--mut);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;width:100%;box-shadow:none;border:0}
+.tcCu{background:#262421;border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:8px}.tcL{text-align:center;color:var(--mut);font-size:14px}.tcL b{color:var(--ink)}
+.tcR{display:flex;align-items:center;gap:12px;color:var(--mut)}.tcR span{min-width:28px;text-align:center}.tcR input{flex:1;-webkit-appearance:none;appearance:none;height:10px!important;min-height:0!important;padding:0!important;border:0!important;box-shadow:none!important;border-radius:5px;background:#3c3a37;outline:none;margin:0}
+.tcR input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:0;cursor:pointer}.tcR input::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0}
+.tcSel{min-height:48px;font-size:16px;width:100%}.tcSel:disabled{opacity:.45}
 .tcG{display:flex;flex-direction:column;gap:8px}.tcH{display:flex;align-items:center;gap:10px}.tcH b{font-size:16px}.tcH small{color:var(--mut);font-weight:700}
 .onTcB{display:flex;align-items:center;gap:12px;justify-content:center;min-height:56px;font-size:18px;position:relative;width:100%}.onTcB .chev{position:absolute;right:14px;color:var(--mut)}
 .onBig{min-height:60px;font-size:20px;font-weight:800;width:100%}.onList{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;font-size:17px;width:100%}
@@ -5462,11 +5467,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     blitz:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f2c13b"/></svg>',
     rapid:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#81b64c" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 2v3"/></svg>',
     daily:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f2a93b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#f2a93b55"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
-  const TCG=[['bullet',L('Bullet','Bala'),[[1,0],[1,1],[2,1]]],['blitz','Blitz',[[3,0],[3,2],[5,0]]],['rapid',L('Rapid','Rápida'),[[10,0],[10,5],[15,10]]],['daily',L('Daily','Diaria'),[{days:1},{days:3},{days:7}]]];
-  const tcKey=t=>t.days?'d'+t.days:t[0]+'+'+t[1],tcName=t=>t.days?(t.days+' '+(t.days>1?L('days','días'):L('day','día'))):(t[1]?t[0]+' + '+t[1]:t[0]+' min');
-  const tcFind=k=>{for(const [g,,a] of TCG)for(const t of a)if(tcKey(t)===k)return [g,t];return ['rapid',[10,5]];};
+  const TCG=[['bullet',L('Bullet','Bala'),[[1,0],[1,1],[2,1]],[]],['blitz','Blitz',[[3,0],[3,2],[5,0]],[[5,3]]],['rapid',L('Rapid','Rápida'),[[10,0],[10,5],[15,10]],[[20,0],[30,0],[60,0]]],['daily',L('Daily','Diaria'),[{days:1},{days:3},{days:7}],[{days:2},{days:5},{days:14}]]];
+  /* custom clock: minute steps Lichess accepts (15/30/45/90 s, then whole minutes) */
+  const CM=[0,.25,.5,.75,1,1.5,...Array.from({length:119},(_,i)=>i+2)];
+  const tcKey=t=>t.days?'d'+t.days:t[0]+'+'+t[1],mn=m=>m<1?{.25:'¼',.5:'½',.75:'¾'}[m]||'0':m===1.5?'1½':m,tcName=t=>t.days?(t.days+' '+(t.days>1?L('days','días'):L('day','día'))):(t[1]?mn(t[0])+' + '+t[1]:mn(t[0])+' min');
+  const tcGrp=t=>{const e=t[0]*60+t[1]*40;return e<180?'bullet':e<480?'blitz':'rapid';};
+  const tcFind=k=>{for(const [g,,a,b] of TCG)for(const t of a.concat(b))if(tcKey(t)===k)return [g,t];const m=/^([\d.]+)\+(\d+)$/.exec(k||'');if(m){const t=[+m[1],+m[2]];if(CM.includes(t[0])&&t[1]<=60&&(t[0]||t[1]))return [tcGrp(t),t];}return ['rapid',[10,5]];};
   let me=null,evCtl=null,seekCtl=null,gCtl=null,seekC=null,chIn=[],chOut=null,friends=[],G=null,tick=0,msgT='';
-  const sc={rated:ls.get('ot.onRated')==='1',tc:ls.get('ot.onTc2')||'10+5'};let view='lobby';
+  const sc={rated:ls.get('ot.onRated')==='1',tc:ls.get('ot.onTc2')||'10+5',more:ls.get('ot.onTcMore')==='1'};let view='lobby';
   const fmt=ms=>{if(ms==null)return '';ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
   const hasScope=()=>ls.get('ot.liScope')==='play';
   /* ---- board ---- */
@@ -5517,7 +5525,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* ---- side panel ---- */
   const say=t=>{msgT=t;const m=$('#onMsg');if(m)m.textContent=t;};
   function ui(){$('#onUser').textContent=me?me.username:'';
-    if(!tok()||!hasScope()){side.innerHTML=`<div class="onBox"><p>${tok()?L('Reconnect Lichess to play online.','Vuelve a conectar Lichess para jugar online.'):L('Play online with your Lichess account.','Juega online con tu cuenta de Lichess.')}</p><button id="onCon" class="pri">${tok()?L('Reconnect Lichess','Reconectar Lichess'):L('Connect Lichess','Conectar Lichess')}</button></div>`;
+    if(!tok()||!hasScope()){side.innerHTML=`<div class="onBox"><p>${tok()?L('Your Lichess login is from before online play. Approve it once more on Lichess to play.','Tu sesión de Lichess es de antes del juego online. Apruébala una vez más en Lichess para jugar.'):L('Play online with your Lichess account.','Juega online con tu cuenta de Lichess.')}</p><button id="onCon" class="pri">${tok()?L('Reconnect Lichess','Reconectar Lichess'):L('Connect Lichess','Conectar Lichess')}</button></div>`;
       $('#onCon').onclick=()=>{ls.set('ot.liAfter','online');liConnect(true);};ov.classList.remove('inGame');return;}
     ov.classList.toggle('inGame',!!G);
     if(G){const res=G.over?(G.winner?(G.winner===(G.col==='w'?'white':'black')?L('You won','Has ganado'):L('You lost','Has perdido')):L('Draw','Tablas'))+' · '+(RES[G.status]||G.status):'';
@@ -5537,8 +5545,18 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       clockUI();return;}
     const back=t=>`<div class="onBk"><button class="onBkB" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
     const [cg,ct]=tcFind(sc.tc);
-    if(view==='tc'){side.innerHTML=back(L('Time','Tiempo'))+TCG.map(([g,n,a])=>`<div class="tcG"><div class="tcH">${IC[g]}<b>${n}</b>${g==='daily'?`<small>${L('(max time per move)','(tiempo máx. por jugada)')}</small>`:''}</div><div class="tcs">${a.map(t=>`<button class="tc${tcKey(t)===sc.tc?' on':''}" data-k="${tcKey(t)}">${tcName(t)}</button>`).join('')}</div></div>`).join('');
-      side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};side.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{sc.tc=b.dataset.k;ls.set('ot.onTc2',sc.tc);view='lobby';ui();});return;}
+    if(view==='tc'){const cu=ct.days?[10,0]:ct;side.innerHTML=back(L('Time','Tiempo'))+TCG.map(([g,n,a,b])=>`<div class="tcG"><div class="tcH">${IC[g]}<b>${n}</b>${g==='daily'?`<small>${L('(max time per move)','(tiempo máx. por jugada)')}</small>`:''}</div><div class="tcs">${(sc.more?a.concat(b):a).map(t=>`<button class="tc${tcKey(t)===sc.tc?' on':''}" data-k="${tcKey(t)}">${tcName(t)}</button>`).join('')}</div></div>`).join('')+
+        (sc.more?`<div class="tcCu"><div class="tcH"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9a9792" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-4M10 2h4"/></svg><b>${L('Custom','Personalizado')}</b></div>
+          <div class="tcL">${L('Initial time','Tiempo inicial')} <b id="tcMv"></b></div><div class="tcR"><span>0</span><input type="range" id="tcM" min="0" max="${CM.length-1}" value="${Math.max(0,CM.indexOf(cu[0]))}"><span>120</span></div>
+          <div class="tcL">${L('Bonus time','Tiempo extra')} <b id="tcIv"></b></div><div class="tcR"><span>0</span><input type="range" id="tcI" min="0" max="60" value="${cu[1]}"><span>60</span></div>
+          <button id="tcSel" class="tcSel">${L('Select','Elegir')}</button></div>`:'')+
+        `<button id="tcMore" class="tcMore">${sc.more?L('Fewer time controls','Menos opciones'):L('More time controls','Más opciones')}<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="${sc.more?'M6 15l6-6 6 6':'M6 9l6 6 6-6'}"/></svg></button>`;
+      side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};side.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{sc.tc=b.dataset.k;ls.set('ot.onTc2',sc.tc);view='lobby';ui();});
+      $('#tcMore').onclick=()=>{sc.more=!sc.more;ls.set('ot.onTcMore',sc.more?'1':'0');const y=side.scrollTop;ui();side.scrollTop=y;};
+      if(sc.more){const m=$('#tcM'),i=$('#tcI'),up=()=>{const t=CM[+m.value];$('#tcMv').textContent=mn(t)+' min';$('#tcIv').textContent=i.value+' '+L('sec','s');$('#tcSel').disabled=!t&&!+i.value;
+          for(const [r,v] of [[m,+m.value/(CM.length-1)],[i,+i.value/60]])r.style.background=`linear-gradient(90deg,var(--acc) calc(14px + ${v} * (100% - 28px)),#3c3a37 0)`;};
+        m.oninput=i.oninput=up;up();$('#tcSel').onclick=()=>{sc.tc=CM[+m.value]+'+'+i.value;ls.set('ot.onTc2',sc.tc);view='lobby';ui();};}
+      return;}
     const chRows=chIn.length?`<div class="onBox"><div class="onH">${L('Challenges','Desafíos')}</div>${chIn.map(c=>`<div class="onRow"><span>${esc(c.challenger&&c.challenger.name||'?')} · ${c.timeControl&&c.timeControl.show||''}${c.rated?' · '+L('rated','puntuada'):''}</span><button class="pri sm" data-acc="${esc(c.id)}">${L('Accept','Aceptar')}</button><button class="sm" data-dec="${esc(c.id)}">✕</button></div>`).join('')}</div>`:'';
     const tcBtn=`<button id="onTcB" class="onTcB">${IC[cg]}<b>${tcName(ct)}</b><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
     if(view==='friends')side.innerHTML=back(L('Play a friend','Jugar con un amigo'))+tcBtn+`<label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>`+chRows+
@@ -5572,7 +5590,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       .catch(e=>{if(e===401){liSet(null);ui();}}).finally(()=>{if(evCtl&&evCtl.signal===s){evCtl=null;if(!ov.hidden)setTimeout(()=>{if(!ov.hidden)listen();},3000);}});}
   function lay(){if(G)ovLay(ov);else{ov.classList.remove('pzPc','pzLand');for(const e of [ov.querySelector('.tbar'),ov.querySelector('.pzbw'),ov.querySelector('.pzside')])e.removeAttribute('style');}}
   window.addEventListener('resize',()=>{if(!ov.hidden){lay();setTimeout(()=>{if(!ov.hidden)lay();},350);}});
-  async function open(){ov.hidden=false;document.body.style.overflow='hidden';draw();ui();lay();if(!tok()||!hasScope())return;
+  async function open(){ov.hidden=false;document.body.style.overflow='hidden';draw();ui();lay();if(!tok())return;
+    /* already signed in (e.g. for the opening database): ask Lichess what this login may do, so a full login is not asked twice */
+    if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];
+        if(t===null){liSet(null);}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
     try{me=await NET.me();}catch(e){if(e===401){liSet(null);}ui();return;}ui();listen();loadFriends();}
   function close(){ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
