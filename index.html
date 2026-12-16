@@ -4686,6 +4686,18 @@ $('#liGo').onclick=()=>liConnect();$('#liNo').onclick=()=>{$('#liAsk').hidden=tr
 $('#bImport').onclick=()=>{const b=$('#impBox');b.hidden=!b.hidden;if(!b.hidden){$('#impTxt').value='';$('#impTxt').focus();}};
 $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
 function nameFor(moves){const g=new Chess();let best=null;for(const m of moves){g.move(m);const n=names[key(g.fen())];if(n)best=n;}return best?best[1]:'Imported line';}
+/* PGN movetext with (variations) -> every branch as its own move list. Comments, NAGs and results are ignored. */
+function pgnTree(txt){const toks=txt.replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ').replace(/\$\d+/g,' ').replace(/([()])/g,' $1 ').split(/\s+/).filter(Boolean);
+  const leaves=[],stack=[],br={w:0,b:0};let cur=[],prev=[],bad=false,g=new Chess();
+  const load=a=>{g=new Chess();for(const m of a)g.move(m);};
+  for(let t of toks){
+    if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();br[cur.length%2?'b':'w']++;load(cur);}else bad=true;prev=null;continue;}
+    if(t===')'){if(!stack.length)continue;if(!bad&&cur.length)leaves.push(cur);({cur,prev,bad}=stack.pop());load(cur);continue;}
+    t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½)$/.test(t)||bad)continue;
+    try{const m=g.move(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}
+  if(cur.length)leaves.push(cur);
+  const k=a=>a.join(' '),all=[...new Map(leaves.map(a=>[k(a),a])).values()];
+  return {leaves:all.filter(a=>!all.some(b=>b.length>a.length&&k(b).startsWith(k(a)+' '))),br};}
 function parseLines(txt){
   txt=txt.trim();if(!txt)return[];
   try{const j=JSON.parse(txt);const arr=Array.isArray(j)?j:j.lines;if(Array.isArray(arr))return arr.map(x=>({name:x&&x.name,side:x&&x.side,moves:x&&Array.isArray(x.moves)?x.moves.map(String):null,missed:x&&x.missed}));}catch(e){}
@@ -4693,17 +4705,19 @@ function parseLines(txt){
     const sm=mv.match(/^\s*(W|B|White|Black|Blancas|Negras)\s*:\s*/i);if(sm){side=/^(w|white|blancas)$/i.test(sm[1])?'w':'b';mv=mv.slice(sm[0].length);}
     const bar=mv.indexOf('|');if(bar>=0){name=mv.slice(bar+1).trim()||null;mv=mv.slice(0,bar);}return {side,name,mv};};
   const chunks=[];let gm=null;
-  const flush=()=>{if(gm&&gm.m.trim()){const o=(gm.h.match(/\[Opening\s+"([^"]*)"/)||[])[1];chunks.push({side:null,name:o||null,mv:gm.m});}gm=null;};
+  const flush=()=>{if(gm&&gm.m.trim()){const o=(gm.h.match(/\[Opening\s+"([^"]*)"/)||[])[1],or=(gm.h.match(/\[Orientation\s+"(white|black)"/i)||[])[1];chunks.push({side:or?or[0].toLowerCase():null,name:o||null,mv:gm.m});}gm=null;};
   for(const ln of txt.split(/\r?\n/)){
     if(/^\s*\[\w+\s+"/.test(ln)){if(gm&&gm.m.trim())flush();if(!gm)gm={h:'',m:''};gm.h+=ln+'\n';}
     else if(gm){if(!ln.trim()){if(gm.m.trim())flush();}else gm.m+=' '+ln;}
     else if(ln.trim())chunks.push(one(ln));
   }
   flush();
-  return chunks.map(c=>{const toks=c.mv.replace(/\{[^}]*\}/g,' ').replace(/\([^)]*\)/g,' ').replace(/\$\d+/g,' ').split(/\s+/)
-      .map(t=>t.replace(/^\d+\.+/,'')).filter(t=>t&&!/^(1-0|0-1|1\/2-1\/2|\*|½-½)$/.test(t));
-    const g=new Chess(),mv=[];for(const t of toks){try{const m=g.move(t.replace(/[!?]+$/,''));mv.push(m.san);}catch(e){break;}}
-    return {side:c.side||'w',name:c.name||(mv.length?nameFor(mv):null),moves:mv.length?mv:null};});
+  const T=chunks.map(c=>pgnTree(c.mv)),BR={w:0,b:0};T.forEach((t,i)=>{if(!chunks[i].side){BR.w+=t.br.w;BR.b+=t.br.b;}});
+  return chunks.flatMap((c,i)=>{const t=T[i];
+    /* Side: told explicitly, else the side whose moves don't branch across the whole paste (a repertoire branches on the opponent's replies), else by the opening's name. */
+    const side=c.side||(BR.w!==BR.b?(BR.w>BR.b?'b':'w'):/Defen[cs]e|Counter|Gambit Declined/i.test(((c.name||nameFor(t.leaves[0]||[])||'')+'').split(':')[0])?'b':'w');
+    if(!t.leaves.length)return [{side,name:null,moves:null}];
+    return t.leaves.map(mv=>({side,name:(t.leaves.length===1&&c.name)||nameFor(mv)||c.name,moves:mv}));});
 }
 $('#impGo').onclick=async()=>{
   const arr=parseLines($('#impTxt').value);
@@ -4714,7 +4728,7 @@ $('#impGo').onclick=async()=>{
     if(!valid(l)){skipped++;continue;}
     if(Array.isArray(x.missed)){const a=x.missed.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<l.moves.length);if(a.length&&!isMissed(l)){miss[mkey(l)]=a;saveMiss();}}
     if(lines.some(o=>o.side===l.side&&o.moves.join(' ')===l.moves.join(' '))){skipped++;continue;}
-    if(store){try{await store.col.doc(l.id).set({...l});}catch(err){l.unsynced=true;}}else l.unsynced=true;
+    if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;
     lines.push(l);added++;
   }
   saveCache();renderLines();
