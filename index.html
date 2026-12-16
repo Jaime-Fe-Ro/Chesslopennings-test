@@ -81,7 +81,7 @@ h1 svg{flex:none}
 #promo button{width:72px;height:72px;padding:0;background-color:var(--lt);background-size:84%;background-repeat:no-repeat;background-position:center}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
-.nav .sp{flex:0 0 8px;min-width:0}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
+.nav .sp{flex:0 0 8px;min-width:0}#nav #bFlag{flex:0 0 32px;background:transparent;color:#6e6b67;box-shadow:none;border:0}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
 #menuW{position:absolute;top:max(2px,env(safe-area-inset-top));right:calc(max(2px,env(safe-area-inset-right)) + 32px);z-index:41}
 #menuB{width:34px;height:30px;min-height:0;padding:0;display:grid;place-items:center;background:#3c3a37;color:#e8e6e3;border-radius:6px}
 #menuP{position:absolute;right:0;top:100%;margin-top:4px;background:#3c3a37;border-radius:10px;padding:6px;box-shadow:0 8px 24px rgba(0,0,0,.45);display:flex;flex-direction:column;gap:4px;min-width:190px}#menuP[hidden]{display:none}
@@ -369,6 +369,7 @@ body.drilling #eng{visibility:hidden}
       <button id="bFwd" aria-label="Forward one move" title="Forward (→)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <button id="bEnd" aria-label="Go to last move" title="End (End)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button>
       <button id="bFlip" aria-label="Flip board" title="Flip board (F)"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg></button>
+      <button id="bFlag" aria-label="Flag this position" title="Flag this position"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></button>
       <button id="bFs" aria-label="Full screen" title="Full screen" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="fsP" d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button>
       <button id="bInst" aria-label="Install app" title="Install app" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg></button>
       <span class="sp"></span>
@@ -4082,7 +4083,7 @@ function renderMoves(){
   let h='';
   line.forEach((m,i)=>{
     if(i%2===0)h+=`<span class="n">${i/2+1}.</span>`;
-    h+=`<button data-p="${i+1}" class="${i+1===ply?'on':''}">${esc(m)}</button>`;
+    h+=`<button data-p="${i+1}" class="${i+1===ply?'on':''}${FLAGS[flKey(orient,line.slice(0,i+1))]?' fl':''}">${esc(m)}</button>`;
   });
   const g=cur();
   if(ply===line.length&&g.isGameOver()){
@@ -4351,7 +4352,7 @@ function groupsOf(){
 let selMode=false,picked=new Set(),lpDone=false;
 function rowHtml(l,sub,fam){
   let nm=l.name;if(sub&&nm.startsWith(fam+':'))nm=nm.slice(fam.length+1).trim();else if(sub&&nm===fam)nm='Main';
-  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span></b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
+  return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span>${lineFlagged(l)?`<span class="lnFl"><svg viewBox="0 0 24 24" width="12" height="12" fill="#f0883e" stroke="#f0883e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>`:''}</b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
 }
 function renderLines(){
   const ul=$('#lines');
@@ -4362,7 +4363,7 @@ function renderLines(){
     const fam=g.slice(2);
     if(ls.length===1){h+=rowHtml(ls[0],false,fam);continue;}
     const open=openGroups.has(g);
-    h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)} <span class="cnt">${ls.length}</span></b></button><button class="gtr" data-a="gtree" title="Tree of this opening" aria-label="Tree of this opening"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><circle cx="5" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="19" cy="20" r="2"/><path d="M12 6v14M12 11c-7 0-7 4-7 7M12 11c7 0 7 4 7 7"/></svg></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button><button class="x" data-a="gdel" aria-label="Delete all lines of this opening" title="Delete all lines of this opening">✕</button>${selMode?(()=>{const k=ls.filter(l=>picked.has(l.id)).length;return `<button class="gck" data-a="gsel" aria-label="Select all lines of this opening"><span class="ck${k===ls.length?' on':k?' part':''}"></span></button>`;})():''}</li>`;
+    h+=`<li class="grp" data-g="${esc(g)}"><button class="ln gt" data-a="gtog" aria-expanded="${open}"><b><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span class="side ${ls[0].side}"></span>${esc(fam)}${ls.some(lineFlagged)?`<span class="lnFl"><svg viewBox="0 0 24 24" width="12" height="12" fill="#f0883e" stroke="#f0883e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>`:''} <span class="cnt">${ls.length}</span></b></button><button class="gtr" data-a="gtree" title="Tree of this opening" aria-label="Tree of this opening"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><circle cx="5" cy="20" r="2"/><circle cx="12" cy="20" r="2"/><circle cx="19" cy="20" r="2"/><path d="M12 6v14M12 11c-7 0-7 4-7 7M12 11c7 0 7 4 7 7"/></svg></button><button data-a="gdrill" title="Drill all lines of this opening">Drill</button><button class="x" data-a="gdel" aria-label="Delete all lines of this opening" title="Delete all lines of this opening">✕</button>${selMode?(()=>{const k=ls.filter(l=>picked.has(l.id)).length;return `<button class="gck" data-a="gsel" aria-label="Select all lines of this opening"><span class="ck${k===ls.length?' on':k?' part':''}"></span></button>`;})():''}</li>`;
     if(open)h+=ls.map(l=>rowHtml(l,true,fam)).join('');
   }
   ul.innerHTML=h;
@@ -4418,9 +4419,9 @@ function trDraw0(){
   const pth=new Set();for(let x=TR.cur;x;x=x.up)pth.add(x.id);
   for(const n of TR.all)for(const c of n.kids){const on=c.ids.some(i=>sel.has(i));const y1=n.y+n.h,y2=c.y,my=(y1+y2)/2;
     h+=`<path class="te${under.has(c.id)?' cut':on?' inc':''}${isGhost(c)?' gh':''}${pth.has(c.id)?' pth':''}" d="M${n.x} ${y1}C${n.x} ${my} ${c.x} ${my} ${c.x} ${y2}"/>`;}
-  for(const n of TR.all){const cls=(under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'')+(isGhost(n)?' gh':'')+(pth.has(n.id)?' pth':'');let j=n.d;
-    h+=`<g class="tn${cls}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
-      const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
+  for(const n of TR.all){const cls=(under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'')+(isGhost(n)?' gh':'')+(pth.has(n.id)?' pth':'');let j=n.d;const fk=i=>!!FLAGS[flKey(TR.g[0],n.mv.slice(0,i+1))];let nf=false;for(let i=n.d;i<n.p;i++)if(fk(i))nf=true;
+    h+=`<g class="tn${cls}${nf?' flg':''}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
+      const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':'',r!=='Start'&&fk(j-1)?'fl':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}</g>`;}
   $('#trG').innerHTML=h;
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trDel').disabled=!sel.size;
@@ -4671,6 +4672,12 @@ function saveLine(){
 $('#bSave').onclick=saveLine;
 /* Show the current position in the tree diagram: the family that already has it, else where it would be saved (as a provisional branch). */
 /* ---------- position notes: saved per position (FEN without the move counters), so transpositions share a note ---------- */
+/* ---------- flags: mark one position (side + moves to it); shown in the move list, the tree and saved lines ---------- */
+let FLAGS={};try{const o=JSON.parse(localStorage.getItem('ot.flags')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))FLAGS=o;}catch(e){}
+const flKey=(side,mv)=>side+'|'+mv.join(' ');
+const lineFlagged=l=>Object.keys(FLAGS).some(k=>{const [sd,m]=[k[0],k.slice(2)];return sd===l.side&&m&&(l.moves.join(' ')+' ').startsWith(m+' ');});
+function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0&&!!FLAGS[flKey(orient,line.slice(0,ply))]);b.disabled=!ply;}
+$('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
 let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}
 const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
 function noteUI(){const t=NOTES[noteKey()],has=!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
@@ -4908,7 +4915,7 @@ function render(){
   $('#bFlip').disabled=!!locked;
   $('#bStart').disabled=$('#bBack').disabled=locked||ply===0;
   $('#bFwd').disabled=$('#bEnd').disabled=locked||ply===line.length;
-  $('#bReset').hidden=!!drill;$('#nav').classList.toggle('drilling',!!drill);$('#bSave').disabled=!ply;$('#bFind').disabled=!ply||!!locked;updDrillBtn();noteUI();
+  $('#bReset').hidden=!!drill;$('#nav').classList.toggle('drilling',!!drill);$('#bSave').disabled=!ply;$('#bFind').disabled=!ply||!!locked;updDrillBtn();noteUI();flagUI();
   /* while drilling, buttons that can't be used are gone, not greyed out */
   for(const id of ['bStart','bBack','bFwd','bEnd','bFlip','bSave','bFind','bDrill'])$('#'+id).classList.toggle('dgone',!!locked&&(id==='bSave'||$('#'+id).disabled));
   $('#nav').classList.toggle('empty',![...$('#nav').children].some(b=>b.tagName==='BUTTON'&&!b.hidden&&!b.classList.contains('dgone')));
