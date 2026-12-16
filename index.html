@@ -189,12 +189,16 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #onOv .tbar .pzBack{display:inline-flex;align-items:center;gap:2px;padding:0 10px 0 4px;font-weight:700}#onUser{color:var(--mut);font-weight:700;font-size:13px}
 #onOv.pzPc .tbar{position:fixed;padding:0;border:0;z-index:2}#onOv.pzPc .pzb{display:block;padding:0;overflow:visible}#onOv.pzPc .pzbw{position:fixed}#onOv.pzPc .pzside{position:fixed;overflow:auto}
 #onBoard{container-type:inline-size;width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border-radius:4px;overflow:hidden;touch-action:none;position:relative}#onBoard .pc{cursor:pointer}#onBoard .pc.drag{z-index:10;cursor:grabbing;transition:none}
-#onOv:not(.inGame) #onBoard{opacity:.45;pointer-events:none}
+#onOv:not(.inGame) #onBoard{opacity:.45;pointer-events:none}@media (max-width:900px) and (orientation:portrait),(max-width:560px){#onOv:not(.inGame) .pzbw{display:none}}
 .onBox{background:var(--panel2,#262421);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}.onBox p{margin:0;color:var(--mut)}.onH{font-weight:800;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
-.tcs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.tcs .tc{min-height:44px;padding:0;font-size:15px}.tcs .tc.on{box-shadow:inset 0 0 0 2px var(--acc);color:#fff}
+.tcs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.tcs .tc{min-height:48px;padding:0;font-size:16px}.tcs .tc.on{box-shadow:inset 0 0 0 3px var(--acc);color:#fff}
+.onBk{display:flex;align-items:center;gap:8px}.onBk b{flex:1;text-align:center;font-size:17px;margin-right:44px}.onBkB{width:44px;min-height:40px;padding:0;display:grid;place-items:center;background:transparent;color:var(--mut)}
+.tcG{display:flex;flex-direction:column;gap:8px}.tcH{display:flex;align-items:center;gap:10px}.tcH b{font-size:16px}.tcH small{color:var(--mut);font-weight:700}
+.onTcB{display:flex;align-items:center;gap:12px;justify-content:center;min-height:56px;font-size:18px;position:relative;width:100%}.onTcB .chev{position:absolute;right:14px;color:var(--mut)}
+.onBig{min-height:60px;font-size:20px;font-weight:800;width:100%}.onList{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;font-size:17px;width:100%}
 .seeking{background:#3c3a37;animation:onPulse 1.4s ease-in-out infinite}@keyframes onPulse{50%{opacity:.6}}
 .onRow{display:flex;align-items:center;gap:8px;min-height:40px}.onRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onRow .sm{min-height:34px;padding:0 10px}.onRow .x{background:transparent;color:var(--mut)}.onRow .x.sure{color:#e05a4f}
-.dot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.dot.on{background:#81b64c}#onFr .e{color:var(--mut);font-size:14px}
+.onDot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.onDot.on{background:#81b64c}#onFr .e{color:var(--mut);font-size:14px}
 #onAdd{display:flex;gap:6px}#onAdd input{flex:1;min-width:0;background:#1b1a18;color:var(--ink,#eee);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:38px;font:inherit}#onAdd button{min-height:38px}
 #onMsg{color:var(--mut);font-size:13px;min-height:1em}
 .onPl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;padding:6px 2px}.onPl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -5423,7 +5427,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
    cancel) and swap it in: the screen below does not change. */
 {const L=(e,x)=>LANG==='es'?x:e,API='https://lichess.org';
   const tok=()=>LI.tok,H=()=>({Authorization:'Bearer '+tok()});
-  async function nd(url,opt,on,sig){const r=await fetch(API+url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok)throw r.status;
+  async function nd(url,opt,on,sig){const r=await fetch(API+url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok){if(r.status===401)throw 401;let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw m||r.status;}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l)try{on(JSON.parse(l));}catch(e){}}}}
   const post=async(url,body)=>{const r=await fetch(API+url,{method:'POST',headers:{...H(),...(body?{'Content-Type':'application/x-www-form-urlencoded'}:{})},body:body?new URLSearchParams(body):undefined});
@@ -5431,19 +5435,26 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const NET={
     me:async()=>{const r=await fetch(API+'/api/account',{headers:H()});if(!r.ok)throw r.status;return r.json();},
     events:(on,sig)=>nd('/api/stream/event',null,on,sig),
-    seek:(c,sig)=>nd('/api/board/seek',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({time:String(c.t),increment:String(c.inc),rated:String(!!c.rated)})},()=>{},sig),
+    seek:(c,sig)=>nd('/api/board/seek',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(c.days?{days:String(c.days),rated:String(!!c.rated)}:{time:String(c.t),increment:String(c.inc),rated:String(!!c.rated)})},()=>{},sig),
     game:(id,on,sig)=>nd('/api/board/game/stream/'+id,null,on,sig),
     move:(id,u)=>post(`/api/board/game/${id}/move/${u}`),resign:id=>post(`/api/board/game/${id}/resign`),abort:id=>post(`/api/board/game/${id}/abort`),
     draw:(id,yes)=>post(`/api/board/game/${id}/draw/${yes?'yes':'no'}`),
     following:async()=>{const a=[];await nd('/api/rel/following',null,u=>a.push(u));return a;},
     status:async ids=>{if(!ids.length)return [];const r=await fetch(API+'/api/users/status?ids='+ids.slice(0,100).join(','));return r.ok?r.json():[];},
     follow:u=>post('/api/rel/follow/'+encodeURIComponent(u)),unfollow:u=>post('/api/rel/unfollow/'+encodeURIComponent(u)),
-    challenge:(u,c)=>post('/api/challenge/'+encodeURIComponent(u),{'clock.limit':String(c.t*60),'clock.increment':String(c.inc),rated:String(!!c.rated),color:'random'}),
+    challenge:(u,c)=>post('/api/challenge/'+encodeURIComponent(u),c.days?{days:String(c.days),rated:String(!!c.rated),color:'random'}:{'clock.limit':String(c.t*60),'clock.increment':String(c.inc),rated:String(!!c.rated),color:'random'}),
     accept:id=>post(`/api/challenge/${id}/accept`),decline:id=>post(`/api/challenge/${id}/decline`),cancel:id=>post(`/api/challenge/${id}/cancel`)};
   const ov=$('#onOv'),bd=$('#onBoard'),side=$('#onSide');
-  const TCS=[[10,0],[10,5],[15,10],[30,0],[30,20]];
+  /* time controls, grouped like a chess site's picker; [minutes, increment] or {days} */
+  const IC={bullet:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e3b341" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4c3 0 6 3 6 6l-7 7-6-6z" fill="#e3b34144"/><path d="M7 11l-3 3M9 15l-4 4M11 17l-3 3"/></svg>',
+    blitz:'<svg viewBox="0 0 24 24" width="22" height="22"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#f2c13b"/></svg>',
+    rapid:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#81b64c" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13V9M10 2h4M12 2v3"/></svg>',
+    daily:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#f2a93b" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="#f2a93b55"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>'};
+  const TCG=[['bullet',L('Bullet','Bala'),[[1,0],[1,1],[2,1]]],['blitz','Blitz',[[3,0],[3,2],[5,0]]],['rapid',L('Rapid','Rápida'),[[10,0],[10,5],[15,10]]],['daily',L('Daily','Diaria'),[{days:1},{days:3},{days:7}]]];
+  const tcKey=t=>t.days?'d'+t.days:t[0]+'+'+t[1],tcName=t=>t.days?(t.days+' '+(t.days>1?L('days','días'):L('day','día'))):(t[1]?t[0]+' + '+t[1]:t[0]+' min');
+  const tcFind=k=>{for(const [g,,a] of TCG)for(const t of a)if(tcKey(t)===k)return [g,t];return ['rapid',[10,5]];};
   let me=null,evCtl=null,seekCtl=null,gCtl=null,seekC=null,chIn=[],chOut=null,friends=[],G=null,tick=0,msgT='';
-  const sc={rated:ls.get('ot.onRated')==='1',tc:+ls.get('ot.onTc')||0};
+  const sc={rated:ls.get('ot.onRated')==='1',tc:ls.get('ot.onTc2')||'10+5'};let view='lobby';
   const fmt=ms=>{if(ms==null)return '';ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');};
   const hasScope=()=>ls.get('ot.liScope')==='play';
   /* ---- board ---- */
@@ -5512,17 +5523,23 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col;close();
         stopDrill(false);line=sans;ply=sans.length;orient=col;render();});
       clockUI();return;}
-    const tcs=TCS.map(([t,i],k)=>`<button class="tc${k===sc.tc?' on':''}" data-k="${k}">${t}+${i}</button>`).join('');
-    side.innerHTML=`<div class="onBox"><div class="onH">${L('Quick game','Partida rápida')}</div><div class="tcs">${tcs}</div>
-      <label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>
-      ${seekC?`<button id="onSeekX" class="seeking">${L('Searching… Cancel','Buscando… Cancelar')}</button>`:`<button id="onSeek" class="pri">${L('Play','Jugar')}</button>`}</div>`+
-      (chIn.length?`<div class="onBox"><div class="onH">${L('Challenges','Desafíos')}</div>${chIn.map(c=>`<div class="onRow"><span>${esc(c.challenger&&c.challenger.name||'?')} · ${c.timeControl&&c.timeControl.show||''}${c.rated?' · '+L('rated','puntuada'):''}</span><button class="pri sm" data-acc="${esc(c.id)}">${L('Accept','Aceptar')}</button><button class="sm" data-dec="${esc(c.id)}">✕</button></div>`).join('')}</div>`:'')+
-      `<div class="onBox"><div class="onH">${L('Friends','Amigos')}</div>${chOut?`<div class="onRow"><span>${L('Waiting for','Esperando a')} ${esc(chOut.u)}…</span><button class="sm" id="onChX">${L('Cancel','Cancelar')}</button></div>`:''}
-      <div id="onFr">${friends.length?friends.map(f=>`<div class="onRow"><i class="dot${f.on?' on':''}"></i><span>${esc(f.name)}${f.playing?' · '+L('playing','jugando'):''}</span><button class="sm" data-ch="${esc(f.name)}"${chOut?' disabled':''}>${L('Challenge','Desafiar')}</button><button class="sm x" data-un="${esc(f.name)}" aria-label="Remove">✕</button></div>`).join(''):`<div class="e">${L('No friends yet.','Aún no tienes amigos.')}</div>`}</div>
+    const back=t=>`<div class="onBk"><button class="onBkB" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
+    const [cg,ct]=tcFind(sc.tc);
+    if(view==='tc'){side.innerHTML=back(L('Time','Tiempo'))+TCG.map(([g,n,a])=>`<div class="tcG"><div class="tcH">${IC[g]}<b>${n}</b>${g==='daily'?`<small>${L('(max time per move)','(tiempo máx. por jugada)')}</small>`:''}</div><div class="tcs">${a.map(t=>`<button class="tc${tcKey(t)===sc.tc?' on':''}" data-k="${tcKey(t)}">${tcName(t)}</button>`).join('')}</div></div>`).join('');
+      side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};side.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{sc.tc=b.dataset.k;ls.set('ot.onTc2',sc.tc);view='lobby';ui();});return;}
+    const chRows=chIn.length?`<div class="onBox"><div class="onH">${L('Challenges','Desafíos')}</div>${chIn.map(c=>`<div class="onRow"><span>${esc(c.challenger&&c.challenger.name||'?')} · ${c.timeControl&&c.timeControl.show||''}${c.rated?' · '+L('rated','puntuada'):''}</span><button class="pri sm" data-acc="${esc(c.id)}">${L('Accept','Aceptar')}</button><button class="sm" data-dec="${esc(c.id)}">✕</button></div>`).join('')}</div>`:'';
+    const tcBtn=`<button id="onTcB" class="onTcB">${IC[cg]}<b>${tcName(ct)}</b><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
+    if(view==='friends')side.innerHTML=back(L('Play a friend','Jugar con un amigo'))+tcBtn+`<label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>`+chRows+
+      `<div class="onBox">${chOut?`<div class="onRow"><span>${L('Waiting for','Esperando a')} ${esc(chOut.u)}…</span><button class="sm" id="onChX">${L('Cancel','Cancelar')}</button></div>`:''}
+      <div id="onFr">${friends.length?friends.map(f=>`<div class="onRow"><i class="onDot${f.on?' on':''}"></i><span>${esc(f.name)}${f.playing?' · '+L('playing','jugando'):''}</span><button class="sm" data-ch="${esc(f.name)}"${chOut?' disabled':''}>${L('Challenge','Desafiar')}</button><button class="sm x" data-un="${esc(f.name)}" aria-label="Remove">✕</button></div>`).join(''):`<div class="e">${L('No friends yet.','Aún no tienes amigos.')}</div>`}</div>
       <form id="onAdd"><input id="onAddU" placeholder="${L('Lichess username','Usuario de Lichess')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="sm">${L('Add','Añadir')}</button></form></div><div id="onMsg">${esc(msgT)}</div>`;
-    side.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{sc.tc=+b.dataset.k;ls.set('ot.onTc',String(sc.tc));ui();});
+    else side.innerHTML=tcBtn+(seekC?`<button id="onSeekX" class="onBig seeking">${L('Searching… Cancel','Buscando… Cancelar')}</button>`:`<button id="onSeek" class="onBig pri">${L('Start game','Empezar partida')}</button>`)+
+      `<label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>`+chRows+
+      `<button id="onFrB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6fb3e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><b>${L('Play a friend','Jugar con un amigo')}</b>${friends.some(f=>f.on)?`<i class="onDot on"></i>`:''}</button><div id="onMsg">${esc(msgT)}</div>`;
+    if(side.querySelector('.onBkB'))side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};
+    $('#onTcB').onclick=()=>{view='tc';ui();};if($('#onFrB'))$('#onFrB').onclick=()=>{view='friends';ui();};
     $('#onRated').onchange=e=>{sc.rated=e.target.checked;ls.set('ot.onRated',sc.rated?'1':'0');};
-    const c=()=>({t:TCS[sc.tc][0],inc:TCS[sc.tc][1],rated:sc.rated});
+    const c=()=>ct.days?{days:ct.days,rated:sc.rated}:{t:ct[0],inc:ct[1],rated:sc.rated};
     if($('#onSeek'))$('#onSeek').onclick=()=>{seekC=c();seekCtl=new AbortController();say('');ui();
       NET.seek(seekC,seekCtl.signal).catch(e=>{if(seekCtl&&!seekCtl.signal.aborted)say(L('Could not search','No se pudo buscar')+' ('+e+')');}).finally(()=>{seekC=null;seekCtl=null;if(!G)ui();});};
     if($('#onSeekX'))$('#onSeekX').onclick=()=>{if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;ui();};
@@ -5531,7 +5548,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     side.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const u=b.dataset.ch;NET.challenge(u,c()).then(j=>{chOut={u,id:(j.challenge||j).id};say('');ui();}).catch(e=>say(L('Challenge failed','No se pudo desafiar')+': '+e.message));});
     side.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Remove?','¿Quitar?');return;}NET.unfollow(b.dataset.un).then(loadFriends).catch(e=>say(e.message));});
     if($('#onChX'))$('#onChX').onclick=()=>{const k=chOut;chOut=null;ui();if(k&&k.id)NET.cancel(k.id).catch(()=>{});};
-    $('#onAdd').onsubmit=e=>{e.preventDefault();const u=$('#onAddU').value.trim();if(!/^[\w-]{2,30}$/.test(u)){say(L('Enter a Lichess username','Escribe un usuario de Lichess'));return;}
+    if($('#onAdd'))$('#onAdd').onsubmit=e=>{e.preventDefault();const u=$('#onAddU').value.trim();if(!/^[\w-]{2,30}$/.test(u)){say(L('Enter a Lichess username','Escribe un usuario de Lichess'));return;}
       NET.follow(u).then(()=>{say(L('Added','Añadido')+' '+u);loadFriends();}).catch(e=>say(L('Could not add','No se pudo añadir')+' '+u+(e.message?': '+e.message:'')));};}
   async function loadFriends(){try{const a=await NET.following();const st=await NET.status(a.map(u=>u.id));const m=new Map(st.map(s=>[s.id,s]));
     friends=a.map(u=>({name:u.username||u.id,on:!!(m.get(u.id)||{}).online,playing:!!(m.get(u.id)||{}).playing})).sort((x,y)=>(y.on-x.on)||x.name.localeCompare(y.name));}catch(e){friends=[];}if(!G)ui();}
