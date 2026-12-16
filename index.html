@@ -232,7 +232,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .tn .fm{fill:#f2c94c;font-weight:800}.tn.on .fm{fill:#fff;text-decoration:underline}
 .tn.inc rect{fill:#34402a;stroke:var(--acc)}.tn.on rect{fill:var(--acc);stroke:var(--acc)}.tn.on text{fill:#fff}
 .te{fill:none;stroke:#8f8b86;stroke-width:3;stroke-linejoin:round}.tdot{fill:#c9c6c1;stroke:#262421;stroke-width:2}.tdot.pth{fill:#f2c94c}.te.inc{stroke:var(--acc);stroke-width:4}.te.pth{stroke:#f2c94c;stroke-width:4}.tn.pth rect{stroke:#f2c94c;stroke-width:2.5}.te.gh{stroke-dasharray:6 5;opacity:.6}.tn.gh{opacity:.55}.tn.gh rect{stroke-dasharray:5 4;fill:#2f2d2a}.te.cut{stroke:var(--bad);stroke-width:3}.tn.cut rect{fill:#4a2622;stroke:var(--bad)}.tn .cx,.tn.cut text{fill:#ff6b5e;text-decoration:line-through}.tn .fm.cx{fill:#ff6b5e}
-#selRow[hidden]{display:none}#selRow{display:flex;justify-content:flex-end;margin-top:8px}#selRow button{min-height:30px;font-size:13px;padding:0 10px;background:transparent;border:1px solid #4a4845;color:var(--mut)}
+#selRow[hidden]{display:none}#selRow{display:flex;justify-content:flex-end;margin:0 0 0 auto;flex:none}#linesSec:not(.open) #selRow{display:none}#selRow button{min-height:30px;font-size:13px;padding:0 10px;background:transparent;border:1px solid #4a4845;color:var(--mut)}
 #lines .ln{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ck{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid #6b6966;display:inline-flex;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle;box-sizing:border-box}
 .ck.on{background:var(--acc);border-color:var(--acc)}.ck.on::after{content:'';width:5px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
@@ -408,11 +408,10 @@ body.drilling #eng{visibility:hidden}
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
     <section id="linesSec">
-      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
+      <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
       <div id="noLines" class="empty">Nothing saved yet. Play a line, then press Save.</div>
-      <div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div>
       <ul id="lines"></ul>
       <div id="treeOv" translate="no" class="notranslate" hidden role="dialog" aria-modal="true"><div class="tbar"><b id="trTitle"></b><button id="trClose" aria-label="Close">✕</button></div>
         <div class="tbody">
