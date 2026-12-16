@@ -163,3 +163,44 @@ for side in 'wb':
   for n,t in NM.items():
     tl={4:30,5:36,6:40}[len(t)]
     save('words',side+n,f'<text x="22.5" y="27" text-anchor="middle" font-family="Arial Black,Arial,Helvetica,sans-serif" font-weight="900" font-size="11" textLength="{tl}" lengthAdjust="spacingAndGlyphs" fill="{fill}" stroke="{out}" stroke-width="2.2" paint-order="stroke" stroke-linejoin="round">{t}</text>','')
+
+# ================= MEAT: lumpy raw flesh, fat marbling, slime, eyes, teeth =================
+def meat(side):
+  W=side=='w'
+  c0,c1,c2=('#f2b6a6','#d9675e','#8e2a2f') if W else ('#7a2f3c','#4a1626','#1e0a10')
+  k='#2a0709' if W else '#000'
+  fat='#fff1cf' if W else '#b9a86a'; slime='#d8f08a' if W else '#7fae3a'; vein='#6b5bd0' if W else '#3c6b9a'
+  sclera='#f4eed8' if W else '#d9d2a6'; iris='#c0392b' if W else '#e2c21b'
+  random.seed(11 if W else 23)
+  defs=f'<defs><radialGradient id="m" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="{c0}"/><stop offset=".55" stop-color="{c1}"/><stop offset="1" stop-color="{c2}"/></radialGradient></defs>'
+  def blob(shapes):  # merged organic outline: stroke pass then fill pass
+    return ''.join(s.replace('FILL','none').replace('STK',f'stroke="{k}" stroke-width="2.6"') for s in shapes)+''.join(s.replace('FILL','url(#m)').replace('STK','') for s in shapes)
+  def eye(x,y,r,look=0):
+    return (f'<circle cx="{x}" cy="{y}" r="{r}" fill="{sclera}" stroke="{k}" stroke-width=".8"/>'
+            +''.join(f'<path d="M{x+r*math.cos(a):.2f},{y+r*math.sin(a):.2f} L{x+r*.45*math.cos(a+.3):.2f},{y+r*.45*math.sin(a+.3):.2f}" stroke="#c0182a" stroke-width=".35"/>' for a in [i*1.1 for i in range(6)])
+            +f'<circle cx="{x+look*r*.35:.2f}" cy="{y+r*.1:.2f}" r="{r*.45:.2f}" fill="{iris}"/><circle cx="{x+look*r*.35:.2f}" cy="{y+r*.1:.2f}" r="{r*.2:.2f}" fill="#000"/><circle cx="{x-r*.3:.2f}" cy="{y-r*.35:.2f}" r="{r*.15:.2f}" fill="#fff"/>')
+  def mouth(x,y,w,h=2.6):
+    t=''.join(f'<path d="M{x-w/2+1+i*1.6:.2f},{y-h/2+.2} l.8,{1.6+random.random():.2f} l.8,{-1.6-random.random():.2f}Z" fill="#f2e8c4" stroke="{k}" stroke-width=".3"/>' for i in range(int((w-2)/1.6)))
+    b=''.join(f'<path d="M{x-w/2+1.8+i*1.6:.2f},{y+h/2-.2} l.8,{-1.5-random.random():.2f} l.8,{1.5+random.random():.2f}Z" fill="#e8dcae" stroke="{k}" stroke-width=".3"/>' for i in range(int((w-3)/1.6)))
+    return f'<ellipse cx="{x}" cy="{y}" rx="{w/2}" ry="{h/2+.4}" fill="#2a0306" stroke="{k}" stroke-width=".9"/>'+t+b
+  def marble(pts):return f'<path d="{pts}" fill="none" stroke="{fat}" stroke-width="1.1" stroke-linecap="round" opacity=".85"/>'
+  def veins(x,y):return f'<path d="M{x},{y} q2,-2 1,-4 q-1,-2 1.5,-3.5 M{x+1},{y-4} q2,0 3,1.5" fill="none" stroke="{vein}" stroke-width=".7" stroke-linecap="round" opacity=".9"/>'
+  def drip(x,y,l):return f'<path d="M{x-1.1},{y} C{x-1.1},{y+l*.6} {x-1.6},{y+l} {x},{y+l} C{x+1.6},{y+l} {x+1.1},{y+l*.6} {x+1.1},{y}Z" fill="{slime}" stroke="{k}" stroke-width=".5" opacity=".9"/>'
+  def shine(x,y,r):return f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r*.55}" fill="#fff" opacity=".45" transform="rotate(-30 {x} {y})"/>'
+  def pus(x,y,r):return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{"#f3e27a" if W else "#b7c04a"}" stroke="{k}" stroke-width=".5"/>'+shine(x-r*.3,y-r*.3,r*.35)
+  C=lambda x,y,r:f'<circle cx="{x}" cy="{y}" r="{r}" fill="FILL" STK/>'
+  S=lambda d:f'<path d="{d}" fill="FILL" STK/>'
+  base=[S('M9.5,40 C9,37 11,35.5 13,35.5 L32,35.5 C34.5,35.5 36,37 35.5,40Z'),C(12,37.5,2.6),C(33.5,38,2.2)]
+  d={}
+  d['P']=defs+blob(base+[S(SIL['P']),C(17.5,13,3),C(27.5,27,3.5),C(16,31,2.5)])+eye(22,13.5,3.2,.6)+eye(17.4,12.4,1.4,-1)+mouth(22.5,28.5,6)+marble('M15,33 q3,-4 6,-3 q3,1 5,-2')+veins(27,24)+pus(28,29,1.1)+drip(18,20,4)+shine(20,10,1.4)
+  d['R']=defs+blob(base+[S(SIL['R']),C(14,13,3),C(31,22,3.2),C(14.5,28,2.4),C(28,9,2.2)])+mouth(22.5,25,11,4.5)+eye(18,17,2.2,.5)+eye(27,16.5,2.8,-.4)+eye(31.3,22,1.4,0)+marble('M15,31 q4,2 8,0 q4,-2 7,1')+marble('M14,11 q3,1 5,-1')+pus(16,21,1)+drip(26,28,5)+drip(15,15,3)+shine(19,12,1.6)+veins(30,32)
+  d['B']=defs+blob(base+[S(SIL['B']),C(18,13,3),C(28,18,2.6),C(16,30,2.6),C(22.5,4.5,2)])+f'<path d="M24,6 C21,10 25,14 21.5,18 C24,20 22,23 23.5,24" fill="none" stroke="{k}" stroke-width="2.2"/><path d="M24,6 C21,10 25,14 21.5,18 C24,20 22,23 23.5,24" fill="none" stroke="#5a0710" stroke-width="1"/>'+eye(18.5,13,2.6,.6)+eye(27.6,17.5,1.6,-.5)+mouth(22.5,30,7.5)+marble('M17,22 q3,2 6,0 q3,-1 5,1')+pus(26,11,1.1)+drip(17,25,4)+shine(20,9,1.3)+veins(27,26)
+  d['N']=defs+blob(base+[S(SIL['N']),C(28,12,3.2),C(31,26,3),C(12,21,2.6),C(16,30,2.6)])+eye(18,13.5,2.6,-.6)+eye(24,11,1.6,-.4)+eye(28.5,12,1.2,0)+mouth(13.6,22.2,6.5,2.8)+''.join(f'<path d="M{20+i*.8},{24+i*2.7} q4,-1.6 8,.3" stroke="{fat}" stroke-width="1.3" fill="none"/>' for i in range(3))+pus(29,31,1.2)+drip(12,24.5,4)+drip(24,33,3)+shine(15,15.5,1.2)+veins(30,22)
+  fingers=''.join(f'<path d="M{x0},{y0} Q{x1},{y1} {x2},{y2}" fill="none" stroke="{k}" stroke-width="4.2" stroke-linecap="round"/>' for x0,y0,x1,y1,x2,y2 in [(15,20,11,15,10.5,8.5),(19,18,17,11,17.5,5.5),(22.5,17,23,10,22.5,4),(26,18,28,11,27.5,5.5),(30,20,34,15,34.5,8.5)])
+  fingers2=''.join(f'<path d="M{x0},{y0} Q{x1},{y1} {x2},{y2}" fill="none" stroke="{c1}" stroke-width="2.4" stroke-linecap="round"/><ellipse cx="{x2}" cy="{y2-.4}" rx="1.1" ry="1.4" fill="#e9d9a8" stroke="{k}" stroke-width=".4"/>' for x0,y0,x1,y1,x2,y2 in [(15,20,11,15,10.5,8.5),(19,18,17,11,17.5,5.5),(22.5,17,23,10,22.5,4),(26,18,28,11,27.5,5.5),(30,20,34,15,34.5,8.5)])
+  d['Q']=defs+fingers+blob(base+[S('M14,35.5 C13,30 15,24 15,19 C18,16 27,16 30,19 C30,24 32,30 31,35.5Z'),C(14.5,27,2.6),C(30.5,30,2.8)])+fingers2+eye(22.5,23,3.6,0)+eye(17.5,29,1.5,.5)+eye(28,25,1.3,-.5)+mouth(23,31.3,7)+marble('M16,20 q3,2 6,0 q3,-2 6,0')+pus(18,22,1.1)+drip(26,33,4)+shine(20,20,1.3)+veins(27,21)
+  bone=f'<path d="M21,1.5 h3 v3.2 h3.2 v3 h-3.2 v4 h-3 v-4 h-3.2 v-3 h3.2Z" fill="#efe4c2" stroke="{k}" stroke-width="1.1"/><circle cx="21" cy="1.8" r="1" fill="#efe4c2" stroke="{k}" stroke-width=".6"/><circle cx="24" cy="1.8" r="1" fill="#efe4c2" stroke="{k}" stroke-width=".6"/>'
+  d['K']=defs+bone+blob(base+[S('M13,35.5 C12,29 15,24 16,21 C11,19 11,12.5 17,11.5 C20,11 25,11 28,11.5 C34,12.5 34,19 29,21 C30,24 33,29 32,35.5Z'),C(12.5,16,3),C(33,16,2.6),C(30,30,3),C(15,31,2.4)])+eye(19,16.5,2.6,.5)+eye(26.5,16,3.2,-.3)+eye(13,16,1.3,.6)+eye(22.5,24.5,1.6,0)+mouth(22.5,30,9,3.6)+marble('M15,21.5 q4,2 7.5,0 q3.5,-2 7.5,.5')+pus(30.5,22,1.2)+pus(16,26,.8)+drip(18,33,4)+drip(28,20,3)+shine(18,13.5,1.4)+veins(31,27)
+  return d
+for side in 'wb':
+  for n,b in meat(side).items():save('meat',side+n,b,'')
