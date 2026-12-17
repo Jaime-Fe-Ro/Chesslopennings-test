@@ -327,12 +327,12 @@ body.drilling #eng{visibility:hidden}
 #gmOv,#noteOv{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
 
 #landing{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;background:#292923;overflow:auto;color:#fff}
-#landing::backdrop{background:#292923}
+#landing::backdrop{background:transparent}
 body:has(#landing[open]){overflow:hidden}
 #landBoard{position:fixed;inset:0;width:100%;height:100%;padding:0;overflow:hidden;background:#292923;border:0;border-radius:0;box-shadow:none}
 #landBoard:focus-visible{outline:4px solid white;outline-offset:-5px}
 #landBoard>span{display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);position:absolute;top:50%;left:50%;width:122vmax;height:122vmax;transform:translate(-50%,-50%) rotate(-9deg);filter:blur(clamp(2px,.38vmax,6px));pointer-events:none}
-#landBoard i{background-color:var(--lt);background-size:88%;background-repeat:no-repeat;background-position:center}
+#landBoard i{background-color:var(--lt)}
 #landBoard i.dark{background-color:var(--dk)}
 #landBoard:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#1919148c,#19191460 63%,#17161098)}
 .landWrap{position:relative;pointer-events:none;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:36px 0;gap:22px}
@@ -348,7 +348,6 @@ body:has(#landing[open]){overflow:hidden}
 #landLinks button:nth-child(5){--tile:#e3ceff;--edge:#a589ca}
 #landLinks button:hover{transform:translateY(-2px);filter:brightness(1.05)}
 #landLinks button:active{transform:translateY(3px)}
-#landHint{font:650 13px system-ui;background:#211e19c9;border-radius:20px;padding:8px 14px}
 @media(max-height:520px){.landWrap{padding:14px 0;gap:12px}#landTitle{font-size:23px}#landLinks{gap:10px;width:min(82%,600px);grid-template-columns:repeat(4,1fr)}#landLinks button:first-child{grid-column:1/-1;min-height:50px;font-size:19px}#landLinks button{min-height:74px;font-size:15px}#landLinks svg{width:25px;height:25px}}
 #noteOv[hidden],#gmOv[hidden],#prOv[hidden],.pgOv[hidden],#frToast[hidden]{display:none}#prOv,.pgOv{position:fixed;inset:0;z-index:300;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}.pgOv .tbar b{font-size:17px}#bVision,#prGm{margin-top:6px}.frBtn{display:flex;justify-content:space-between;align-items:center;background:#2b2926;min-height:44px;padding:0 12px}.frBtn span{color:var(--mut);font-weight:700}.frMe{display:flex;flex-direction:column;gap:6px;background:#2b2926;border-radius:8px;padding:10px}.frMe small{color:var(--mut)}.frCode{font:800 26px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:4px;user-select:text;-webkit-user-select:text}.frRow{display:flex;gap:6px}.frRow>*{flex:1}.frAdd{display:flex;gap:6px}.frAdd input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:2px;background:#1b1a18;color:#fff;border:1px solid #444;border-radius:6px;padding:8px}#frMsg{color:#e0a050;font-size:13px;min-height:0}#frMsg:empty{display:none}.frL{display:flex;flex-direction:column;gap:4px}.frI{display:flex;align-items:center;gap:10px;background:#3c3a37;min-height:52px;padding:6px 10px;text-align:left;justify-content:flex-start}.frI .pAv{position:relative}.frI .pAv.on::after{content:'';position:absolute;right:-3px;bottom:-3px;width:11px;height:11px;border-radius:50%;background:#81b64c;border:2px solid #3c3a37}.frI .nm{flex:1;min-width:0;display:flex;flex-direction:column}.frI .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.frI .nm small{color:var(--mut);font-weight:600;font-size:12px}.frE{color:var(--mut);font-size:14px;padding:4px 2px}.fpTop{display:flex;align-items:center;gap:12px}.fpTop .pAv{width:72px;height:72px;border-radius:50%;font-size:32px}.fpTop b{font-size:20px}.fpTop small{display:block;color:var(--mut);font-size:12px}#frToast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:900;width:min(94vw,420px);box-sizing:border-box;background:#262421;color:#eee;border:1px solid #4a4845;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.5);padding:10px;display:flex;flex-direction:column;gap:8px}#frToast .frRow button{min-height:40px}#frToast .t{font-weight:700}#frToast .t small{display:block;color:var(--mut);font-weight:600}.p2Inv{background:#2b2926;border-radius:8px;padding:8px 10px;font-weight:700;display:flex;align-items:center;gap:8px}.p2Inv span{flex:1}#prOv .tbar b{font-size:17px}.prBody{flex:1;min-height:0;width:min(100%,640px);margin:0 auto;box-sizing:border-box;padding:14px 12px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px;overflow:auto}#prList{overflow:visible!important;flex:none!important}.prTop{display:flex;align-items:center;gap:12px}#prPic{flex:none;width:72px;height:72px;min-height:0;padding:0;border-radius:50%;background:#3c3a37 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#888;overflow:hidden}.prId{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}#prNm{background:#1b1a18;color:#fff;border:1px solid #444;border-radius:6px;padding:8px;font:800 18px system-ui,sans-serif;width:100%;box-sizing:border-box}#prSince{color:var(--mut);font-size:12px}#prRt{display:flex;gap:6px}#prRt div{flex:1;background:#2b2926;border-radius:6px;padding:6px;text-align:center;font-size:12px;color:var(--mut)}#prRt b{display:block;font-size:20px;color:#fff}#prTabs{display:flex;gap:4px}#prTabs button{flex:1;min-height:34px;padding:4px;background:#2b2926;color:var(--mut);font-size:13px}#prTabs button.on{background:#3c3a37;color:#fff}#prSum{display:flex;gap:10px;font-size:13px;color:var(--mut);justify-content:center}#prSum b{color:#fff}#prList{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0;flex:1}#prList .e{color:var(--mut);font-size:14px;padding:6px 2px}#prList .gmR>button[data-gi]{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 10px;min-height:48px;background:#3c3a37}.gmCard{max-height:calc(100dvh - 28px)}#gmList{overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0;flex:1}#gmList .e{color:var(--mut);font-size:14px;padding:6px 2px}.gmR{display:flex;align-items:center;gap:6px}.gmW{flex:none;width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;font:900 16px/1 system-ui,sans-serif;font-style:normal;color:#fff}.gmW.win{background:#81b64c}.gmW.loss{background:#e05a4f}.gmW.draw{background:#8b8987}.gmW.n{background:transparent}.gmR>button[data-gi]{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:6px 10px;min-height:48px;background:#3c3a37}.gmR small{color:var(--mut);font-weight:600;font-size:12px}.gmR .x{background:none;color:#888;min-height:40px;padding:0 8px}#gmTx{width:100%;box-sizing:border-box;resize:vertical;background:#1b1a18;color:#eee;border:1px solid #444;border-radius:6px;padding:8px;font:14px/1.4 system-ui,sans-serif}#gmMsg{color:#e0a050;font-size:13px;min-height:0}#gmTabs{display:flex;gap:4px}#gmTabs button{flex:1;min-height:36px;padding:4px;background:#2b2926;color:var(--mut)}#gmTabs button.on{background:#3c3a37;color:#fff}#gmImpBox[hidden]{display:none}#gmImpBox{display:flex;flex-direction:column;gap:8px}
 .noteCard{background:#262421;color:#eee;border-radius:10px;width:min(100%,460px);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 8px 30px rgba(0,0,0,.5)}
@@ -482,7 +481,6 @@ body:has(#landing[open]){overflow:hidden}
   <div class="landWrap">
     <div id="landTitle"><i class="wN" aria-hidden="true"></i><span></span></div>
     <div id="landLinks"></div>
-    <span id="landHint"></span>
   </div>
 </dialog><div id="noteOv" hidden role="dialog" aria-modal="true"><div class="noteCard"><div class="noteHd"><b>Note</b><button id="noteX" aria-label="Close">✕</button></div><textarea id="noteTx" rows="6" placeholder="Write a note for this position…"></textarea><div class="noteBt"><button id="noteDel" class="sm">Delete</button><button id="noteOk" class="pri sm">Save</button></div></div></div>
 <div id="onOv" hidden role="dialog" aria-modal="true"><div class="tbar"><button id="onClose" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b>Play online</b><span id="onUser"></span></div><div class="pzb"><div class="pzbw"><div id="onBoard"></div></div><div class="pzside" id="onSide"></div></div></div>
@@ -5360,25 +5358,42 @@ $('#prX').onclick=pgBack;
   if(!resume&&!['p','f','state','code'].some(k=>q.has(k))){
     const es=LANG==='es',board=$('#landBoard'),links=$('#landLinks');
     $('#landTitle span').textContent=es?'Aperturas':'Opening Trainer';
-    $('#landHint').textContent=es?'Toca el tablero para empezar de cero':'Tap the board to start fresh';
-    board.setAttribute('aria-label',es?'Abrir posici?n inicial':'Open starting position');
-    const game=new Chess();
-    for(const move of ['e4','e5','Nf3','Nc6','Bc4','Bc5','d3','Nf6'])game.move(move);
-    game.board().flat().forEach((piece,i)=>{
+    board.setAttribute('aria-label',es?'Abrir posición inicial':'Open starting position');
+    const grid=board.firstElementChild;
+    for(let i=0;i<64;i++){
       const cell=document.createElement('i');
       if((i+(i>>3))%2)cell.classList.add('dark');
-      if(piece)cell.classList.add(piece.color+piece.type.toUpperCase());
-      board.firstElementChild.append(cell);
-    });
-    board.onclick=()=>{menu.close();$('#bReset').click();scrollTo(0,0);};
+      grid.append(cell);
+    }
+    let leaving=false;
+    async function enter(tab){
+      if(leaving)return;
+      leaving=true;
+      if(tab)tab.click();
+      else{$('#bReset').click();scrollTo({top:0,left:0,behavior:'instant'});}
+      if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){menu.close();return;}
+      const zoom=!tab||tab.dataset.tab==='home',duration=zoom?480:230;
+      menu.querySelector('.landWrap').animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:150,fill:'forwards'});
+      if(zoom){
+        const r=boardEl.getBoundingClientRect();
+        const x=r.left+r.width/2-board.clientWidth/2,y=r.top+r.height/2-board.clientHeight/2;
+        const end=`translate(-50%,-50%) translate(${x}px,${y}px) rotate(0deg) scale(${r.width/grid.offsetWidth})`;
+        grid.animate([{transform:'translate(-50%,-50%) translate(0px,0px) rotate(-9deg) scale(1)'},{transform:end,filter:'blur(0px)'}],
+          {duration,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});
+      }
+      const fade=menu.animate([{opacity:1,offset:zoom ? .32 : 0},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'});
+      await fade.finished;
+      menu.close();
+    }
+    board.onclick=()=>enter();
     for(const tab of document.querySelectorAll('#appNav [data-tab]')){
       const button=document.createElement('button');
       button.append(tab.querySelector('svg').cloneNode(true),tab.querySelector('span').cloneNode(true));
-      button.onclick=()=>{menu.close();tab.click();};
+      button.onclick=()=>enter(tab);
       links.append(button);
     }
     menu.addEventListener('keydown',e=>e.stopPropagation());
-    const live=new MutationObserver(()=>{if(!$('#onOv').hidden)menu.close();});
+    const live=new MutationObserver(()=>{if(!leaving&&!$('#onOv').hidden)menu.close();});
     live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});
     menu.onclose=()=>live.disconnect();
     links.firstElementChild.autofocus=true;
