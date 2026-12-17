@@ -546,7 +546,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
       <table id="ex"><tbody></tbody></table>
       <div class="src" id="exSrc">Loading move database…</div>
     </section>
-    <section id="linesSec">
+    <div id="linesSec" hidden style="display:none">
       <div class="hd"><button id="linesTog" class="tog" aria-expanded="false"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Saved lines <span class="cnt" id="lineCnt" hidden></span></h2></button><div id="selRow"><button id="selTog" title="Pick lines to drill. Tip: long-press a line.">Select</button></div><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
       <div id="lmsg" class="src" aria-live="polite"></div>
       <div id="linesBody" hidden>
@@ -558,8 +558,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trDel" class="x">Delete</button><button id="trClr">Deselect</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
-      
-    </section>
+    </div>
     
   </div>
 </div>
@@ -5011,7 +5010,7 @@ function popFit(){pop.style.right='0px';const r=pop.getBoundingClientRect(),W=do
 {let eat=0;const out=e=>!pop.hidden&&!e.target.closest('.dm');
   for(const t of ['pointerdown','mousedown','touchstart'])document.addEventListener(t,e=>{if(out(e)){e.stopPropagation();if(e.cancelable)e.preventDefault();eat=Date.now();if(t==='pointerdown')closePop();}},{capture:true,passive:false});
   for(const t of ['click','pointerup','mouseup','touchend'])document.addEventListener(t,e=>{if(eat&&Date.now()-eat<800&&!e.target.closest('.dm')){e.stopPropagation();if(e.cancelable)e.preventDefault();if(t==='click')eat=0;}},{capture:true,passive:false});}
-function lmsg(t){$('#lmsg').textContent=t;clearTimeout(lmsg.t);if(t)lmsg.t=setTimeout(()=>$('#lmsg').textContent='',5000);}
+function lmsg(t){if(t)boardNote(esc(t),5000);}
 const menu=$('#moreMenu');
 function gearClose(){$('#impBox').hidden=true;$('#liAsk').hidden=true;$('#gearMenu').hidden=true;$('#gear').setAttribute('aria-expanded','false');menu.classList.remove('info');}
 function pgnMoves(moves){return moves.map((m,i)=>i%2?m:`${i/2+1}.${m}`).join(' ');}
@@ -5360,7 +5359,7 @@ function placeBlocks(){
 /* Reorderable blocks: drag a ≡ grip. Phone portrait also orders the board itself (blocks above it go in #topCol).
    Each layout keeps its own order. */
 const blkKey=()=>'ot.order.'+(PORTRAIT.matches?'p':'d');
-const blkIds=()=>PORTRAIT.matches?['board','exSec','linesSec','movesSec']:['movesSec','exSec','linesSec'];
+const blkIds=()=>PORTRAIT.matches?['board','exSec','movesSec']:['movesSec','exSec'];
 function blkOrder(){const d=blkIds(),v=[];for(const x of (ls.get(blkKey())||'').split(','))if(d.includes(x)&&!v.includes(x))v.push(x);
   d.forEach((x,k)=>{if(!v.includes(x))v.splice(Math.min(k,v.length),0,x);});return v;}
 const blkBoardEls=()=>{const t=$('#topCol'),a=[];for(let e=t.nextElementSibling;e;e=e.nextElementSibling)a.push(e);a.push($('#nav'));return a;};
@@ -5384,7 +5383,7 @@ function blkGap(){const tc=$('#topCol');tc.classList.toggle('none',![...tc.child
     if(D.y<r.top+E)v=-Math.ceil((r.top+E-D.y)/5);else if(D.y>r.bottom-E)v=Math.ceil((D.y-r.bottom+E)/5);
     if(v){if(s)s.scrollTop+=v;else window.scrollBy(0,v);layout();}D.raf=requestAnimationFrame(tick);};
   document.addEventListener('pointerdown',e=>{const g=e.target.closest('.grip');if(!g||D||e.button>0)return;
-    const id=(g.closest('#movesSec,#exSec,#linesSec')||{}).id;if(!id||!blkIds().includes(id))return;
+    const id=(g.closest('#movesSec,#exSec')||{}).id;if(!id||!blkIds().includes(id))return;
     const it=blkOrder().map(x=>({id:x,els:blkEls(x)})).filter(x=>x.els[0]&&x.els[0].offsetParent!==null&&getComputedStyle(x.els[0]).display!=='none');
     const i=it.findIndex(x=>x.id===id);if(i<0||it.length<2)return;e.preventDefault();
     const bx=it.map(x=>box(x.els)),t=bx.map(b=>b[0]),h=bx.map(b=>b[1]);
