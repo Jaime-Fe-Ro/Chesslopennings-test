@@ -327,6 +327,7 @@ body.drilling #eng{visibility:hidden}
 #gmOv,#noteOv{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
 
 #landing{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;background:#292923;overflow:auto;color:#fff}
+html{overscroll-behavior-y:none}
 #landing::backdrop{background:transparent}
 body:has(#landing[open]:not(.leaving)){overflow:hidden}
 #landBoard{position:fixed;inset:0;width:100%;height:100%;padding:0;overflow:hidden;background:#292923;border:0;border-radius:0;box-shadow:none}
@@ -5490,7 +5491,8 @@ $('#prX').onclick=pgBack;
     const r=JSON.parse(ls.get('ot.p2g')||'null');
     resume=r?.S?.status==='started'&&r.set&&Date.now()-r.t<3*86400000;
   }catch{}
-  if(!resume&&!['p','f','state','code'].some(k=>q.has(k))){
+  const showAtStart=!resume&&!['p','f','state','code'].some(k=>q.has(k));
+  {
     const es=LANG==='es',board=$('#landBoard'),links=$('#landLinks');
     $('#landTitle span').textContent=es?'Aperturas':'Opening Trainer';
     board.setAttribute('aria-label',es?'Abrir posición inicial':'Open starting position');
@@ -5542,10 +5544,45 @@ $('#prX').onclick=pgBack;
     }
     menu.addEventListener('keydown',e=>e.stopPropagation());
     const live=new MutationObserver(()=>{if(!leaving&&!$('#onOv').hidden)menu.close();});
-    live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});
     menu.onclose=()=>live.disconnect();
     links.firstElementChild.autofocus=true;
-    menu.showModal();
+    function showMenu(animate){
+      if(menu.open)return;
+      leaving=false;
+      menu.classList.remove('leaving');
+      menu.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
+      grid.removeAttribute('style');
+      live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});
+      menu.showModal();
+      menu.scrollTop=0;
+      if(animate&&menu.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+        menu.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'});
+        menu.querySelector('.landWrap').animate([
+          {opacity:0,transform:'translateY(-56px)'},{opacity:1,transform:'translateY(0)'}
+        ],{duration:300,easing:'cubic-bezier(.2,.7,.25,1)'});
+      }
+    }
+    const atBoardTop=()=>!menu.open&&scrollY<=0&&!pending&&!dragging&&!drill&&!window.BOT_ON&&
+      !!$('#appNav [data-tab="home"].on')&&!document.querySelector('[role="dialog"]:not([hidden]),#gearMenu:not([hidden]),#drillPop:not([hidden]),.blk-dragging,.epic');
+    let pull=null;
+    const listen={capture:true,passive:true};
+    document.addEventListener('touchstart',e=>{
+      pull=null;
+      if(e.touches.length!==1||!atBoardTop()||e.target.closest('.sq.mv,.grip,input,select,textarea,#appNav'))return;
+      for(let el=e.target;el&&el!==document.body;el=el.parentElement)if(el.scrollTop>0)return;
+      pull={x:e.touches[0].clientX,y:e.touches[0].clientY};
+    },listen);
+    document.addEventListener('touchmove',e=>{
+      if(!pull)return;
+      const t=e.touches[0],dy=t.clientY-pull.y;
+      if(e.touches.length!==1||dy<-8||Math.abs(t.clientX-pull.x)>Math.max(20,dy*.65)||scrollY>0)pull=null;
+    },listen);
+    document.addEventListener('touchcancel',()=>{pull=null;},listen);
+    document.addEventListener('touchend',e=>{
+      const start=pull;pull=null;
+      if(start&&!e.touches.length&&e.changedTouches[0].clientY-start.y>=72&&atBoardTop())showMenu(true);
+    },listen);
+    if(showAtStart)showMenu(false);
   }
 }
 /* ---------- play the computer, on the main board, from any position: you play the side at the bottom (flip to swap).
