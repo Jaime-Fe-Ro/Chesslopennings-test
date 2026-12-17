@@ -4513,7 +4513,9 @@ function tpOpen(){const G=[...groupsOf().entries()].map(([g,ls])=>[g,prune(ls)])
   pgOpen('#tpOv');}
 document.addEventListener('click',e=>{const c=e.target.closest('#tpOv .tpC');if(!c)return;const g=c.dataset.g;pgBack();tpRet=true;setTimeout(()=>openTree(g),0);});
 window.tpOpen=tpOpen;
-function openTree(g,ghost){const ls=prune(groupsOf().get(g)||[]);if(!ls.length&&!ghost)return;
+/* the board's own moves when the tree was opened from it, so going back keeps the rest of the game/analysis */
+let trSrc=null;
+function openTree(g,ghost){trSrc=null;const ls=prune(groupsOf().get(g)||[]);if(!ls.length&&!ghost)return;
   trCutOff();TR.g=g;TR.ghost=ghost||null;TR.sel=null;TR.on=new Set();trRebuild();$('#trTitle').textContent=g.slice(2);
   TR.cur=null;$('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
   trDraw();{const v=$('#trView'),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx;
@@ -4529,7 +4531,7 @@ let pvArm=null;
 $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;if(TR.cut){trCutOff(true);return;}const n=TR.cur;if(!n)return;const l=lines.find(x=>(n.ids||[]).includes(x.id));
   /* an unsaved branch (moves played on this board) has no saved line yet: open its own moves */
   const mv=l?l.moves:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
-  const k=Math.min(mv.length,TR.k||(n.up?n.d+1:n.p));closeTree();stopDrill(false);line=mv.slice();ply=k;orient=l?l.side:TR.g[0];sel=null;msg('');render();
+  const k=Math.min(mv.length,TR.k||(n.up?n.d+1:n.p)),sd=l?l.side:TR.g[0],src=trSrc,keep=src&&src.side===sd&&src.line.length>=k&&mv.slice(0,k).every((m,i)=>src.line[i]===m);closeTree();stopDrill(false);line=keep?src.line.slice():mv.slice();ply=k;orient=sd;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
 function trMin(n){return n.up?n.d+1:Math.min(1,n.p);}
 function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
@@ -4787,7 +4789,7 @@ $('#bFind').onclick=()=>{const path=line.slice(0,ply);if(!path.length){boardNote
   const G=groupsOf(),has=(g,n)=>prune(G.get(g)||[]).some(l=>n.every((m,i)=>l.moves[i]===m));
   let g=[...G.keys()].find(k=>k[0]===orient&&has(k,path));
   if(!g){g=orient+'|'+family({side:orient,moves:path,name:'Custom line'});}
-  openTree(g,has(g,path)?null:path);const n=trFind(path);if(!n)return;
+  openTree(g,has(g,path)?null:path);trSrc={line:line.slice(),side:orient};const n=trFind(path);if(!n)return;
   TR.home=n;$('#trPrev').hidden=false;if(window.trBoardMini)trBoardMini();trPrev(n,path.length);trSee(n,true);};
 /* mistakes: key = side + moves, value = list of plies missed */
 const mkey=l=>l.side+':'+l.moves.join(' ');
