@@ -4644,11 +4644,10 @@ function tpOpen(){const G=[...groupsOf().entries()].map(([g,ls])=>[g,prune(ls)])
     for(let r=0;r<8;r++)for(let f=0;f<8;f++){const R=fl?7-r:r,F=fl?7-f:f,p=bd[R][F];sq+=`<i class="${(R+F)%2?'d ':''}${p?p.color+p.type.toUpperCase():''}"></i>`;}
     const deep=Math.max(...ls.map(l=>l.moves.length)),mv=Math.ceil(deep/2);
     let san='';pre.forEach((m,i)=>{san+=(i%2?'':(i/2+1)+'.')+m+' ';});
-    return `<button class="tpC" data-g="${esc(g)}" data-ply="${pre.length}"><div class="tpB">${sq}</div><div class="tpI"><span class="tpN">${esc(name)}</span><span class="tpM"><span class="tpS ${side}">${side==='w'?L2('White','Blancas'):L2('Black','Negras')}</span>${ls.length} ${ls.length===1?L2('line','línea'):L2('lines','líneas')} · ${mv} ${L2('moves deep','jugadas')}</span><span class="tpMv">${esc(san.trim()||L2('Start position','Posición inicial'))}</span></div></button>`;};
-  body.innerHTML=`<p class="tpSub">${L2('Select an opening to play from the position shown.','Elige una apertura para jugar desde la posición mostrada.')}</p><div class="tpG">${G.map(card).join('')}</div>`;
+    return `<button class="tpC" data-g="${esc(g)}"><div class="tpB">${sq}</div><div class="tpI"><span class="tpN">${esc(name)}</span><span class="tpM"><span class="tpS ${side}">${side==='w'?L2('White','Blancas'):L2('Black','Negras')}</span>${ls.length} ${ls.length===1?L2('line','línea'):L2('lines','líneas')} · ${mv} ${L2('moves deep','jugadas')}</span><span class="tpMv">${esc(san.trim()||L2('Start position','Posición inicial'))}</span></div></button>`;};
+  body.innerHTML=`<p class="tpSub">${L2('Select an opening to view its tree.','Elige una apertura para ver su árbol.')}</p><div class="tpG">${G.map(card).join('')}</div>`;
   body.prepend(full);pgOpen('#tpOv');}
-document.addEventListener('click',e=>{const c=e.target.closest('#tpOv .tpC');if(!c)return;const l=trSaved(c.dataset.g)[0];if(!l)return;
-  pgCloseAll();showOnBoard(l.moves,+c.dataset.ply,l.side);});
+document.addEventListener('click',e=>{const c=e.target.closest('#tpOv .tpC');if(!c)return;pgCloseAll();tpRet=true;openTree(c.dataset.g);});
 window.tpOpen=tpOpen;
 $('#trSides').onclick=e=>{
   const side=e.target.dataset.side;
